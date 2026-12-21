@@ -8,32 +8,21 @@
   const pageGroup = page === 'checks' ? 'Study tools' : 'Reference';
 
   const groups = [
-    ['Main areas', [
-      ['HOME','Home','index.html#/'],
-      ['01','Paths','index.html#/paths'],
-      ['02','Learn','index.html#/learn'],
-      ['03','Build','index.html#/build'],
-      ['04','Study','index.html#/study'],
-      ['05','Level 4','index.html#/level4'],
-      ['NEWS','News & Industry','index.html#/news']
+    ['', [['home','Home','index.html#/']]],
+    ['Workspace', [
+      ['paths','Paths','index.html#/paths'],['learn','Learn','index.html#/learn'],
+      ['build','Build','index.html#/build'],['study','Study','index.html#/study'],['level4','Level 4','index.html#/level4']
     ]],
-    ['Unreal learning', [
-      ['TERM','Building Blocks','index.html#/blocks'],
-      ['MAKE','Quick Tutorials','index.html#/tutorials']
+    ['Shortcuts', [
+      ['tutorials','Quick tutorials','index.html#/tutorials'],['projects','Mini-projects','index.html#/mini-projects'],
+      ['homework','Homework','index.html#/homework'],['revision','Revision quizzes','index.html#/revision']
     ]],
-    ['Study tools', [
-      ['TASK','Challenge Board','index.html#/challenges'],
-      ['HW','Homework','index.html#/homework'],
-      ['TEST','Revision Quizzes','index.html#/revision'],
-      ['CHECK','Blueprint Checks','blueprint-checks.html']
+    ['More &amp; reference', [
+      ['news','News &amp; Industry','index.html#/news'],['resources','Resource Library','index.html#/resources'],
+      ['snippets','Epic Paste Assists','index.html#/snippets'],['glossary','Glossary','index.html#/glossary'],
+      ['keyboard','UE5 Cheat Sheet','cheatsheet.html'],['checks','Blueprint Checks','blueprint-checks.html']
     ]],
-    ['Reference', [
-      ['KEYS','UE5 Cheat Sheet','cheatsheet.html'],
-      ['REF','Resource Library','index.html#/resources'],
-      ['BP','Epic Paste Assists','index.html#/snippets'],
-      ['A-Z','Glossary','index.html#/glossary']
-    ]],
-
+    ['Study tools', [['learn','Building Blocks','index.html#/blocks'],['projects','Challenge Board','index.html#/challenges']]]
   ];
 
   const activeHref = page === 'checks' ? 'blueprint-checks.html' : 'cheatsheet.html';
@@ -42,7 +31,7 @@
     <div class="standalone-nav-heading">${heading}</div>
     ${links.map(([code,label,href]) =>
       `<a class="${href===activeHref?'active':''}" href="${href}">
-        <span class="standalone-nav-code">${code}</span>
+        ${Studio.icon(code)}
         <span>${label}</span>
       </a>`
     ).join('')}
@@ -53,8 +42,8 @@
   aside.id = 'standaloneSidebar';
   aside.innerHTML = `
     <a class="standalone-brand" href="index.html#/">
-      <span class="standalone-brand-mark">U</span>
-      <span><b>UE5</b><small>Games Development</small></span>
+      <svg class="st-logo" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path fill="#53efd2" d="M20 0 39 10 20 21 1 10Z"/><path fill="#23bda9" d="M1 14 18 24v19L1 33Z"/><path fill="#85f9d8" d="m39 14-17 10v19l17-10Z"/></svg>
+      <span><b>UE5 <i>Hub</i></b><small>Games Development</small></span>
     </a>
     <nav class="standalone-nav">${navHtml}</nav>
     <div class="standalone-side-note">COURSE HUB<br><span>Learn • make • check • reference</span></div>
@@ -79,6 +68,15 @@
   document.body.prepend(aside);
   document.body.classList.add('standalone-shell-ready', `standalone-${page}`);
 
+  const dock=document.createElement('nav');
+  dock.id='st-dock';dock.setAttribute('aria-label','Main sections');
+  dock.innerHTML=groups.slice(0,2).flatMap(group=>group[1]).map(([code,label,href])=>
+    `<a href="${href}">${Studio.icon(code)}<span>${label}</span></a>`).join('');
+  document.body.append(dock);
+  const close=document.createElement('button');
+  close.id='st-close-menu';close.textContent='×';close.setAttribute('aria-label','Close navigation');
+  aside.prepend(close);
+  close.onclick=()=>{aside.classList.remove('open');menu.focus()};
   const menu = bar.querySelector('.standalone-menu');
   const syncMenu = () => {
     const open=aside.classList.contains('open');

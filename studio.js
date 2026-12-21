@@ -1,5 +1,4 @@
 /* Shared navigation for the learning hub. Keep course progress in the existing stores. */
-document.querySelector(".st-skip").onclick=e=>{e.preventDefault();document.querySelector("main").focus()};
 const Studio = (() => {
  const paths={
  news:'M5 20h14V4H5zM9 8h6M9 12h6M9 16h3',
@@ -29,6 +28,8 @@ const Studio = (() => {
  up:'M12 20V4M5 11l7-7 7 7'
  };
  const icon=name=>'<svg class="st-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[name]||paths.compass)+'"/></svg>';
+ if(!document.getElementById('mainNav'))return {icon};
+ document.querySelector(".st-skip").onclick=e=>{e.preventDefault();document.querySelector("main").focus()};
  const quick=[['tutorials','tutorials','Quick tutorials'],['mini-projects','projects','Mini-projects'],['homework','homework','Homework'],['revision','revision','Revision quizzes']];
  const nav=document.querySelector('#mainNav');
  nav.querySelectorAll('a[data-route],a[data-icon]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.route||a.dataset.icon)));
@@ -80,6 +81,48 @@ const Studio = (() => {
  top.onclick=()=>{window.scrollTo(0,0);document.getElementById('app').focus({preventScroll:true})};
  const track=()=>top.hidden=window.scrollY<850;
  addEventListener('scroll',track,{passive:true});
+ // Keep the original page structure, anchors, assessment data and lesson artwork.
+ const art={
+  forest:'samples/electric2', city:'samples/city1', canyon:'samples/valley1', lyra:'samples/lyra1',
+  film:'samples/meerkat1', motion:'samples/animation', logic:'ue5/current/events-execution-closeup',
+  editor:'ue5/current/editor-main-window', node:'ue5/current/function-real'
+ };
+ const topics={
+  programming:'lyra',lesson:'forest',path:'lyra',pathways:'canyon',theory:'motion',
+  modeling:'canyon',design:'forest','industry-careers':'city','unreal-designer':'forest',
+  'cpp-path':'city','cpp-mission':'city','skill-mission':'logic',sculpt:'canyon',
+  homework:'city',revision:'lyra',glossary:'forest',snippets:'logic',blocks:'editor',block:'logic',
+  resources:'forest',news:'city',challenges:'motion','chapter-build':'city',tutorials:'forest',
+  'tutorial-family':'lyra',tutorial:'canyon','mini-projects':'motion',level4:'city'
+ };
+ function dressPage(app,parts){
+  if(!parts.length)return;
+  const [area,item]=parts;
+  const h=app.querySelector('h1');
+  const header=h?.closest('.page-head,.lh-head,.lesson-hero,.mini-header,.level4-hero,.tutorial-hero,.tutorial-family-hero,.guided-path-hero,.skill-mission-hero,.theory-lesson-hero,.model-lesson-hero,.designer-module-hero,.ud-hero,.career-chapter-hero,.model-foundation-hero,.project-hero,header,section');
+  const cover=(el,key)=>el.style.setProperty('--st-art','url("assets/'+art[key]+'.webp")');
+  if(header&&!header.closest('.level4-project-head')&&!header.matches('.ux-hub-hero')&&
+    (item||!['paths','level4','mini-projects'].includes(area))&&topics[area]){
+   const key=area==='lesson'&&item!=='editor'?'lyra':area==='tutorial'&&/camera|cinematic|sequencer|audio/.test(item)?'film':topics[area];
+   header.classList.add('st-banner');
+   cover(header,key);
+  }
+  const grids={
+   paths:['forest','logic','city','canyon','motion','film'],
+   learn:['lyra','motion','forest','canyon','film','logic'],
+   build:['forest','motion'],study:['city','lyra'],
+   level4:['forest','canyon','city','lyra','film','logic','editor']
+  };
+  if(!item&&Object.hasOwn(grids,area)){
+   const selector='.lh-grid .lh-card,.ux-subject-grid .ux-route-card,.ux-build-grid .ux-route-card,.ux-study-grid .ux-route-card,.level4-choice';
+   app.querySelectorAll(selector).forEach((card,i)=>{
+    const key=grids[area][i];if(!key)return;
+    cover(card,key);card.classList.add('st-photo-card');
+   });
+  }
+  const ref=nav.querySelector('.st-references a[data-route="'+(CSS.escape(area))+'"]');
+  if(ref){nav.querySelectorAll('a.active').forEach(a=>a.classList.remove('active'));ref.classList.add('active')}
+ }
  function refresh(app,parts,href){
   const subjects=app.querySelector('.st-features');
   if(subjects&&!app.querySelector('.st-reference-grid')){
@@ -97,6 +140,7 @@ const Studio = (() => {
   const active=nav.querySelector('.active')?.hash;
   dock.querySelectorAll('a').forEach(a=>a.hash===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
   nav.querySelectorAll('.st-short').forEach(a=>a.classList.toggle('current',a.hash==='#/'+parts[0]));
+  dressPage(app,parts);
   const number=Number(document.querySelector('#topDone').textContent);
   document.querySelector('.top-status').style.setProperty('--angle',number*18+'deg');
   const groups=[

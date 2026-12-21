@@ -1,3 +1,10 @@
+## v4.2.0 · Shared design across the Hub · 21 December 2026
+
+- Carried the Home layout into subject and project cards, lesson headers, tutorials, study and reference pages. Existing specialist project artwork and worked examples stay in place.
+- Matched the Cheat Sheet and Blueprint Checks navigation to the Hub, including the mobile section bar. Kept the specialist links and print layout.
+- Improved tablet and phone layouts for lesson details, search filters and 3D Foundations. Added browser coverage for illustrated headers, navigation and standalone controls.
+- No course, assessment, URL or progress key changes.
+
 ## v4.1.1 · Direct reference links · 21 December 2026
 
 - All six reference tools now appear in the sidebar and on Home. The cheat sheet has one sidebar entry. Smaller laptop screens use tighter spacing.

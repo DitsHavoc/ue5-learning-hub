@@ -57,6 +57,26 @@ async function test(browser,width){
     await get('#app[data-screen="'+route+'"]').waitFor();
     await checkWidth();
   }
+  for(const route of ['programming','theory','design','modeling','resources','homework','revision','glossary','snippets','news','blocks','challenges','industry-careers']){
+    await page.goto(origin+'#/'+route);
+    await get('#app[data-screen="'+route+'"] .st-banner').waitFor();
+    assert(await get('.st-banner').first().evaluate(el=>getComputedStyle(el).backgroundImage.includes('url(')),route);
+    await checkWidth();
+  }
+  for(const file of ['cheatsheet','blueprint-checks']){
+    await page.goto(origin+file+'.html');
+    await get('.standalone-nav a.active').waitFor({state:'attached'});
+    assert.equal(await get('.standalone-nav a.active').getAttribute('href'),file+'.html');
+    assert.equal(await get('#st-dock a').count(),6);
+    if(width<=820){
+      await get('.standalone-menu').click();
+      await get('#st-close-menu').click();
+      assert(await get('#standaloneSidebar').evaluate(s=>s.inert));
+    }
+    if(file==='cheatsheet')await get('#cheatSearch').fill('branch');
+    else await get('.quiz-q input').first().check({force:true});
+    await checkWidth();
+  }
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('PASS studio',width);

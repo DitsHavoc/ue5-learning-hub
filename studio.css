@@ -245,3 +245,155 @@ body .modal-backdrop{z-index:11000}
 @media(max-width:760px){
  #st-close-menu{display:block;position:absolute;right:6px;top:12px;width:42px;height:42px;border:0;background:var(--st-side);color:white;font-size:24px;cursor:pointer}
 }
+
+/* Subject and activity pages */
+@media screen{
+ body #app[data-screen] .st-banner,body.standalone-shell-ready main :is(.hero,.cheat-hero){
+  --veil:linear-gradient(95deg,#101e2b 0%,#101e2bf7 28%,#101e2bdd 49%,#101e2b5e 79%,#101e2b14);
+  background:var(--veil),var(--st-art) center 45%/cover no-repeat!important;
+  border:1px solid #354456!important;border-radius:17px!important;
+  padding:clamp(21px,2.4vw,38px)!important;box-shadow:none!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box;isolation:isolate;color:var(--st-text)!important;
+ }
+ body #app .st-banner:is(.page-head,.lh-head){min-height:184px;align-content:center}
+ body #app .st-banner:before,body #app .st-banner:after{display:none!important}
+ body #app .st-banner h1,body.standalone-shell-ready main h1{
+  color:#f7fcff!important;font-size:clamp(1.75rem,2.75vw,2.8rem)!important;
+  line-height:1.1!important;letter-spacing:-.038em!important;text-wrap:balance;
+  margin:10px 0!important;text-shadow:0 2px 10px #0a121d88;
+ }
+ body #app .st-banner :is(p,.muted,.breadcrumb),body.standalone-shell-ready main :is(.hero,.cheat-hero) p{
+  color:#d2deea!important;line-height:1.57!important;text-shadow:0 1px 4px #091421;
+ }
+ body #app .st-banner>p,body #app .st-banner>h1{max-width:min(65%,58ch)!important}
+ body #app .st-banner>div:first-child p{max-width:58ch}
+ body #app .st-banner :is(.lesson-meta,.designer-stats>*,.blocks-hero-stats>*,.tutorial-meta,.theory-lesson-meta,.mini-chips span,.tag,.mode-toggle,.progress-card){
+  background:#111d2bf2!important;border:1px solid #3b5061!important;border-radius:11px!important
+ }
+ body #app .st-banner .lesson-meta{padding:18px!important;align-self:center}
+ body #app .st-banner :is(.eyebrow,.level4-kicker),body.standalone-shell-ready main .eyebrow{color:#77edd9!important;font-weight:700!important;letter-spacing:.09em!important}
+ body #app .st-banner .button:not(.primary){background:#142230!important;color:#f0f8ff!important;border-color:#475768!important}
+ body #app .st-photo-card{overflow:hidden!important;position:relative;isolation:isolate}
+ body #app .st-photo-card:before{
+  content:""!important;display:block!important;position:static!important;grid-column:1/-1;
+  align-self:stretch;width:auto!important;height:clamp(80px,7.2vw,124px)!important;
+  margin:-22px -22px 18px!important;flex:none;opacity:1!important;
+  background:linear-gradient(0deg,#12203038,transparent),var(--st-art) center 46%/cover no-repeat!important;
+  border-radius:0!important;transform:none!important;
+ }
+ body #app .ux-route-card.st-photo-card{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important}
+ body #app .ux-route-card.st-photo-card .st-symbol{display:none!important}
+ body #app .ux-route-card.st-photo-card>strong{margin-top:auto!important;padding-top:16px}
+ body #app .st-photo-card .st-symbol{flex:none}
+ body #app .st-photo-card:is(.level4-choice,.lh-card) .st-symbol{display:none!important}
+ body #app .st-photo-card:is(.level4-choice,.lh-card) h2{margin-top:0!important}
+ body #app :is(.ux-unreal-entry,.lesson-row,.mini-stage-link,.mini-upgrade-step,.glossary-item,.study-card,.study-tool-intro,.career-dashboard,.theory-dashboard,.theory-lab,.career-theory-promo,.career-how,.career-chapter-card,.designer-manifesto,.model-foundations-launch,.model-video-course-launch,.model-foundation-card,.resource-license-guide,.resource-feature-strip,.snippet-policy,.snippet-bank-tools,.snippet-card,.news-card,.blocks-rule,.project-panel,.revision-question,.level4-studio-card,.level4-action-box,.level4-action-list li,.mini-assets,.tutorial-step,.quiz-card,.stage-card,.mission-card,.guide-card,.lesson-section,.lesson-sidebar,.lesson-panel,.block-track-summary,.lesson-nav,.flow-step-body .flow-where){
+  background:var(--st-panel)!important;border:1px solid var(--st-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--st-text)
+ }
+ body #app :is(.lesson-list,.mini-stage-list,.glossary-grid,.ux-unreal-entry-grid,.revision-start-grid,.career-chapter-grid){gap:14px!important}
+ body #app :is(.lesson-row,.mini-stage-link,.ux-unreal-entry,.career-chapter-card,.study-card,.skill-stage-link,.cpp-stage-link,.resource-card,.path-card):is(:hover,:focus-visible){
+  background:#1b2b37!important;border-color:#509d96!important
+ }
+ body #app :is(.lesson-row,.mini-stage-link,.skill-stage-link,.quick-tutorial-card,.cpp-stage-link).done{border-color:#368175!important}
+ body #app :is(.lesson-row,.mini-stage-link,.glossary-item,.ux-unreal-entry,.project-panel,.resource-card,.study-card) p{color:#c0cddd!important;font-size:15px!important;line-height:1.55!important}
+ body #app :is(.lesson-row,.mini-stage-link,.glossary-item,.ux-unreal-entry){padding:18px!important}
+ body #app .ux-unreal-entry.primary{background:linear-gradient(115deg,#183735,#16272f)!important;border-color:#356b64!important}
+ body #app :is(.ux-unreal-entry,.lesson-row,.mini-stage-link,.skill-stage-link,.cpp-stage-link) :is(.go,.link,.arrow,.num,.lesson-number,em){color:var(--st-key)!important}
+ body #app :is(.study-toolbar,.news-toolbar,.snippet-bank-tools,.tutorial-library-tools,.lh-filters){
+  background:var(--st-panel)!important;border:1px solid var(--st-line)!important;border-radius:14px!important;padding:16px!important;gap:14px!important
+ }
+ body #app :is(.tutorial-library-tools,.snippet-bank-tools,.study-toolbar,.news-toolbar){display:flex!important;flex-wrap:wrap!important;align-items:center!important}
+ body #app :is(.tutorial-search-box,.news-search-wrap,.study-toolbar>label){flex:1 1 300px;min-width:0;max-width:100%}
+ body #app :is(.tutorial-filter-row,.news-filter-row,.filter-row){display:flex!important;gap:7px!important;flex-wrap:wrap!important;flex:1 1 100%}
+ body #app :is(.tutorial-filter-row,.news-filter-row,.filter-row) button{
+  background:#101822!important;color:#c8d6e4!important;border:1px solid #354354!important;border-radius:9px!important;
+  padding:8px 12px!important;font-size:13px!important;line-height:1.35!important;white-space:normal;min-height:36px
+ }
+ body #app :is(.tutorial-filter-row,.news-filter-row,.filter-row) button:is(.active,[aria-pressed=true],:hover){background:#1a3a38!important;color:#8ef6de!important;border-color:#38776f!important}
+ body #app :is(.flow-step-number,.section-num,.mini-stage-link>span:first-child:not(:only-child)){border-radius:10px}
+ body #app :is(.flow-guide-step,.mini-upgrade-step,.level4-stage) h3{letter-spacing:-.02em!important;line-height:1.25}
+ body #app :is(.flow-why,.flow-check,.flow-where,.callout,.level4-note,.mini-upgrade-step-check,.mini-upgrade-plain-actions,.mini-info,.quiz-result,.study-evidence){border-radius:10px!important}
+ body #app :is(.lesson-row,.mini-stage-link,.glossary-item,.study-card,.quick-tutorial-card,.st-photo-card,.st-banner,.lh-filters)>*{min-width:0;overflow-wrap:anywhere}
+ body #app :is(.tutorial-search-box,.study-toolbar,.news-search-wrap,.lh-filters) :is(input,select){min-width:0!important;max-width:100%!important}
+ body #app :is(.tutorial-search-box,.news-search-wrap) input{width:100%!important;padding-inline:14px!important}
+ body #app .tutorial-search-box>span:first-child{display:none}
+ body #app :is(.study-toolbar,.tutorial-library-tools,.snippet-bank-tools,.news-toolbar) [hidden]{display:none!important}
+ @media(min-width:1280px){body #app .ux-subject-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+ @media(max-width:1000px){
+  body #app[data-screen] .st-banner,body.standalone-shell-ready main :is(.hero,.cheat-hero){--veil:linear-gradient(92deg,#101e2bfa,#101e2be0 55%,#101e2b77)}
+  body #app .st-banner>p,body #app .st-banner>h1{max-width:90%!important}
+ }
+ @media(max-width:620px){
+  body #app[data-screen] .st-banner,body.standalone-shell-ready main :is(.hero,.cheat-hero){--veil:linear-gradient(74deg,#101e2bfc 12%,#101e2bd9 63%,#101e2b68);padding:18px!important}
+  body #app .st-banner>p,body #app .st-banner>h1{max-width:100%!important}
+  body #app .st-banner h1,body.standalone-shell-ready main h1{font-size:clamp(1.55rem,7vw,1.9rem)!important}
+  body #app .st-photo-card:before{height:78px!important;margin-bottom:12px!important}
+  body #app :is(.lesson-row,.mini-stage-link,.glossary-item,.ux-unreal-entry,.study-toolbar,.tutorial-library-tools,.snippet-bank-tools,.news-toolbar,.lh-filters){padding:13px!important}
+ }
+}
+@media screen{
+ body.standalone-shell-ready{--ss-panel:var(--st-panel);--ss-line:var(--st-line);--ss-muted:var(--st-mid);--ss-text:var(--st-text);--ss-bg:var(--st-bg);--ss-blue:var(--st-key);font-family:Inter,system-ui,sans-serif}
+ body.standalone-cheat{--st-art:url(assets/samples/city1.webp)}
+ body.standalone-checks{--st-art:url(assets/ue5/current/events-execution-closeup.webp)}
+ body.standalone-shell-ready :is(.standalone-brand,.standalone-nav a){display:flex;gap:12px;align-items:center;text-decoration:none}
+ body.standalone-shell-ready .standalone-brand b{font-size:21px;letter-spacing:-.04em}
+ .standalone-brand i{color:var(--st-key);font-style:normal}
+ body.standalone-shell-ready .standalone-nav a{padding:9px 12px;font-size:14px;font-weight:550;min-height:40px;box-sizing:border-box;color:#c1ccdb}
+ .standalone-nav .st-icon{color:#97aabd}
+ .standalone-nav-heading:empty,.standalone-side-note{display:none}
+ .standalone-nav a.active .st-icon{color:var(--st-key)}
+ body.standalone-shell-ready :is(.standalone-nav a,.hub-shell-actions a):hover{background:#1c2835;color:white}
+ body.standalone-shell-ready :is(.hub-shell-actions a,.standalone-menu,.quick-jump a,.jumps a,.answer,.quiz-q,.proof-item,.rule,.rule-strip,.visual-check-strip,.real-ui-reference,.search-box,.overall,button){border-radius:10px!important}
+ body.standalone-shell-ready main :is(.cheat-card,.proof-panel,.quiz-panel,.check-section,.rule,.rule-strip,.visual-check-strip,.real-ui-reference,.overall,.search-box,.jumps,.quick-jump){
+  background:var(--st-panel)!important;border:1px solid var(--st-line)!important;border-radius:14px!important;box-shadow:none!important;color:var(--st-text)!important
+ }
+ body.standalone-shell-ready main :is(.quiz-q,.proof-item,.answer,.pattern,.example,.big-fact,.remember){border-color:#334254;color:#d7e2ec}
+ body.standalone-shell-ready :is(.hub-return,#printSheet,.quiz-actions button:not(.ghost)){background:var(--st-key)!important;color:#082a26!important;border-color:var(--st-key)!important;font-weight:700}
+ body.standalone-shell-ready .standalone-nav a.active{color:var(--st-key)}
+ body.standalone-shell-ready .search-box input{background:transparent!important;color:var(--st-text)!important;min-width:0}
+ @media(max-width:820px){
+  .standalone-shell-ready #st-close-menu{display:block;position:absolute;right:8px;top:8px;background:transparent;color:white;border:none;font-size:24px;width:42px;height:42px}
+  .standalone-shell-ready .standalone-sidebar{z-index:1050}
+  .standalone-shell-ready .hub-shell-crumb strong{font-size:13px}
+ }
+ @media(max-width:760px){
+  body.standalone-shell-ready{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+  body.standalone-shell-ready main :is(.hero,.cheat-hero){grid-template-columns:minmax(0,1fr)!important}
+ }
+}
+@media print{#st-dock,#st-close-menu,#st-up{display:none!important}}
+@media screen{
+ body #app :is(.skill-path-roadmap,.foundation-chapter-card,.foundation-final-card,.foundation-quiz-panel,.model-build-card,.skill-mission-rulebar,.skill-stage-rail,.skill-stage-hero,.skill-path-roadmap-card,.study-board-card,.career-chapter-card,.theory-lesson-card,.designer-module-card,.designer-rule-stack>*,.theory-method,.career-profile-empty,.theory-lab,.resource-license-grid>*,.mini-upgrade-plain-step,.mini-upgrade-step-card,.homework-mission,.news-item){
+  background:var(--st-panel)!important;color:var(--st-text)!important;border:1px solid var(--st-line)!important;border-radius:14px!important;box-shadow:none!important
+ }
+ body #app :is(.skill-path-roadmap-card,.foundation-chapter-card,.foundation-final-card,.skill-stage-link,.cpp-stage-link):is(.current,.active,.done,:hover):not(.locked){
+  background:#173333!important;border-color:#33736b!important
+ }
+ body #app :is(.skill-path-roadmap-card,.foundation-chapter-card,.foundation-final-card,.skill-stage-link,.cpp-stage-link).locked{opacity:.78!important}
+ body #app :is(.skill-path-roadmap,.study-board-card,.foundation-chapter-card,.skill-mission-rulebar) p{color:#c6d3e3!important;line-height:1.6!important}
+ body #app .lh-task .homework-study-card{overflow:hidden;padding:clamp(16px,2.4vw,32px)!important;
+  background:linear-gradient(180deg,transparent 0,var(--st-panel) 255px),linear-gradient(92deg,#152230 3%,#152230ef 40%,#15223055),url(assets/samples/city1.webp) center top/auto 255px no-repeat,var(--st-panel)!important}
+ body #app .lh-task h1{font-size:clamp(1.65rem,2.7vw,2.6rem)!important;line-height:1.17;letter-spacing:-.035em;text-wrap:balance}
+ body #app .foundation-lock-badge{white-space:normal!important;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+ body #app .tutorial-search-box{background:none!important;border:0!important;padding:0!important}
+ body #app .tutorial-library-count{display:flex!important;align-items:center;gap:8px;order:1}
+ body #app :is(.tutorial-library-tools,.snippet-bank-tools) .tutorial-filter-row{order:2}
+ body #app .tutorial-library-count strong{font-size:17px!important;color:var(--st-key)}
+ body #app .tutorial-library-count span{font-size:13px!important}
+ body #app .st-banner .meta-line strong{color:#ebf4ff!important}
+ body #app .st-banner .meta-line small{color:#9aefde!important}
+ @media(max-width:1020px){
+  body #app .foundation-final-card{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  body #app .foundation-final-card>*{min-width:0;max-width:100%}
+ }
+ @media(max-width:620px){
+  body #app .lesson-hero.st-banner .lesson-meta{display:grid!important;grid-template-columns:1fr!important;gap:10px!important;padding:14px!important;width:100%}
+  body #app .lesson-meta .meta-line{display:grid!important;grid-template-columns:minmax(80px,32%) 1fr!important;align-items:start;gap:10px}
+  body #app .lesson-meta .meta-line small{letter-spacing:.05em!important;line-height:1.5!important;font-size:10px!important}
+  body #app .lesson-meta .meta-line strong{font-size:13px!important;line-height:1.4!important}
+  body #app .lesson-hero .lh-actions{gap:7px!important}
+  body #app .lesson-hero .lh-actions button.button{padding:10px 9px!important;font-size:13px!important}
+  body #app :is(.tutorial-library-tools,.snippet-bank-tools) .tutorial-filter-row{gap:6px!important}
+  body #app :is(.tutorial-library-tools,.snippet-bank-tools) .tutorial-filter-row button{padding:7px 9px!important;font-size:12px!important}
+ }
+}
