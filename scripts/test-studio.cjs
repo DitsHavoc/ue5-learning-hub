@@ -23,6 +23,12 @@ async function test(browser,width){
   await page.goto(origin+'#/');
   await get('.st-hero').waitFor();
   await checkWidth();
+  const refs=['#/news','#/resources','#/snippets','#/glossary','cheatsheet.html','blueprint-checks.html'];
+  for(const selector of ['.st-references','.st-reference-grid']){
+    const links=get(selector+' a:visible');
+    assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.getAttribute('href'))),refs);
+    assert.equal(await get('details '+selector).count(),0);
+  }
   assert(await get('.st-features img').evaluateAll(a=>a.length===3&&a.every(i=>i.naturalWidth>0)));
   if(width<=760){
     await get('#menuButton').click();

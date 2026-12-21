@@ -2,6 +2,11 @@
 document.querySelector(".st-skip").onclick=e=>{e.preventDefault();document.querySelector("main").focus()};
 const Studio = (() => {
  const paths={
+ news:'M5 20h14V4H5zM9 8h6M9 12h6M9 16h3',
+ resources:'M2 6h8l2 2h10v12H2zM2 11h20',
+ snippets:'M8 8h12v13H8zM5 16H3V3h12v2',
+ glossary:'M5 3h14v18H5a2 2 0 0 1 0-4h14M3 19V5a2 2 0 0 1 2-2M9 7h6M9 11h4',
+ checks:'M5 4h14v16H5zM8 12l3 3 5-6',
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
  paths:'M7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h10 M7 5a2 2 0 1 0-4 0 2 2 0 1 0 4 0 M21 19a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
  learn:'M12 6C9 4 6 4 2 4v15q6-1 10 1 4-2 10-1V4q-6 0-10 2v14',
@@ -26,8 +31,8 @@ const Studio = (() => {
  const icon=name=>'<svg class="st-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[name]||paths.compass)+'"/></svg>';
  const quick=[['tutorials','tutorials','Quick tutorials'],['mini-projects','projects','Mini-projects'],['homework','homework','Homework'],['revision','revision','Revision quizzes']];
  const nav=document.querySelector('#mainNav');
- nav.querySelectorAll('a[data-route]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.route)));
- nav.querySelector('.ux-nav-more').insertAdjacentHTML('beforebegin','<div class="nav-heading">Shortcuts</div>'+quick.map(([url,id,title])=>'<a class="st-short" href="#/'+url+'">'+icon(id)+'<span>'+title+'</span></a>').join('')+'<a class="st-short" href="cheatsheet.html">'+icon('keyboard')+'<span>Cheat sheet</span></a>');
+ nav.querySelectorAll('a[data-route],a[data-icon]').forEach(a=>a.insertAdjacentHTML('afterbegin',icon(a.dataset.route||a.dataset.icon)));
+ nav.querySelector('#referenceHeading').insertAdjacentHTML('beforebegin','<div class="nav-heading">Shortcuts</div>'+quick.map(([url,id,title])=>'<a class="st-short" href="#/'+url+'">'+icon(id)+'<span>'+title+'</span></a>').join(''));
  document.querySelector('.global-search > span').innerHTML=icon('search');
  const btn=document.querySelector('#st-library'),dialog=document.querySelector('#st-dialog');
  btn.innerHTML=icon('save')+'<span>Saved</span>';
@@ -76,6 +81,12 @@ const Studio = (() => {
  const track=()=>top.hidden=window.scrollY<850;
  addEventListener('scroll',track,{passive:true});
  function refresh(app,parts,href){
+  const subjects=app.querySelector('.st-features');
+  if(subjects&&!app.querySelector('.st-reference-grid')){
+   const links=[...nav.querySelectorAll('.st-references a:not([aria-hidden=true]):not([hidden])')];
+   const cards=links.map(a=>'<a href="'+esc(a.getAttribute('href'))+'">'+icon(a.dataset.route||a.dataset.icon)+'<span>'+esc(a.querySelector('span').textContent)+'</span>'+icon('arrow')+'</a>');
+   subjects.closest('section').insertAdjacentHTML('afterend','<section class="st-group"><h2>More &amp; reference</h2><div class="st-quick st-reference-grid">'+cards.join('')+'</div></section>');
+  }
   app.dataset.screen=parts.length===1?parts[0]:"";
   if(dialog.open)dialog.close();
   const title=document.title.split(' | UE5')[0];

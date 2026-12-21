@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="skill-missions.css?v=3.60.0">
   <link rel="stylesheet" href="ux-overhaul.css?v=3.61.0">
   <link rel="stylesheet" href="learner.css?v=4.0.0">
-  <link rel="stylesheet" href="studio.css?v=4.1.0">
+  <link rel="stylesheet" href="studio.css?v=4.1.1">
 </head>
 <body>
   <div id="bootError" class="boot-error" hidden>
@@ -58,18 +58,16 @@
         <a href="#/study" data-route="study" class="ux-nav-primary">↻ <span>Study</span><small>Homework • revision • support</small></a>
         <a href="#/level4" data-route="level4" class="level4-nav ux-nav-primary">◆ <span>Level 4</span><small>Choose a specialist route</small></a>
 
-        <details class="ux-nav-more">
-          <summary>More & reference</summary>
-          <div class="ux-nav-more-links">
+        <div class="nav-heading" id="referenceHeading">More &amp; reference</div>
+          <div class="st-references" role="group" aria-labelledby="referenceHeading">
             <a href="#/news" data-route="news" class="news-nav">◉ <span>News & Industry</span></a>
             <a href="#/resources" data-route="resources" class="resource-nav">🧰 <span>Resource Library</span></a>
             <a href="#/snippets" data-route="snippets" class="snippet-nav">⚡ <span>Epic Paste Assists</span></a>
             <a href="#/glossary" data-route="glossary">? <span>Glossary</span></a>
-            <a href="cheatsheet.html" class="cheatsheet-nav">⚡ <span>UE5 Cheat Sheet</span></a>
-            <a href="blueprint-checks.html" class="blueprint-checks-nav">✓ <span>Blueprint Checks</span></a>
+            <a href="cheatsheet.html" data-icon="keyboard" class="cheatsheet-nav">⚡ <span>UE5 Cheat Sheet</span></a>
+            <a href="blueprint-checks.html" data-icon="checks" class="blueprint-checks-nav">✓ <span>Blueprint Checks</span></a>
             <a href="#/critique" data-route="critique" class="critique-nav" style="display:none" aria-hidden="true">💬 <span>Critique Guide</span><small id="critiqueNavCount">Peer review prompts • no uploads</small></a>
           </div>
-        </details>
 
         <!-- Kept in the DOM for legacy app.js compatibility; hidden in local-only mode. -->
         <div class="nav-heading local-only-retired-nav" style="display:none" aria-hidden="true">Progress & support</div>
@@ -167,8 +165,8 @@
   <script src="data/mini-projects-upgrades-data.js?v=4.0.1"></script>
   <script src="data/mini-projects-upgrade-help.js?v=4.0.1"></script>
   <script src="data/minesweeper-guide-data.js?v=4.0.1"></script>
-  <script src="studio.js?v=4.1.0"></script>
-  <script src="app.js?v=4.1.0"></script>
+  <script src="studio.js?v=4.1.1"></script>
+  <script src="app.js?v=4.1.1"></script>
   <script src="roster-controls.js?v=3.61.2"></script>
   <script src="journey-cleanup.js?v=4.0.0"></script>
   <script src="signup-feedback.js?v=4.0.0"></script>

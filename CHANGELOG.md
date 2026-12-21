@@ -1,3 +1,7 @@
+## v4.1.1 · Direct reference links · 21 December 2026
+
+- All six reference tools now appear in the sidebar and on Home. The cheat sheet has one sidebar entry. Smaller laptop screens use tighter spacing.
+
 ## v4.1.0 · Navigation and Unreal sample projects · 21 December 2026
 
 - Start or resume on Home, open frequent tasks from shortcuts and explore subjects through Unreal sample images. The five core sections keep their existing URLs.
