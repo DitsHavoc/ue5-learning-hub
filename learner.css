@@ -1,0 +1,115 @@
+/* Shared learner interface. Loaded after the individual subject styles. */
+:root{--lh-panel:#131c24;--lh-line:#324252;--lh-accent:#8ed9ff;--lh-soft:#bdccda}
+html{scroll-padding-top:88px}
+body :focus-visible{outline:3px solid #ffcb72!important;outline-offset:3px}
+#app:focus{outline:none!important}
+#app,#app *,.page,.standalone-main,.standalone-main *{min-width:0;overflow-wrap:anywhere}
+#app :is(pre,code,kbd),.standalone-main pre{max-width:100%;overflow-wrap:anywhere}
+#app pre,.standalone-main pre{overflow-x:auto;white-space:pre;tab-size:2}
+#app :is(img,video,iframe,svg){max-width:100%}
+#app :is(input,select,textarea,button,.button){max-width:100%}
+#app :is(button,.button){white-space:normal}
+#app :is(.lh-head,.lh-hero) h1{font-size:clamp(1.85rem,3.6vw,3.35rem)!important;letter-spacing:-.04em!important;line-height:1.09;margin:12px 0 16px;text-wrap:balance}
+#app .lh-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;background:linear-gradient(115deg,#141e2a 18%,#102b42);border:1px solid #315372;border-radius:16px;padding:clamp(20px,3.2vw,48px);gap:20px}
+#app .lh-hero svg{width:100%;max-height:280px}
+#app :is(.lh-hero,.lh-head,.lh-card) p{margin:0;color:var(--lh-soft);line-height:1.6;max-width:65ch;font-size:1rem}
+#app .lh-head{margin:14px 0 22px}
+#app .lh-head h2{margin:28px 0 8px;font-size:1.45rem}
+#app .lh-actions,.lh-place,.lh-links{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:18px 0 0}
+#app .lh-actions .button,.lh-filters :is(input,select){min-height:44px}
+#app :is(.lh-actions,.lh-links,.lh-place) a:not(.button),#app .lh-copy,#app .lh-next{color:var(--lh-accent);font-weight:650;text-decoration:none;font-size:.95rem}
+#app .lh-copy{background:none;border:0;cursor:pointer;padding:6px 0;font-size:.85rem}
+#app .lh-place{justify-content:space-between;gap:4px 14px;margin:0 0 12px}
+#app .lh-place .lh-copy{margin-left:auto;color:var(--lh-soft)}
+#app .lh-place a{flex:1 1 260px}
+#app .lh-note{color:var(--lh-soft);font-size:.9rem;margin:14px 0 24px;line-height:1.6}
+.lh-grid,.lh-areas,.lh-list,.lh-filters{display:grid;gap:14px}
+.lh-grid{grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr))}
+.lh-areas{grid-template-columns:repeat(5,1fr)}
+#app .lh-card,#app .lh-list a:not([hidden]),.lh-fold{padding:20px;border-radius:12px;border:1px solid var(--lh-line);background:var(--lh-panel);color:#f4f8ff;text-decoration:none}
+#app .lh-card{display:flex;flex-direction:column;align-items:flex-start}
+#app .lh-card h2{font-size:1.28rem;letter-spacing:-.02em;margin:10px 0 6px}
+#app .lh-card p{font-size:.95rem;flex-grow:1}
+#app .lh-number,.lh-list span{color:var(--lh-accent);font:600 .85rem/1.5 monospace}
+#app .lh-next{margin-top:20px;line-height:1.5}
+#app .lh-secondary{margin-top:12px;font-size:.86rem;color:var(--lh-soft)}
+#app a.lh-card:hover,#app .lh-list a:hover{background:#1a2d3c;border-color:var(--lh-accent)}
+#app :is(.lh-actions,.lh-links,.lh-place,.lh-card) :is(a,button):hover{text-decoration:underline}
+#app .lh-links{border-top:1px solid var(--lh-line);padding:18px 0;gap:12px 26px;margin-top:26px}
+.lh-fold{margin:16px 0;padding:0 18px}
+.lh-fold>summary{cursor:pointer;padding:16px 0;font-weight:650;color:var(--lh-accent)}
+.lh-fold[open]{padding-bottom:18px}
+.lh-list{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:8px}
+#app .lh-list a:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:15px;font-weight:600;padding:14px 18px}
+#app .lh-list [hidden]{display:none!important}
+.lh-list small{display:block;color:var(--lh-soft);font-weight:400;margin:0 0 5px}
+.lh-filters{grid-template-columns:1.4fr 1fr 1fr;margin-top:24px}
+.lh-filters label{font-weight:600;display:grid;gap:8px}
+.lh-filters :is(input,select){font:inherit;font-weight:400;width:100%;color:#fff;background:#10161b;border:1px solid #637689;border-radius:7px;padding:9px}
+.lh-task{max-width:860px;margin:20px auto}
+#app .lh-task h1{font-size:clamp(1.5rem,3vw,2rem);margin:12px 0}
+#app .tutorial-hero{display:block!important}
+#app .tutorial-hero p{max-width:72ch}
+#app .lh-fold>.section{margin:0}
+#app .building-block-grid{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))!important}
+#mainNav .nav-heading,body .epic-disclaimer,.standalone-nav-heading,.standalone-nav-code,body .top-status{color:#aebfce!important}
+body .topbar .global-search input::placeholder,.lh-filters input::placeholder{color:#b0bdca;opacity:1}
+body .global-search,.topbar,.global-search input{min-width:0}
+body #searchPanel{max-height:70dvh;overflow-y:auto}
+body #searchPanel a:focus{outline-offset:-3px;background:#173450}
+body :is(#menuButton,.standalone-menu){width:44px;height:44px;flex-shrink:0}
+@media(max-width:1150px){
+  .lh-areas{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+}
+/* Legibility across legacy templates and practical worksheets. */
+body footer,body footer .classroom-footer-meta,#app :is(.breadcrumb,.path-meta span,.meta-line small,.resource-best b,.level4-back,.foundation-map-node small,.skill-stage-link small){color:#bccbd9!important}
+#app :is(.level4-back,.breadcrumb a,p a:not(.button)),footer a{text-decoration:underline!important;text-underline-offset:3px}
+#app :is(.level4-back,.breadcrumb a){color:var(--lh-accent)!important}
+body #app .button.primary,body #app a.button.primary,body #app button.button.primary{background:#11629c!important;border-color:#418cca!important;color:white!important}
+body #app .button.primary:hover{background:#0b5489!important}
+#app :is(.foundation-map-node,.skill-stage-link,.skill-mission-card,.cpp-stage-link).locked{opacity:1!important;background:#151c23!important;color:#b9c6d5!important}
+#app :is(.foundation-map-node,.skill-stage-link,.cpp-stage-link).locked :is(strong,small,span){opacity:1!important;color:#b9c6d5!important}
+#app .theory-method{flex-wrap:wrap;max-width:100%}
+@media(max-width:1120px){#app .theory-dashboard{grid-template-columns:minmax(0,1fr)!important}}
+body #app :is(.lesson-nav-label,.career-role-top small,.guided-path-hero-progress small,.guided-step-actions small,.guided-state,.homework-path-step small,.lesson-num,.foundation-card-copy small,.skill-stage-link small,.cpp-stage-link small){color:#c4d4e1!important}
+body.standalone-shell-ready footer{color:#bdccda!important}
+#app .resource-shelf .section-head{flex-wrap:wrap}
+#app .resource-shelf-count{flex:none}
+#app .news-source-note a{color:var(--lh-accent);text-decoration:underline}
+#app .foundation-origin-note>*{max-width:100%;white-space:normal}
+#app .block-detail-hero>div{max-width:100%}
+#app .block-detail-hero code{display:block;white-space:normal;word-break:break-word}
+#app .lh-focus{color:#cae9fe;line-height:1.55;font-size:1.05rem}
+#app .lh-highlight{outline:2px solid var(--lh-accent);outline-offset:3px;scroll-margin-top:16px}
+#app .lh-step-copy{font-size:.83rem;margin-top:8px;color:var(--lh-soft);text-decoration:underline;text-underline-offset:3px}
+#app .lh-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .lh-card+.lh-fold{margin-top:18px}
+#app .lh-task .study-evidence{margin:16px 0}
+@media(max-width:760px){
+  #app .lh-pair{grid-template-columns:1fr}
+  body.standalone-checks :is(main,main *, .check-section,.check-section *,.visual-check-strip, .visual-check-strip *){min-width:0;overflow-wrap:anywhere;white-space:normal}
+  body.standalone-checks :is(.check-columns,.visual-check-strip){grid-template-columns:minmax(0,1fr)!important}
+  body.standalone-checks :is(.proof-panel,.quiz-panel){max-width:100%}
+}
+@media(max-width:900px){
+  .lh-filters{grid-template-columns:1fr}
+  #app .lh-hero{grid-template-columns:1fr}
+  #app .lh-hero svg{display:none}
+}
+@media(max-width:760px){
+  #app .lh-hero{padding:22px 18px}
+  .lh-areas{grid-template-columns:1fr 1fr;gap:8px}
+  #app .lh-areas .lh-card{padding:14px}
+  #app .lh-areas .lh-card:last-child{grid-column:1/-1}
+  #app .lh-card h2{font-size:1.14rem}
+  #app .lh-card p{font-size:.9rem}
+  #app :is(.eyebrow,.tag,.sync-chip,.breadcrumb,.mini-chips span){white-space:normal!important;max-width:100%}
+  #app .lh-actions{gap:10px 15px}
+  #app .lh-actions a{padding:10px 0}
+  #app .lh-actions a.button{padding:12px 15px}
+  #app .lh-place .lh-copy{margin-left:0}
+  #app .lh-list a:not([hidden]){padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html,body *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

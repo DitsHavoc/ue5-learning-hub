@@ -833,14 +833,11 @@
 
   function enhance() {
     enhanceSidebar();
-    rememberCurrentWork();
-    enhanceHome();
+
     enhanceClasses();
-    enhanceOrientation();
-    enhanceReturnToWork();
+
     enhanceGuidedPathFlow();
-    bindSearchGrouping();
-    groupSearchResults();
+
   }
 
   function queueEnhance() {

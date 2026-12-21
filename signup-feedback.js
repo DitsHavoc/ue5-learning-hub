@@ -7,7 +7,7 @@
 
   const VERSION = '3.61.4';
   const BLOCKED_PREFIXES = [
-    '#/classes', '#/teacher', '#/requests', '#/projects',
+    '#/classes', '#/teacher', '#/requests',
     '#/leaderboard', '#/progress', '#/critique'
   ];
 
@@ -115,10 +115,7 @@
       comments.innerHTML = `<span class="eyebrow">ASK / REFLECT</span><h2>Questions & teacher feedback</h2><div class="local-only-notice"><b>Nothing is sent from this page.</b>Ask in class or use Microsoft Teams when your teacher asks you to record a question or reflection.</div>`;
     }
 
-    const sourceNote = root.querySelector?.('.news-source-note p');
-    if (sourceNote) {
-      sourceNote.textContent = 'The live feed links to external publishers. Saving, voting and Hub discussion have been removed; no student interaction data is stored by the Hub.';
-    }
+
 
     root.querySelectorAll?.('.sync-chip').forEach(chip => {
       if (/account|cloud/i.test(chip.textContent || '')) {

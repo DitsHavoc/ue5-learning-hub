@@ -6,7 +6,7 @@
   'use strict';
 
   const NAV_CODES = {
-    home:'HOME', classes:'CLASS', pathways:'PATH', programming:'UE5',
+    home:'HOME', paths:'01', learn:'02', build:'03', study:'04', level4:'05', classes:'CLASS', pathways:'PATH', programming:'UE5',
     theory:'GD', design:'WORLD', critique:'CRIT', modeling:'3D', news:'NEWS',
     blocks:'TERM', tutorials:'MAKE', challenges:'TASK', homework:'HW',
     revision:'TEST', resources:'REF', snippets:'BP', glossary:'A-Z',
@@ -157,7 +157,7 @@
   function apply(){
     tidyNav();
     tidyHome();
-    addClassroomContext();
+
     tidyFooter();
     scrubVisibleSculptLinks();
   }

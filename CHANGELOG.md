@@ -1,3 +1,13 @@
+## v4.0.0 · Learner navigation and practical work · 21 December 2026
+
+- Home opens the first activity or resumes work. Paths uses existing local progress to find the next activity. Learn remains available for browsing.
+- The main search now recognises common learner phrases, ranks results by destination and opens specific references. Existing single-build family links open the underlying guide.
+- Learners can copy a link to a guided step and return from the glossary. Updated the first editor lesson, Sprint, the eight Designer Studio handovers and the short prompts across subjects.
+- The homework board filters independent tasks by subject and equipment. Each task has its own Teams link. Revision offers the last relevant topic when available.
+- Level 4 research shows the evidence checklist before the examples. Specialist briefs link straight to production and submission requirements.
+- Repaired missing lesson targets, removed retired board prompts, clarified the core lesson counter, improved keyboard operation and adjusted narrow layouts and contrast.
+- All changes use existing browser progress. Reset clears Hub progress and saved work on this browser only after confirmation.
+
 ## v3.51.0 — Learning Flow Cleanup — 11 Sep 2026
 - Reunified the v3.50.2 Landscape/Sequencer branch with the later v3.49.3 Industry Reality Check + Secret Studio Protocol changes into one canonical build.
 - Added **Master Guides** as an explicit third stage inside Unreal Learning and surfaced them again from Quick Tutorials.

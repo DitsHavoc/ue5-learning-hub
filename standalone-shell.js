@@ -10,13 +10,11 @@
   const groups = [
     ['Main areas', [
       ['HOME','Home','index.html#/'],
-      ['CLASS','Classes','index.html#/classes'],
-      ['PATH','Guided Paths','index.html#/pathways'],
-      ['UE5','Unreal Learning','index.html#/programming'],
-      ['GD','Game Design Theory','index.html#/theory'],
-      ['WORLD','Designer Studio','index.html#/design'],
-      ['CRIT','Critique Board','index.html#/critique'],
-      ['3D','3D Modelling Studio','index.html#/modeling'],
+      ['01','Paths','index.html#/paths'],
+      ['02','Learn','index.html#/learn'],
+      ['03','Build','index.html#/build'],
+      ['04','Study','index.html#/study'],
+      ['05','Level 4','index.html#/level4'],
       ['NEWS','News & Industry','index.html#/news']
     ]],
     ['Unreal learning', [
@@ -35,11 +33,7 @@
       ['BP','Epic Paste Assists','index.html#/snippets'],
       ['A-Z','Glossary','index.html#/glossary']
     ]],
-    ['Community & progress', [
-      
-      ['ME','My Progress','index.html#/progress'],
-      ['IDEA','Feature Requests','index.html#/requests']
-    ]]
+
   ];
 
   const activeHref = page === 'checks' ? 'blueprint-checks.html' : 'cheatsheet.html';
@@ -86,7 +80,22 @@
   document.body.classList.add('standalone-shell-ready', `standalone-${page}`);
 
   const menu = bar.querySelector('.standalone-menu');
-  menu?.addEventListener('click', () => aside.classList.toggle('open'));
+  const syncMenu = () => {
+    const open=aside.classList.contains('open');
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open?'Close navigation':'Open navigation');
+    aside.inert=!!menu.offsetWidth&&!open;
+  };
+  menu.setAttribute('aria-controls',aside.id);
+  menu.addEventListener('click', () => {
+    if(aside.classList.toggle('open')) { syncMenu();aside.querySelector('a')?.focus(); }
+  });
+  new MutationObserver(syncMenu).observe(aside,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',syncMenu);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&aside.classList.contains('open')) {aside.classList.remove('open'); menu.focus();}
+  });
+  syncMenu();
 
   aside.addEventListener('click', event => {
     if (event.target.closest('a') && matchMedia('(max-width: 820px)').matches) {

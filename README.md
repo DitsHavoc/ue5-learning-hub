@@ -1,4 +1,22 @@
-# Current release — v3.54.0
+# UE5 Learning Hub · v4.0.0
+
+Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
+
+The site is static. Serve this folder as the web root. The release keeps the existing lesson and completion keys. Shared learner styles load last in `learner.css`.
+
+### Checks before release
+
+Run both content checks with Node. The browser checks need Playwright Core and a Chromium executable. Set `CHROME_PATH` to the executable if it is outside the default location.
+
+```sh
+node scripts/validate-content-placement.cjs
+node scripts/test-content-placement.cjs
+node scripts/test-learner-flow.cjs
+node scripts/test-path-navigation.cjs
+node scripts/test-mini-projects.cjs
+```
+
+## Previous release — v3.54.0
 
 **Power Jam Programmer Guide.** Adds a photographed complete-beginner Blueprint Master Guide for the two-person jam: PowerStates Map → ActivatePower → HasPower → reusable Power Switch → powered Door → testing → POWER_B reuse → GitHub handover. It also connects the GitHub team guide directly into the mechanic and surfaces both from Unreal Learning and Industry & Careers. No database migration required. See `RELEASE-NOTES-v3.54.0.md` and `POWER-JAM-PROGRAMMER-QA-v3.54.0.md`.
 

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="level4-specialist.css?v=3.58.2">
   <link rel="stylesheet" href="skill-missions.css?v=3.60.0">
   <link rel="stylesheet" href="ux-overhaul.css?v=3.61.0">
+  <link rel="stylesheet" href="learner.css?v=4.0.0">
 </head>
 <body>
   <div id="bootError" class="boot-error" hidden>
@@ -73,15 +74,15 @@
 
     <div class="page">
       <header class="topbar">
-        <button class="icon-button mobile-only" id="menuButton" aria-label="Open menu">☰</button>
+        <button class="icon-button mobile-only" id="menuButton" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰</button>
         <div class="global-search">
           <span>⌕</span>
-          <input id="globalSearch" type="search" placeholder="Search a tutorial, path, system, term or task…">
+          <input id="globalSearch" aria-label="Search the Learning Hub" aria-controls="searchPanel" type="search" placeholder="Search a tutorial, path, system, term or task…">
           <kbd>/</kbd>
           <div class="search-panel" id="searchPanel" hidden></div>
         </div>
         <div class="top-status">
-          <span><b id="topDone">0</b> complete</span>
+          <span>Core lessons <b id="topDone">0</b>/20</span>
         </div>
         <button class="notification-button" id="notificationButton" data-action="open-progress" title="Notifications" style="display:none" aria-hidden="true">🔔 <b id="notificationCount" hidden>0</b></button>
         <button class="account-button" id="accountButton" data-action="open-auth" style="display:none" aria-hidden="true">
@@ -159,10 +160,10 @@
   <script src="data/mini-projects-upgrades-data.js?v=3.67.3"></script>
   <script src="data/mini-projects-upgrade-help.js?v=3.67.1"></script>
   <script src="data/minesweeper-guide-data.js?v=3.67.4"></script>
-  <script src="app.js?v=3.67.6"></script>
+  <script src="app.js?v=4.0.0"></script>
   <script src="roster-controls.js?v=3.61.2"></script>
-  <script src="journey-cleanup.js?v=3.61.3"></script>
-  <script src="signup-feedback.js?v=3.61.4"></script>
-  <script src="classroom-identity.js?v=3.61.2"></script>
+  <script src="journey-cleanup.js?v=4.0.0"></script>
+  <script src="signup-feedback.js?v=4.0.0"></script>
+  <script src="classroom-identity.js?v=4.0.0"></script>
 </body>
 </html>

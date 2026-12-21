@@ -21,7 +21,7 @@ const STUDY = window.UE5_STUDY_DATA;
 const BACKEND = window.UE5_BACKEND;
 const SKILL_MISSIONS = window.UE5_SKILL_MISSIONS || {missions:[]};
 const CPP_SKILL_MISSIONS = window.UE5_CPP_SKILL_MISSIONS || {missions:[],planned:[]};
-const HUB_VERSION = '3.66.7';
+const HUB_VERSION = '4.0.0';
 const MINI = window.UE5_MINI_PROJECT_DATA || {projects:[]};
 const MINI_NOTES = window.UE5_MINI_PROJECT_NOTES || {};
 const MINI_UPGRADES = window.UE5_MINI_UPGRADE_DATA || {projects:[]};
@@ -725,11 +725,12 @@ function guideStepTitle(instruction,sup,i){
 function renderSingleClearGuide(values=[],steps=[],supportSteps=[],opts={}){
   if(!steps?.length)return '';
   const title=opts.title||'Follow the guide';
-  const intro=opts.intro||'Start at Step 1 and work straight down. The guide introduces every asset, variable, value and test when you actually need it.';
+
   const articles=steps.map((instruction,i)=>{
     const sup=guideSupportFor(instruction,i,steps.length,supportSteps);
     const fixes=guideFixes(sup);
-    const titleText=guideStepTitle(instruction,sup,i);
+    const titleText=opts.lessonId==='editor'&&sup.title?.includes('Change Location, Rotation and Scale')?
+      (/45/.test(instruction)?'Rotate Cube_Right by 45°':'Position the three cubes'):guideStepTitle(instruction,sup,i);
     const why=sup.why||guideFallbackWhy(instruction);
     const see=String(sup.see||'').trim();
     const rawCheck=String(sup.check||'').trim();
@@ -743,13 +744,13 @@ function renderSingleClearGuide(values=[],steps=[],supportSteps=[],opts={}){
     const whereHtml=where?`<p class="flow-where"><b>Go to:</b> ${renderRichText(where,false)}</p>`:'';
     return `<article class="flow-guide-step"><div class="flow-step-number">${String(i+1).padStart(2,'0')}</div><div class="flow-step-body"><span class="flow-step-kicker">STEP ${i+1}</span><h3>${esc(titleText)}</h3>${whereHtml}<p class="flow-instruction">${esc(instruction)}</p><p class="flow-why"><b>Why:</b> ${esc(why)}</p><p class="flow-check"><b>Check:</b> ${esc(check)}</p>${visual}${fix}</div></article>`;
   }).join('');
-  return `<section class="straight-through-guide"><div class="flow-guide-head"><p>${esc(intro)}</p><div class="flow-guide-rule">Start with Step 1. Do not prepare a separate list of files, variables, components or settings first — each one appears when you need it.</div></div><div class="flow-guide-steps">${articles}</div></section>`;
+  return `<section class="straight-through-guide"><div class="flow-guide-steps">${articles}</div></section>`;
 }
 function buildGuideSupports(phases=[]){
   return phases.map(ph=>({title:ph.name||'',why:ph.brief||'',see:ph.proof||'',check:ph.stop||'',stuck:ph.stop?[ph.stop]:[]}));
 }
 function guidedBuild(l){
-  if(l.studentRecipe?.length)return renderSingleClearGuide(l.starterValues,l.studentRecipe,l.guidedDetailed||[],{title:'Build it from Step 1',intro:'Start at Step 1 and work straight down. Create each asset, variable, component and value only when the step asks for it.',recipeVisuals:l.recipeVisuals||null});
+  if(l.studentRecipe?.length)return renderSingleClearGuide(l.starterValues,l.studentRecipe,l.guidedDetailed||[],{lessonId:l.id,title:'Build it from Step 1',intro:'Start at Step 1 and work straight down. Create each asset, variable, component and value only when the step asks for it.',recipeVisuals:l.recipeVisuals||null});
   if(l.guidedDetailed?.length)return `<div class="guided-detailed">${l.guidedDetailed.map((s,i)=>`<article class="guided-step"><div class="guided-step-num">${String(i+1).padStart(2,'0')}</div><div class="guided-step-main"><h3>${esc(s.title)}</h3>${s.where?`<div class="guided-where"><span>WHERE TO CLICK</span><div>${renderRichText(s.where,false)}</div></div>`:''}<div class="guided-do"><span>DO THIS</span><div>${renderRichText(s.do,false)}${s.doList?renderRichText(s.doList,true):''}</div></div>${s.see?`<div class="guided-see"><span>YOU SHOULD SEE</span><div>${renderRichText(s.see,false)}</div></div>`:''}<div class="guided-check"><span>CHECK</span><div>${renderRichText(s.check,false)}</div></div>${s.why?`<div class="guided-reason"><span>WHY</span><p>${esc(s.why)}</p></div>`:''}${renderStepVisual(s.visual,`${l.title} step ${i+1}`)}</div></article>`).join('')}</div>`;
   return `<ol class="steps">${(l.guided||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
 }
@@ -812,7 +813,145 @@ function blocksForTutorial(t){
   if(Array.isArray(t.buildingBlocks))return t.buildingBlocks.map(buildingBlock).filter(Boolean).slice(0,4);
   return BLOCKS.blocks.filter(b=>blockMatchesTutorial(b,t)).sort((a,b)=>blockTierRank(a.tier)-blockTierRank(b.tier)).slice(0,4);
 }
-function blocksForLesson(l){return BLOCKS.blocks.filter(b=>(b.lessons||[]).includes(l.id)).sort((a,b)=>blockTierRank(a.tier)-blockTierRank(b.tier));}
+const ACTIVITY_FOCUS={
+  "#/lesson/editor": "Place three cubes and find each one again in the Outliner.",
+  "#/lesson/actors-components": "Build one Actor from parts. Which part gives it a shape?",
+  "#/lesson/blueprint-classes": "Change one instance without changing every copy.",
+  "#/lesson/events": "Which event should start this behaviour?",
+  "#/lesson/variables": "Give Health a starting value of 100. Print it before and after a change.",
+  "#/lesson/branches": "Predict which branch runs when the player has no key.",
+  "#/lesson/functions": "Turn one repeated action into a function and call it twice.",
+  "#/lesson/framework": "Who should own the rule, the input and the score?",
+  "#/lesson/references-casting": "Which exact object does this Blueprint need to talk to?",
+  "#/lesson/interfaces-dispatchers": "Ask a door to open, then tell listeners that it opened.",
+  "#/lesson/collision": "Make a trigger respond to the player and ignore an unwanted object.",
+  "#/lesson/traces": "Draw a trace and identify the first thing it hits.",
+  "#/lesson/timelines": "Run the same movement forwards and backwards.",
+  "#/lesson/ui": "Change a value in the game and check that the HUD follows it.",
+  "#/lesson/savegame": "Close the game, reopen it and check what survived.",
+  "#/lesson/data": "Choose a collection for an inventory and explain why.",
+  "#/lesson/ai": "Show where the AI can walk before asking it to chase.",
+  "#/lesson/animation": "Show what makes your character switch from idle to moving.",
+  "#/lesson/practice": "Reproduce one fault and record the smallest fix.",
+  "#/lesson/complexity": "Make the graph easier to read without changing its behaviour.",
+  "#/block/assets-prefixes": "Which prefix helps you find the correct asset?",
+  "#/block/actors-components": "Which Actor owns this component?",
+  "#/block/blueprint-types": "Which Blueprint class should you create?",
+  "#/block/transforms-units": "How big is this object in Unreal units?",
+  "#/block/static-skeletal": "Does this mesh need a skeleton?",
+  "#/block/compile-save-play": "What does Compile tell you that Save cannot?",
+  "#/block/materials-instances": "Change one material instance without editing its parent.",
+  "#/block/events-execution": "Which event starts the white execution wire?",
+  "#/block/variables-types": "What is the value before and after Set?",
+  "#/block/enhanced-input": "Which action is mapped to this key?",
+  "#/block/branches-switches": "Do you need a yes/no decision or several cases?",
+  "#/block/functions-events-macros": "Should this logic be a function, event or macro?",
+  "#/block/timelines-lerp": "What changes as the timeline plays?",
+  "#/block/object-class-references": "Do you need an object in the level or its class?",
+  "#/block/casting": "What object goes into the Cast node?",
+  "#/block/damage-system": "Who receives damage and who changes Health?",
+  "#/block/debugging": "Can you find the first node that behaves unexpectedly?",
+  "#/block/spawn-destroy": "Where will this Actor appear and when should it disappear?",
+  "#/block/timers-delay-tick": "Does this need to run once, regularly or every frame?",
+  "#/block/construction-script": "What changes while editing and what changes during play?",
+  "#/block/inheritance-child-bp": "Which behaviour should a child Blueprint inherit?",
+  "#/block/bpi": "Can two different objects answer the same interaction?",
+  "#/block/dispatchers": "Who should be told when the value changes?",
+  "#/block/arrays-sets-maps": "Do you need an ordered list, unique items or a lookup by key?",
+  "#/block/enums": "Which named state is active now?",
+  "#/block/structs": "Which values describe one item together?",
+  "#/block/data-tables": "Can you find the correct row from its name?",
+  "#/block/savegame-block": "What should still be there after you close and reopen the game?",
+  "#/block/gameplay-tags": "Which tag describes this gameplay state?",
+  "#/block/data-assets": "What should live in this reusable asset?",
+  "#/block/pawn-character-controller": "Who decides what the character does?",
+  "#/block/character-movement": "Which movement setting controls the player’s speed?",
+  "#/block/skeleton-assets": "Which skeleton fits this mesh?",
+  "#/block/animation-sequence-abp": "Which asset holds the clip and which controls playback?",
+  "#/block/state-machines-blendspaces": "What makes the next animation play?",
+  "#/block/montages-notifies-sockets": "Where should an item attach and when should an effect fire?",
+  "#/block/collision-channels": "Which objects should block, overlap or ignore each other?",
+  "#/block/traces-hit-results": "What did the trace hit?",
+  "#/block/umg-widgets": "Who creates the widget and who supplies the value?",
+  "#/block/camera-feedback": "What should the camera tell the player?",
+  "#/block/audio-feedback": "What would the player understand with their eyes closed?",
+  "#/block/niagara-systems": "When should this effect start and stop?",
+  "#/block/fog-postprocess": "Can you see the route through the fog?",
+  "#/block/navmesh": "Where is the enemy allowed to walk?",
+  "#/block/ai-controller-moveto": "Who gives the enemy a destination?",
+  "#/block/ai-perception-block": "How does the enemy notice the player?",
+  "#/block/blackboard-behaviour-tree": "Where does the AI store a fact and choose its next action?",
+  "#/theory/what-is-game-design": "Which decision did the designer make and how did it affect play?",
+  "#/theory/core-gameplay-loops": "Draw the three actions a player keeps repeating.",
+  "#/theory/mda-framework": "How does one rule change what players do and feel?",
+  "#/theory/pillars-and-abstraction": "Which feature would you cut to protect the main idea?",
+  "#/theory/player-agency": "What does the player actually control?",
+  "#/theory/meaningful-choice": "What would make a second option worth choosing?",
+  "#/theory/risk-reward": "What does a player stand to gain or lose?",
+  "#/theory/randomness-uncertainty": "Which outcomes can the player predict or influence?",
+  "#/theory/feedback-loops": "Does this rule help a losing player catch up?",
+  "#/theory/resources-economies": "Trace where a resource enters and leaves the game.",
+  "#/theory/balance-counterplay": "How could another player counter the strongest move?",
+  "#/theory/progression-difficulty": "Where would you add practice before the next difficulty jump?",
+  "#/theory/game-feel-feedback": "What tells the player their action worked?",
+  "#/theory/pacing-tension-flow": "Where does the player get time to recover?",
+  "#/theory/onboarding": "Can a new player learn the first action without being told?",
+  "#/theory/accessibility-inclusive-design": "Which part of this task excludes a player and how would you change it?",
+  "#/theory/greyboxing-spatial-prototyping": "Can someone navigate the space before you add art?",
+  "#/theory/affordances-signifiers": "What makes this object look usable?",
+  "#/theory/guidance-sightlines": "Where does the player look first and why?",
+  "#/theory/environmental-storytelling": "What can someone work out just by looking around?",
+  "#/theory/emergent-gameplay": "What unexpected strategy follows from two simple rules?",
+  "#/theory/scope-constraints": "What can you remove and still test the main idea?",
+  "#/theory/prototyping": "Which question can a rough prototype answer today?",
+  "#/theory/playtesting-iteration": "What did a player do that changed your design?",
+  "#/theory/translating-between-media": "Which rule still works when you move the game onto paper?",
+  "#/design/world-design": "Can a new player find the route without being told?",
+  "#/design/environment": "What happened in this space before the player arrived?",
+  "#/design/materials": "How can a player tell what this surface is made of?",
+  "#/design/lighting": "Where should the player look first?",
+  "#/design/landscape": "Can a landmark guide the player across this terrain?",
+  "#/design/cinematics": "What should the player know after the cut?",
+  "#/design/audio": "Can the player locate something they cannot see?",
+  "#/design/polish": "Which single change improves the scene most?",
+  "#/modeling/foundations/read-the-mesh": "Identify a vertex, edge and face on the same mesh.",
+  "#/modeling/foundations/space-and-views": "Switch views to check the same object from two directions.",
+  "#/modeling/foundations/spend-geometry": "Where does another edge improve the silhouette?",
+  "#/modeling/foundations/transforms-and-pivots": "Move the pivot and predict how the object will rotate.",
+  "#/modeling/foundations/uvs-and-pbr": "Explain a stretched texture using a checker.",
+  "#/modeling/foundations/game-ready": "Prove the asset is ready to import.",
+  "#/modeling/foundations/final": "Diagnose a model before changing it.",
+  "#/modeling/lesson/max-orientation": "Save a scene, make a mistake and undo it.",
+  "#/modeling/lesson/max-primitives-transforms": "Build a prop from primitives at a measured size.",
+  "#/modeling/lesson/max-editable-poly": "Which part are you editing — a vertex, edge or face?",
+  "#/modeling/lesson/max-extrude-inset": "Inset a face, then test what Extrude adds.",
+  "#/modeling/lesson/max-edge-control": "Change one edge and inspect the silhouette.",
+  "#/modeling/lesson/max-chamfer-smoothing": "Compare the same edge with and without a chamfer.",
+  "#/modeling/lesson/max-modifier-stack": "Change a modifier and recover the earlier shape.",
+  "#/modeling/lesson/max-topology-clinic": "Spot the topology issue before editing it.",
+  "#/modeling/lesson/max-modular-kit": "Snap two wall pieces together without a gap.",
+  "#/modeling/lesson/max-uvs": "Apply a checker and find one stretched face.",
+  "#/modeling/lesson/max-materials-substance": "Check the material slots before leaving Max.",
+  "#/modeling/lesson/max-ue5-export": "Import one asset into Unreal and check its scale and pivot.",
+  "#/industry-careers/industry": "Follow one game from its developer to its audience.",
+  "#/industry-careers/people": "Who made one feature you can see or hear?",
+  "#/industry-careers/you": "Which skill can you already show in your work?",
+  "#/industry-careers/routes": "Compare two routes into the same job.",
+  "#/industry-careers/reality": "Find one real vacancy. Which requirements can you prove?",
+  "#/industry-careers/prove": "Choose one gap and make a small piece of evidence.",
+  "#/industry-careers/plan": "Choose one career action and set a date to check it.",
+  "#/level4/research": "Choose one or two specialisms. Bring back six annotated examples and a plan.",
+  "#/level4/what-happened-here": "Tell a story with one room. Can someone work out what happened?",
+  "#/level4/2d-visual-development": "Design one place and show how your idea changed.",
+  "#/level4/3d-hero-prop": "Choose one object you can finish and defend its scope.",
+  "#/level4/technical-audio": "Build a 30–45 second fight scene someone can follow with their eyes closed.",
+  "#/level4/sequencer-cinematic": "Plan four beats, then shoot a short scene.",
+  "#/level4/programming": "Use one Escape Room to show four programming skills."
+};
+function focusText(section,id,alternative){
+  return esc(ACTIVITY_FOCUS['#/'+section+'/'+id]||alternative);
+}
+function blocksForLesson(l){return BLOCKS.blocks.filter(b=>!(l.id==="editor"&&b.id==="fog-postprocess")&&(b.lessons||[]).includes(l.id)).sort((a,b)=>blockTierRank(a.tier)-blockTierRank(b.tier));}
 function blockStatusChip(b){const done=blockDone(b.id);return `<a class="block-use-chip ${done?'learned':b.tier}" href="#/block/${b.id}"><span>${done?'✓':'🧱'}</span><div><strong>${esc(b.title)}</strong><small>${done?'Learned':`${BLOCKS.tiers[b.tier].title} • ${b.minutes} min`}</small></div></a>`}
 function tutorialBuildingBlocks(t){const bs=blocksForTutorial(t);if(!bs.length)return '';return `<section class="tutorial-block-strip"><div><span class="eyebrow">YOU'RE ABOUT TO USE</span><h2>${bs.every(x=>blockDone(x.id))?'You already know these building blocks':'New term? Learn it in a few minutes.'}</h2><p>This is not a prerequisite wall. Open a Building Block only if the term is new, then come straight back to the tutorial.</p></div><div class="block-use-row">${bs.map(blockStatusChip).join('')}</div></section>`}
 function lessonBuildingBlocks(l){const bs=blocksForLesson(l);if(!bs.length)return '';return `<section class="lesson-block-strip"><span class="eyebrow">BUILDING BLOCKS USED HERE</span><div class="block-use-row">${bs.map(blockStatusChip).join('')}</div></section>`}
@@ -835,11 +974,11 @@ function blocksPage(){
 function blockPage(id){
   const b=buildingBlock(id);if(!b)return notFound();const t=buildingTrack(b.track),done=blockDone(id),relatedTutorials=TOOLS.tutorials.filter(x=>blockMatchesTutorial(b,x)&&!x.designModule).slice(0,6),relatedLessons=(b.lessons||[]).map(lesson).filter(Boolean),requires=(b.requires||[]).map(buildingBlock).filter(Boolean);
   return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/programming">Unreal Learning</a> / <a href="#/blocks">Building Blocks</a> / ${esc(b.title)}</div>
-  <section class="block-detail-hero"><div><span class="block-tier ${b.tier}">${BLOCKS.tiers[b.tier].title} • ${b.minutes} MIN</span><h1>🧱 ${esc(b.title)}</h1><p>${esc(b.short)}</p>${b.prefix?`<code>${esc(b.prefix)}</code>`:''}</div><button class="button ${done?'success':'primary'}" data-action="complete-block" data-block="${b.id}">${done?'✓ Learned':'Mark learned'}</button></section>
+  <section class="block-detail-hero"><div><span class="block-tier ${b.tier}">${BLOCKS.tiers[b.tier].title} • ${b.minutes} MIN</span><h1>🧱 ${esc(b.title)}</h1><p>${focusText('block',b.id,b.short)}</p>${b.prefix?`<code>${esc(b.prefix)}</code>`:''}</div><button class="button" data-action="scroll" data-target="block-test">Try it in Unreal ↓</button></section>
   ${requires.length?`<section class="block-useful-first"><span class="eyebrow">USEFUL FIRST • NOT A LOCK</span><div class="block-use-row">${requires.map(blockStatusChip).join('')}</div></section>`:''}
   <article class="block-detail-layout"><section class="content-card block-plain"><span class="eyebrow">30-SECOND EXPLANATION</span><h2>What is it?</h2><p>${esc(b.remember)}</p>${b.cheatSheet?.length?`<div class="block-cheat-sheet">${b.cheatSheet.map(x=>`<div><code>${esc(x[0])}</code><span>${esc(x[1])}</span></div>`).join('')}</div>`:''}<div class="callout good"><b>Use it when:</b> ${esc(b.useWhen)}</div></section>
   ${blockVisual(b)}
-  <section class="content-card block-practice"><span class="eyebrow">DO IT ONCE</span><h2>Prove the idea in Unreal</h2><ol>${b.steps.map((x,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></li>`).join('')}</ol><div class="block-check"><b>CHECK YOU GET IT</b><p>${esc(b.check)}</p></div></section>
+  <section id="block-test" class="content-card block-practice"><span class="eyebrow">DO IT ONCE</span><h2>Prove the idea in Unreal</h2><ol>${b.steps.map((x,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></li>`).join('')}</ol><div class="block-check"><b>CHECK YOU GET IT</b><p>${esc(b.check)}</p></div><button class="button ${done?'success':'primary'}" data-action="complete-block" data-block="${b.id}">${done?'✓ Learned':'Mark learned'}</button></section>
   ${(relatedTutorials.length||relatedLessons.length)?`<section class="content-card"><span class="eyebrow">YOU'LL SEE THIS AGAIN</span><h2>Apply it in a real system</h2><div class="block-related-links">${relatedTutorials.map(x=>`<a href="#/tutorial/${x.id}"><span>${x.icon||'🛠'}</span><div><strong>${esc(x.title)}</strong><small>Quick Tutorial • ${esc(x.duration)}</small></div></a>`).join('')}${relatedLessons.map(x=>`<a href="#/lesson/${x.id}"><span>⌘</span><div><strong>${esc(x.title)}</strong><small>Core System Lesson • ${esc(x.duration)}</small></div></a>`).join('')}</div></section>`:''}</article>`;
 }
 
@@ -857,7 +996,7 @@ function snippetsForLesson(id){return SNIPPETS.snippets.filter(x=>(x.relatedLess
 function snippetSearchText(s){return [s.title,s.what,s.snippetSummary,s.sourceSection,s.pasteMode,...(s.tags||[]),...(s.prerequisites||[]),snippetCategory(s.category)?.title||s.category].filter(Boolean).join(' ').toLowerCase()}
 function snippetCard(s,{compact=false}={}){
   const c=snippetCategory(s.category),related=(s.relatedTutorials||[]).map(tutorial).filter(Boolean),url=safeUrl(s.sourceUrl),mode=s.pasteMode||'Blueprint graph',pill=mode.startsWith('Level')?'LEVEL PASTE':'BLUEPRINT';
-  return `<article class="snippet-card ${compact?'compact':''}" data-snippet-card data-category="${esc(s.category)}" data-search="${esc(snippetSearchText(s))}"><div class="snippet-card-top"><span class="snippet-icon">${s.icon||'⌘'}</span><div><span class="eyebrow">OFFICIAL EPIC UE ${esc(s.sourceVersion)} • ${esc(c?.title||s.category)}</span><h3>${esc(s.title)}</h3></div><span class="snippet-copy-pill">${pill}</span></div><p>${esc(s.what)}</p><div class="snippet-meta"><span>⌘ ${esc(s.snippetSummary)}</span><span>📍 ${esc((s.pasteInto||[])[0]||mode)}</span>${s.sourceSection?`<span>§ ${esc(s.sourceSection)}</span>`:''}</div>${compact?'':`<div class="snippet-detail-grid"><div><b>PASTE INTO</b><ul>${(s.pasteInto||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>AFTER PASTING</b><ul>${(s.reconnect||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div><div class="snippet-prereqs"><b>Have these first:</b> ${(s.prerequisites||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}<div class="snippet-card-actions">${url?`<a class="button primary small" href="${esc(url)}" target="_blank" rel="noopener">Open Epic + Copy Full Snippet ↗</a>`:''}${related[0]?`<a class="button ghost small" href="#/tutorial/${related[0].id}">Hub: ${esc(related[0].title)} →</a>`:''}</div></article>`;
+  return `<article class="snippet-card ${compact?'compact':''}" data-snippet-card data-reference="${esc(s.title)}" data-category="${esc(s.category)}" data-search="${esc(snippetSearchText(s))}"><div class="snippet-card-top"><span class="snippet-icon">${s.icon||'⌘'}</span><div><span class="eyebrow">OFFICIAL EPIC UE ${esc(s.sourceVersion)} • ${esc(c?.title||s.category)}</span><h3>${esc(s.title)}</h3></div><span class="snippet-copy-pill">${pill}</span></div><p>${esc(s.what)}</p><div class="snippet-meta"><span>⌘ ${esc(s.snippetSummary)}</span><span>📍 ${esc((s.pasteInto||[])[0]||mode)}</span>${s.sourceSection?`<span>§ ${esc(s.sourceSection)}</span>`:''}</div>${compact?'':`<div class="snippet-detail-grid"><div><b>PASTE INTO</b><ul>${(s.pasteInto||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>AFTER PASTING</b><ul>${(s.reconnect||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div><div class="snippet-prereqs"><b>Have these first:</b> ${(s.prerequisites||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`}<div class="snippet-card-actions">${url?`<a class="button primary small" href="${esc(url)}" target="_blank" rel="noopener">Open Epic + Copy Full Snippet ↗</a>`:''}${related[0]?`<a class="button ghost small" href="#/tutorial/${related[0].id}">Hub: ${esc(related[0].title)} →</a>`:''}</div></article>`;
 }
 function tutorialSnippetBridge(t){
   const xs=snippetsForTutorial(t.id);if(!xs.length)return '';
@@ -958,7 +1097,7 @@ function studioProjectStage(t,index,module){
 }
 function studioProjectPage(t){
   const done=tutorialDone(t.id),module=designModule(t.designModule),current=studioCurrentStage(t),progress=studioStageProgress(t);
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/design">Designer Studio</a> / <a href="#/design/${esc(t.designModule)}">${esc(module?.title||'Environment Art & Set Dressing')}</a> / ${esc(t.title)}</div>
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/design">Designer Studio</a> / <a href="#/design/${esc(t.designModule)}">${esc(module?.title||'Environment Art & Set Dressing')}</a> / ${esc(t.title)}</div>
   <section class="tutorial-hero studio-project-hero"><div><span class="eyebrow">◈ ENVIRONMENT ART & SET DRESSING • STUDIO PROJECT • ${esc(t.duration)} • ${esc(t.difficulty)}</span><h1>${t.icon} ${esc(t.title)}</h1><p>${esc(t.summary)}</p><div class="tutorial-tag-row large">${t.uses.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><div class="tutorial-complete-box"><strong>${done?'✓ Studio project complete':`${progress.done}/${progress.total} stages complete`}</strong><p>${done?'Reopen any completed stage whenever you need the workflow or references.':'The lesson now reveals one job at a time. Complete the current stage to unlock the next.'}</p><div class="progress"><span style="width:${progress.pct}%"></span></div></div></section>
   <article class="tutorial-detail studio-project-page">
     ${studioProjectStageRail(t,current)}
@@ -992,7 +1131,7 @@ function designModuleCard(m){
   return `<a class="designer-module-card ${buildDone?'done':''}" href="#/design/${m.id}" data-design-card data-search="${esc(search)}"><div class="designer-module-icon">${m.icon}</div><div><span class="eyebrow">${done}/${m.tutorials.length} RECIPES TRIED${buildDone?' • STUDIO BUILD ✓':''}</span><h3>${esc(m.title)}</h3><p>${esc(m.description)}</p><div class="tutorial-tag-row">${m.principles.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div>${games.length?`<div class="designer-game-row">${games.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div><span class="designer-open">Explore →</span></a>`;
 }
 function designResourceCard(r){
-  return `<a class="designer-resource-card resource-library-card" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="designer-resource-icon">${esc(r.icon)}</span><div><span class="eyebrow">${esc(r.type)}</span><h3>${esc(r.title)}</h3><p>${esc(r.note)}</p>${r.bestFor?`<div class="resource-best"><b>BEST FOR</b><span>${esc(r.bestFor)}</span></div>`:''}<span class="resource-license">${esc(r.license||'CHECK TERMS')}</span></div><span class="resource-open">↗</span></a>`;
+  return `<a class="designer-resource-card resource-library-card" data-reference="${esc(r.title)}" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="designer-resource-icon">${esc(r.icon)}</span><div><span class="eyebrow">${esc(r.type)}</span><h3>${esc(r.title)}</h3><p>${esc(r.note)}</p>${r.bestFor?`<div class="resource-best"><b>BEST FOR</b><span>${esc(r.bestFor)}</span></div>`:''}<span class="resource-license">${esc(r.license||'CHECK TERMS')}</span></div><span class="resource-open">↗</span></a>`;
 }
 function resourceLibraryPage(){
   const cats=DESIGN.resourceCategories||[];
@@ -1047,7 +1186,7 @@ function unrealDesignerExpansionCard(x){
 }
 function unrealDesignerPage(){
   const tracks=UNREAL_DESIGNER.tracks||[],live=tracks.filter(t=>designModule(t.moduleId)),builds=live.filter(unrealDesignerTrackDone).length,recipes=[...new Set(live.flatMap(t=>(designModule(t.moduleId)?.tutorials||[])))],recipeDone=recipes.filter(tutorialDone).length,guides=[...new Set(live.flatMap(t=>t.masterGuideIds||[]))].map(tutorial).filter(Boolean);
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / Unreal Designer</div>
+  return `<div class="breadcrumb"><a href="#/">Home</a> / Unreal Designer</div>
   <section class="ud-hero"><div><span class="eyebrow">APPLY THE THEORY • BUILD IT IN UE5 • PROVE THE DECISION</span><h1>⚙ Unreal Designer</h1><p>${esc(UNREAL_DESIGNER.strapline||'Turn design theory into playable Unreal work.')}</p><p class="muted">Designer Studio explains what good design is. Unreal Learning explains the engine. This area joins them together without copying either one.</p><div class="button-row"><a class="button primary" href="#/design">✦ Start with Designer Studio</a><a class="button ghost" href="#/programming">⌘ Need the engine first?</a></div></div><aside class="ud-hero-aside"><div><b>${live.length}</b><span>live application tracks</span></div><div><b>${builds}/${live.length}</b><span>applied Studio Builds complete</span></div><div><b>${recipeDone}/${recipes.length}</b><span>linked engine recipes tried</span></div><div><b>${guides.length}</b><span>long-form Master Guides</span></div></aside></section>
   <section class="ud-loop"><article><small>01 • UNDERSTAND</small><h3>Know the design job</h3><p>Use real games, designers and theory to identify the decision you are trying to make.</p></article><article><small>02 • BUILD</small><h3>Learn the Unreal technique</h3><p>Use the Master Guide or focused recipes. Copy the workflow, not somebody else's final design.</p></article><article><small>03 • TEST</small><h3>Put it in front of a player</h3><p>Check the result from player view. Break the easy version and revise from evidence.</p></article><article><small>04 • PROVE</small><h3>Capture what changed</h3><p>Keep the before/after, player proof and one sentence explaining why the revision matters.</p></article></section>
   <section class="section"><div class="section-head"><div><span class="eyebrow">LIVE NOW</span><h2>Choose what you are trying to design</h2><p>Each track reuses the existing Designer Studio theory, Unreal recipes, Master Guides and Studio Build. Nothing is duplicated.</p></div></div><div class="ud-track-grid">${live.map(unrealDesignerTrackCard).join('')}</div></section>
@@ -1057,13 +1196,13 @@ function unrealDesignerPage(){
 function unrealDesignerTrackPage(id){
   const track=unrealDesignerTrack(id);if(!track)return notFound();const m=designModule(track.moduleId);if(!m)return notFound();
   const recipes=unrealDesignerTrackTutorials(track),tried=recipes.filter(t=>tutorialDone(t.id)).length,guides=unrealDesignerTrackGuides(track),guideDone=guides.filter(t=>tutorialDone(t.id)).length,done=designBuildDone(m.id),b=m.build||{};
-  const phases=(b.phaseDetails||b.phases||[]).map((x,i)=>{const title=typeof x==='string'?`Phase ${i+1}`:(x.title||`Phase ${i+1}`),body=typeof x==='string'?x:(x.do||'');return `<article><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(title)}</h3><p>${esc(Array.isArray(body)?body.join(' • '):body)}</p></article>`}).join('');
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/unreal-designer">Unreal Designer</a> / ${esc(track.shortTitle||m.title)}</div>
+  const phases=`<div class="designer-build-phases rich">${(b.phaseDetails||b.phases.map((x,i)=>({title:`Phase ${i+1}`,do:x}))).map((x,i)=>`<article class="designer-build-phase-rich"><span class="designer-build-phase-num">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(x.title||`Phase ${i+1}`)}</h3>${x.where?`<div class="guided-where"><span>WHERE TO WORK</span><div>${renderRichText(x.where,false)}</div></div>`:''}<div class="guided-do"><span>DO THIS</span><div>${renderRichText(x.do||x,false)}</div></div>${x.check?`<div class="guided-check"><span>PROVE IT</span><div>${renderRichText(x.check,false)}</div></div>`:''}${x.troubleshoot?.length?`<div class="guided-fix"><span>IF IT'S WEAK</span><div>${renderRichText(x.troubleshoot,false)}</div></div>`:''}</div></article>`).join('')}</div>`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/unreal-designer">Unreal Designer</a> / ${esc(track.shortTitle||m.title)}</div>
   <section class="ud-track-hero"><div><span class="eyebrow">${track.icon||m.icon||'✦'} UNREAL DESIGNER TRACK</span><h1>${esc(track.shortTitle||m.title)}</h1><p>${esc(track.focus||m.description)}</p><div class="button-row"><a class="button primary" href="#/design/${esc(m.id)}">✦ Understand the design first</a><button class="button ghost" data-action="revision-topic-start" data-revision-topic-id="design:${esc(m.id)}" data-revision-count="5">↻ Test the judgement</button></div></div><div class="ud-progress-box"><span class="eyebrow">TRACK PROGRESS</span><strong>${done?'✓ Applied build complete':`${tried}/${recipes.length} recipes tried`}</strong>${guides.length?`<span>${guideDone}/${guides.length} Master Guide${guides.length===1?'':'s'} complete</span>`:''}<span>${done?'You can still revisit and improve the evidence.':'The Studio Build is the application proof — not another separate assignment.'}</span></div></section>
   <section class="ud-route"><article><b>01 • UNDERSTAND</b><h3>Designer Studio</h3><p>Cases, professional voices, field research and the design principles worth transferring.</p></article><article><b>02 • BUILD</b><h3>Unreal technique</h3><p>Use the technical guide/recipes below to make the first working version.</p></article><article><b>03 • TEST</b><h3>Studio Build</h3><p>Combine the skills under constraints and see what another player actually understands.</p></article><article><b>04 • PROVE</b><h3>Evidence + revision</h3><p>Capture the change, explain the decision and retrieve the judgement later in Revision.</p></article></section>
   ${guides.length?`<section class="section ud-master-guides"><div class="section-head"><div><span class="eyebrow">FULL ENGINE WORKFLOW</span><h2>Start with the Master Guide</h2><p>Use this when the workflow is too substantial for a five-minute recipe.</p></div></div><div class="master-guide-grid">${guides.map(masterGuideCard).join('')}</div></section>`:''}
   <section class="section"><div class="section-head"><div><span class="eyebrow">ENGINE TOOLKIT</span><h2>Build the techniques you need</h2><p>These are the existing Unreal recipes connected to this design discipline. Do not complete all of them for the sake of completion; use the ones your build actually needs.</p></div><a class="button ghost" href="#/tutorials">Search all Quick Tutorials →</a></div><div class="ud-technical-grid">${recipes.map(tutorialCard).join('')}</div></section>
-  <section class="ud-build-brief ${done?'done':''}"><div class="ud-build-brief-head"><div><span class="eyebrow">APPLIED CHALLENGE • EXISTING STUDIO BUILD</span><h2>🎮 ${esc(b.title||`${m.title} application build`)}</h2><p>${esc(b.brief||track.focus)}</p></div><span class="sync-chip">${done?'✓ COMPLETE':esc(b.duration||'Build • test • revise')}</span></div><div class="ud-build-phase-grid">${phases}</div><div class="ud-build-evidence"><div><span class="eyebrow">PROVE THE DESIGN</span><h3>Evidence to bring back</h3>${requirements(b.evidence||[track.evidence])}</div><div class="button-row"><a class="button ghost" href="#/design/${esc(m.id)}">Open full theory + critique →</a><button class="button ${done?'success':'primary'}" data-action="complete-design-build" data-design-module="${esc(m.id)}">${done?'✓ Studio Build complete':'Mark Studio Build complete'}</button></div></div></section>
+  <section class="ud-build-brief ${done?'done':''}"><div class="ud-build-brief-head"><div><span class="eyebrow">STUDIO BUILD</span><h2>🎮 ${esc(b.title||`${m.title} application build`)}</h2><p>${esc(b.brief||track.focus)}</p></div><span class="sync-chip">${done?'✓ COMPLETE':esc(b.duration||'Build • test • revise')}</span></div>${phases}<div class="ud-build-evidence"><div><span class="eyebrow">PROVE THE DESIGN</span><h3>Evidence to bring back</h3>${requirements(b.evidence||[track.evidence])}</div><div class="button-row"><a class="button ghost" href="#/design/${esc(m.id)}">Open full theory + critique →</a><button class="button ${done?'success':'primary'}" data-action="complete-design-build" data-design-module="${esc(m.id)}">${done?'✓ Studio Build complete':'Mark Studio Build complete'}</button></div></div></section>
   <section class="content-card"><span class="eyebrow">FINAL CHECK</span><h2>Technically working is not the same as well designed.</h2><p>${esc(track.evidence)}</p><div class="button-row"><button class="button primary" data-action="revision-topic-start" data-revision-topic-id="design:${esc(m.id)}" data-revision-count="5">Run 5-question design check →</button><a class="button ghost" href="#/critique">💬 Put the result on Critique Board</a></div></section>`;
 }
 function unrealDesignerBridge(m){
@@ -1076,8 +1215,8 @@ function designPage(){
   const designIds=[...new Set(DESIGN.modules.flatMap(m=>m.tutorials))],tried=designIds.filter(tutorialDone).length,builds=(state.designBuildCompleted||[]).length;
   const researchCount=DESIGN.modules.reduce((n,m)=>n+(m.researchMissions||[]).length,0),gameCount=new Set(DESIGN.modules.flatMap(m=>(m.caseStudies||[]).map(c=>c.game))).size;
   const featured=['decision-point-test','story-vignette','material-cost-check','lumen-mood-pass','silent-hill-fog','pcg-safe-route','cine-lens-language','audio-offscreen-story','profile-fix-retest'].map(tutorial).filter(Boolean);
-  return `<div class="page-head designer-page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Designer Studio</div><span class="eyebrow">LEVEL DESIGN • ENVIRONMENT • LIGHT • AUDIO • CINEMATICS</span><h1>✦ Designer Studio</h1><p class="muted">Stop treating design as “make it look nicer”. Study real games, reverse-engineer the decisions, research your own examples, build a small version, break it on purpose, then improve it from evidence.</p><div class="designer-stats"><div><strong>${DESIGN.modules.length}</strong><span>design disciplines</span></div><div><strong>${gameCount}</strong><span>different game studies</span></div><div><strong>${researchCount}</strong><span>research missions</span></div><div><strong>${builds}/${DESIGN.modules.length}</strong><span>studio builds</span></div></div></div>
-  <section class="designer-manifesto designer-manifesto-v2"><div><span class="deep-label">THE DESIGN LOOP</span><h2>Look → steal → hear → research → build → break → improve.</h2><p>Every discipline starts with real game examples, then lets you hear directly from developers before you research and test the idea yourself. “I like it” is not evidence. A route that a stranger can read, a story they can infer, or a mood they can identify is evidence.</p></div><div class="designer-rule-stack"><span>01 • Name the design job</span><span>02 • Copy the principle, not the screenshot</span><span>03 • Hear the people who shipped it</span><span>04 • Research before you decorate</span><span>05 • Test with another human</span><span>06 • Make one evidence-based revision</span></div></section>
+  return `<div class="page-head designer-page-head"><div class="breadcrumb"><a href="#/">Home</a> / Designer Studio</div><span class="eyebrow">LEVEL DESIGN • ENVIRONMENT • LIGHT • AUDIO • CINEMATICS</span><h1>✦ Designer Studio</h1><p class="muted">Stop treating design as “make it look nicer”. Study real games, reverse-engineer the decisions, research your own examples, build a small version, break it on purpose, then improve it from evidence.</p><div class="designer-stats"><div><strong>${DESIGN.modules.length}</strong><span>design disciplines</span></div><div><strong>${gameCount}</strong><span>different game studies</span></div><div><strong>${researchCount}</strong><span>research missions</span></div><div><strong>${builds}/${DESIGN.modules.length}</strong><span>studio builds</span></div></div></div>
+  <section class="designer-manifesto designer-manifesto-v2"><div><span class="deep-label">THE DESIGN LOOP</span><h2>Study a game. Test one design choice.</h2><p>Every discipline starts with real game examples, then lets you hear directly from developers before you research and test the idea yourself. “I like it” is not evidence. A route that a stranger can read, a story they can infer, or a mood they can identify is evidence.</p></div><div class="designer-rule-stack"><span>01 • Name the design job</span><span>02 • Copy the principle, not the screenshot</span><span>03 • Hear the people who shipped it</span><span>04 • Research before you decorate</span><span>05 • Test with another human</span><span>06 • Make one evidence-based revision</span></div></section>
   <section class="section designer-loop-section"><div class="section-head"><div><span class="eyebrow">HOW EVERY MODULE WORKS</span><h2>Understand it here. Apply it in Unreal Designer.</h2><p>Use the game examples and developer commentary to understand the decision first. When you are ready to make it playable, Unreal Designer joins this theory to the exact engine workflow, practical build, critique and Revision.</p></div><a class="button primary" href="#/unreal-designer">⚙ Open Unreal Designer →</a></div>${designLoopCards()}</section>
   <section class="section"><div class="section-head"><div><span class="eyebrow">8 DISCIPLINES • 24 DIFFERENT GAMES</span><h2>Choose the design problem you are trying to solve</h2><p>Each discipline uses three different games in its LOOK stage — 24 distinct case studies across the Studio — before moving into developer commentary, field research, UE5 recipes and the Studio Build.</p></div></div><div class="designer-module-grid">${DESIGN.modules.map(designModuleCard).join('')}</div></section>
   <section class="section"><div class="section-head"><div><span class="eyebrow">NEED A TOOL RIGHT NOW?</span><h2>Designer Quick Tutorials</h2><p>Use these when the design decision is clear and you just need the UE5 technique.</p></div><a class="button ghost" href="#/tutorials">Open all Quick Tutorials →</a></div><div class="quick-tutorial-grid featured">${featured.map(tutorialCard).join('')}</div></section>`;
@@ -1088,8 +1227,8 @@ function designModulePage(id){
   const deep=(m.deepDives||[]).map((d,i)=>`<article class="designer-deep-card"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p><div class="designer-mini-exercise"><b>TRY IT</b><p>${esc(d.exercise)}</p></div></article>`).join('');
   const pro=(m.proHabits||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const critique=(m.critiqueQuestions||['What should the player notice first?','Can they understand the intended route without you talking?','What part feels generic or randomly placed?','What could be removed without losing anything?','What single change would improve the experience most?']).map(x=>`<li>${esc(x)}</li>`).join('');
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/design">Designer Studio</a> / ${esc(m.title)}</div>
-  <section class="designer-module-hero"><div><span class="eyebrow">DESIGN DISCIPLINE • ${tried}/${ts.length} RECIPES TRIED</span><h1>${m.icon} ${esc(m.title)}</h1><p>${esc(m.intro)}</p><div class="designer-module-flow"><span>LOOK</span><i>→</i><span>HEAR THE TEAM</span><i>→</i><span>RESEARCH</span><i>→</i><span>BUILD</span><i>→</i><span>TEST</span><i>→</i><span>IMPROVE</span></div></div><div class="designer-principles"><span class="deep-label">DESIGN RULES</span>${m.principles.map((x,i)=>`<div><b>${String(i+1).padStart(2,'0')}</b><span>${esc(x)}</span></div>`).join('')}</div></section>
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/design">Designer Studio</a> / ${esc(m.title)}</div>
+  <section class="designer-module-hero"><div><span class="eyebrow">DESIGN DISCIPLINE • ${tried}/${ts.length} RECIPES TRIED</span><h1>${m.icon} ${esc(m.title)}</h1><p>${focusText('design',m.id,m.intro)}</p><div class="designer-module-flow"><span>LOOK</span><i>→</i><span>HEAR THE TEAM</span><i>→</i><span>RESEARCH</span><i>→</i><span>BUILD</span><i>→</i><span>TEST</span><i>→</i><span>IMPROVE</span></div></div><div class="designer-principles"><span class="deep-label">DESIGN RULES</span>${m.principles.map((x,i)=>`<div><b>${String(i+1).padStart(2,'0')}</b><span>${esc(x)}</span></div>`).join('')}</div></section>
   ${m.studioLesson?`<section class="studio-project-cta"><div><span class="eyebrow">${esc(m.studioLesson.eyebrow||'STUDIO PROJECT')}</span><h2>◈ ${esc(m.studioLesson.title)}</h2><p>${esc(m.studioLesson.text)}</p><div class="tutorial-tag-row"><span>Reference</span><span>Plan</span><span>Blockout</span><span>Art pass</span><span>Story</span><span>Sequencer</span></div></div><a class="button primary" href="#/tutorial/${esc(m.studioLesson.id)}">${esc(m.studioLesson.label||'Open project →')}</a></section>`:''}
   <section class="section designer-case-section"><div class="section-head"><div><span class="eyebrow">01 • LOOK AT REAL GAMES</span><h2>${esc(m.lookTitle||`Three shipped games solving ${m.title}`)}</h2><p>${esc(m.lookIntro||'Each example names a specific design factor, shows what the game does, and links to an interview, developer article or design talk that explains the decision.')}</p></div></div><div class="designer-case-grid">${(m.caseStudies||[]).map(designCaseStudyCard).join('')}</div></section>
   ${(m.industryDeepDives||[]).length?`<section class="section designer-industry-section"><div class="section-head"><div><span class="eyebrow">02 • DESIGNERS EXPLAIN IT</span><h2>Hear the decisions from the people who shipped the game</h2><p>Do not watch documentaries, talks or interviews passively. Each source gives you something specific to hunt for and a small design task to bring back into Unreal.</p></div><span class="sync-chip source-progress-chip">${designSourceCount(m)}/${m.industryDeepDives.length} complete</span></div><div class="designer-industry-grid">${m.industryDeepDives.map((d,i)=>designIndustryDeepDiveCard(m,d,i)).join('')}</div></section>`:''}
@@ -1099,9 +1238,9 @@ function designModulePage(id){
   <section class="designer-professional-row"><div class="content-card designer-pro-habits"><span class="eyebrow">PRODUCTION HABITS</span><h2>Habits that stop design work becoming guesswork</h2><ul>${pro}</ul></div><div class="content-card designer-engine-check"><span class="eyebrow">UE5.8 REALITY CHECK</span><h2>Current engine context</h2><p>${esc(m.engineNote||'Use current Epic documentation to verify engine-specific workflows.')}</p>${m.engineUrl?`<a class="button ghost small" href="${esc(m.engineUrl)}" target="_blank" rel="noopener">Current Epic UE5.8 reference ↗</a>`:''}</div></section>
   ${(m.resources||[]).length?`<section class="section designer-pro-reading"><div class="section-head"><div><span class="eyebrow">PROFESSIONAL BREAKDOWNS</span><h2>See how designers actually talk about the problem</h2><p>These are optional rabbit holes, not required reading. Pick one when the topic grabs you.</p></div></div><div class="designer-pro-resource-grid">${m.resources.map(designProResourceCard).join('')}</div></section>`:''}
   ${unrealDesignerBridge(m)}
-  <section class="section"><div class="section-head"><div><span class="eyebrow">06 • BUILD THE TECHNIQUE</span><h2>UE5 recipes</h2><p>Use these when you know what design problem you are solving. Try the first version, then deliberately alter one decision.</p></div></div><div class="quick-tutorial-grid">${ts.map(tutorialCard).join('')}</div></section>
+
   <section class="section designer-challenge-section"><div class="section-head"><div><span class="eyebrow">07 • BREAK THE EASY VERSION</span><h2>Pick one constraint challenge</h2><p>Constraints force design decisions to become visible. If the idea only works with every crutch enabled, it probably is not robust yet.</p></div></div><div class="designer-challenge-grid">${(m.challenges||[]).map(designChallengeCard).join('')}</div></section>
-  <section class="designer-studio-build ${done?'done':''}"><div class="designer-studio-title"><span class="eyebrow">08 • STUDIO BUILD • ${esc(b.duration)}</span><h2>🎨 ${esc(b.title)}</h2><p>${esc(b.brief)}</p><div class="tutorial-rich-note"><b>Build → test → revise:</b> finishing the phases is not the finish line. The evidence must show another human could read the experience you designed.</div></div><div class="designer-build-phases rich">${(b.phaseDetails||b.phases.map((x,i)=>({title:`Phase ${i+1}`,do:x}))).map((x,i)=>`<article class="designer-build-phase-rich"><span class="designer-build-phase-num">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(x.title||`Phase ${i+1}`)}</h3>${x.where?`<div class="guided-where"><span>WHERE TO WORK</span><div>${renderRichText(x.where,false)}</div></div>`:''}<div class="guided-do"><span>DO THIS</span><div>${renderRichText(x.do||x,false)}</div></div>${x.check?`<div class="guided-check"><span>PROVE IT</span><div>${renderRichText(x.check,false)}</div></div>`:''}${x.troubleshoot?.length?`<div class="guided-fix"><span>IF IT'S WEAK</span><div>${renderRichText(x.troubleshoot,false)}</div></div>`:''}</div></article>`).join('')}</div><div class="designer-evidence"><h3>Show that it works</h3>${requirements(b.evidence)}<button class="button ${done?'success':'primary'}" data-action="complete-design-build" data-design-module="${m.id}">${done?'✓ Studio Build complete':'Mark Studio Build complete'}</button></div></section>
+
   ${designBlackBox(m,done)}
   <section class="content-card tutorial-revision-bridge practical"><div><span class="eyebrow">CHECK • DESIGN JUDGEMENT</span><h2>Can you make the call without copying the example?</h2><p>Designer Studio feeds the central Revision bank with scenario questions for this discipline. Use it after the build or before the next session.</p></div><button class="button ghost" data-action="revision-topic-start" data-revision-topic-id="design:${esc(m.id)}" data-revision-count="5">Revise ${esc(m.title)} →</button></section>
   <section class="content-card designer-critique"><span class="eyebrow">LAST THING • IMPROVE IT</span><h2>Critique your decision, not your effort</h2><ol>${critique}</ol><p class="muted">Pick the answer you like least. That is probably the next useful change.</p><div class="designer-critique-board-link"><a class="button primary" href="#/critique">💬 Post a screenshot for class critique →</a><span>Ask a specific design question, get structured peer feedback, then upload your improved version.</span></div></section>`;
@@ -1118,7 +1257,7 @@ function tutorialFamilyCard(f){
 }
 function tutorialFamilyPage(id){
   const f=tutorialFamily(id);if(!f)return notFound();const ts=familyTutorials(f),c=tutorialCategory(f.category),done=familyDoneCount(f),lessonIds=[...new Set(ts.map(t=>t.referenceLesson).filter(Boolean))],lessons=lessonIds.map(lesson).filter(Boolean),snippetIds=new Set(ts.flatMap(t=>snippetsForTutorial(t.id).map(x=>x.id))),snips=SNIPPETS.snippets.filter(x=>snippetIds.has(x.id));
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/tutorials">Quick Tutorials</a> / ${esc(f.title)}</div><section class="tutorial-family-hero"><div><span class="eyebrow">${c?.icon||'🛠'} ${esc(c?.title||f.category)} • ${ts.length} PRACTICAL BUILD${ts.length===1?'':'S'}</span><h1>${f.icon||'🛠'} ${esc(f.title)}</h1><p>${esc(f.summary)}</p></div><div class="tutorial-family-progress"><strong>${done}/${ts.length}</strong><span>builds tried</span><div class="progress"><span style="width:${ts.length?Math.round(done/ts.length*100):0}%"></span></div></div></section><section class="content-card family-rule-card"><span class="eyebrow">ONE IDEA • SEVERAL OUTCOMES</span><h2>Choose the build you actually need.</h2><p>The shared explanation is kept together at family/course level. Each outcome below remains a complete practical build, so nothing has been deleted.</p></section>${snips.length?`<details class="content-card family-snippet-assists"><summary>⚡ ${snips.length} Epic paste assist${snips.length===1?'':'s'} available across this family</summary><div class="support-details-inner"><div class="snippet-bridge-list">${snips.map(x=>snippetCard(x,{compact:true})).join('')}</div></div></details>`:''}<section class="section"><div class="section-head"><div><h2>Pick an outcome</h2><p>Every original practical build is still available.</p></div></div><div class="quick-tutorial-grid family-variant-grid">${ts.map(tutorialCard).join('')}</div></section>${lessons.length?`<section class="content-card family-course-links"><span class="eyebrow">UNDERSTAND THE TRANSFERABLE IDEA</span><h2>Related Unreal Learning</h2><div class="block-related-links">${lessons.map(l=>`<a href="#/lesson/${l.id}"><span>⌘</span><div><strong>${esc(l.title)}</strong><small>Core System Lesson • ${esc(l.duration)}</small></div></a>`).join('')}</div></section>`:''}`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/tutorials">Quick Tutorials</a> / ${esc(f.title)}</div><section class="tutorial-family-hero"><div><span class="eyebrow">${c?.icon||'🛠'} ${esc(c?.title||f.category)} • ${ts.length} PRACTICAL BUILD${ts.length===1?'':'S'}</span><h1>${f.icon||'🛠'} ${esc(f.title)}</h1><p>${esc(f.summary)}</p></div><div class="tutorial-family-progress"><strong>${done}/${ts.length}</strong><span>builds tried</span><div class="progress"><span style="width:${ts.length?Math.round(done/ts.length*100):0}%"></span></div></div></section><section class="content-card family-rule-card"><span class="eyebrow">ONE IDEA • SEVERAL OUTCOMES</span><h2>Choose the build you actually need.</h2><p>The shared explanation is kept together at family/course level. Each outcome below remains a complete practical build, so nothing has been deleted.</p></section>${snips.length?`<details class="content-card family-snippet-assists"><summary>⚡ ${snips.length} Epic paste assist${snips.length===1?'':'s'} available across this family</summary><div class="support-details-inner"><div class="snippet-bridge-list">${snips.map(x=>snippetCard(x,{compact:true})).join('')}</div></div></details>`:''}<section class="section"><div class="section-head"><div><h2>Pick an outcome</h2><p>Every original practical build is still available.</p></div></div><div class="quick-tutorial-grid family-variant-grid">${ts.map(tutorialCard).join('')}</div></section>${lessons.length?`<section class="content-card family-course-links"><span class="eyebrow">UNDERSTAND THE TRANSFERABLE IDEA</span><h2>Related Unreal Learning</h2><div class="block-related-links">${lessons.map(l=>`<a href="#/lesson/${l.id}"><span>⌘</span><div><strong>${esc(l.title)}</strong><small>Core System Lesson • ${esc(l.duration)}</small></div></a>`).join('')}</div></section>`:''}`;
 }
 
 function chapterBuildCard(b,{compact=false}={}){
@@ -1133,8 +1272,8 @@ function masterGuideCard(t){
 }
 function tutorialLibrary(){
   const families=TOOLS.families||[],visibleTutorials=TOOLS.tutorials.filter(t=>!t.libraryHidden),done=visibleTutorials.filter(t=>tutorialDone(t.id)).length;
-  return `<div class="page-head tutorial-library-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/build">Build</a> / Quick Tutorials</div><span class="eyebrow">🛠 FIND THE OUTCOME FIRST</span><h1>What do you want to build?</h1><p class="muted">Search the result you need — door, HUD, AI, checkpoint, fog, landscape, Sequencer — then choose the closest recipe family. Supporting theory stays out of the way until you need it.</p></div>
-  <section class="tutorial-library-tools ux-tutorial-search-first"><div class="tutorial-search-box"><span>⌕</span><input id="tutorialSearch" type="search" enterkeyhint="search" placeholder="What do you want to make? Try: locked door, HUD, AI, fog, save…"></div><div class="tutorial-filter-row"><button class="tutorial-filter active" data-tutorial-filter="all">All</button>${TOOLS.categories.map(c=>`<button class="tutorial-filter" data-tutorial-filter="${c.id}">${c.icon} ${esc(c.title)}</button>`).join('')}</div><div class="tutorial-library-count"><strong>${done}/${visibleTutorials.length}</strong><span>practical builds tried</span></div></section>
+  return `<div class="page-head tutorial-library-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/build">Build</a> / Quick Tutorials</div><span class="eyebrow">🛠 FIND THE OUTCOME FIRST</span><h1>What should the player be able to do?</h1><p class="muted">Search for a result, such as opening a door or saving a game.</p></div>
+  <section class="tutorial-library-tools ux-tutorial-search-first"><div class="tutorial-search-box"><span>⌕</span><input id="tutorialSearch" aria-label="Search tutorials" type="search" enterkeyhint="search" placeholder="What do you want to make? Try: locked door, HUD, AI, fog, save…"></div><div class="tutorial-filter-row"><button class="tutorial-filter active" data-tutorial-filter="all">All</button>${TOOLS.categories.map(c=>`<button class="tutorial-filter" data-tutorial-filter="${c.id}">${c.icon} ${esc(c.title)}</button>`).join('')}</div><div class="tutorial-library-count"><strong>${done}/${visibleTutorials.length}</strong><span>practical builds tried</span></div></section>
 
   <section class="section"><div class="section-head"><div><h2>All recipe families</h2><p id="tutorialResultCount">${families.length} recipe families</p></div></div><div class="quick-tutorial-grid" id="tutorialGrid">${families.map(tutorialFamilyCard).join('')}</div><div class="empty" id="tutorialSearchEmpty" hidden><h2>No recipe families match that search.</h2><p>Try a broader mechanic, node name or category.</p></div></section>
   <details class="content-card ux-tutorial-support"><summary>Need more than a quick recipe?</summary><div class="ux-tutorial-support-grid"><article><span>🧱</span><h3>Don't understand a term?</h3><p>Use Building Blocks for the short explanation, then return here.</p><a class="button ghost small" href="#/blocks">Building Blocks →</a></article><article><span>🧭</span><h3>Need the full workflow?</h3><p>Master Guides live with Unreal Learning because they are longer than a quick recipe.</p><a class="button ghost small" href="#/programming">Unreal Learning →</a></article><article><span>⚡</span><h3>Need an Epic paste assist?</h3><p>Use the snippet reference after you understand the system.</p><a class="button ghost small" href="#/snippets">Paste Assists →</a></article></div></details>
@@ -1156,7 +1295,7 @@ function tutorialRevisionBridge(t){
   return `<section class="content-card tutorial-revision-bridge practical"><div><span class="eyebrow">PRACTICAL PROOF</span><h2>Prove this by building and testing it.</h2><p>This recipe does not carry a duplicate quiz. Use the central Revision page for the knowledge areas around it.</p></div><a class="button ghost" href="#/revision">Open Revision →</a></section>`;
 }
 function tutorialPage(id){
-  const t=tutorial(id);if(!t)return notFound();if(t.studioProject)return studioProjectPage(t);const c=tutorialCategory(t.category),done=tutorialDone(t.id),ref=tutorialOfficialRef(t),f=t.familyId?tutorialFamily(t.familyId):null,unrealGuide=!!t.unrealHome,designMode=!!t.designModule,udTrack=designMode?unrealDesignerTrackForModule(t.designModule):null,home=unrealGuide?'<a href="#/programming">Unreal Learning</a>':designMode&&udTrack?`<a href="#/unreal-designer/${udTrack.id}">Unreal Designer</a>`:t.libraryHidden?`<a href="#/lesson/${t.lessonHome||t.referenceLesson}">${esc(lesson(t.lessonHome||t.referenceLesson)?.title||'Unreal Learning')}</a>`:(f&&familyTutorials(f).length>1?`<a href="#/tutorial-family/${f.id}">${esc(f.title)}</a>`:'<a href="#/tutorials">Quick Tutorials</a>'),related=unrealGuide?[]:(f?familyTutorials(f).filter(x=>x.id!==t.id):TOOLS.tutorials.filter(x=>x.id!==t.id&&!x.libraryHidden&&(x.category===t.category||x.uses.some(u=>t.uses.includes(u)))).slice(0,4));
+  const t=tutorial(id);if(!t)return notFound();if(t.studioProject)return studioProjectPage(t);const relatedId=t.lessonHome||t.referenceLesson||{"bp-editor-align-tool":"actors-components","bp-variant-configurator-anatomy":"data","bp-modular-umg-dispatchers":"interfaces-dispatchers","bp-lab-object-reference":"references-casting","bp-lab-array-foreach":"data","bp-lab-enum-state":"branches","bp-lab-struct-map":"data","bp-lab-final-system":"functions","bp-procedural-grid":"data","bp-spline-instances":"actors-components"}[id];const c=tutorialCategory(t.category),done=tutorialDone(t.id),ref=tutorialOfficialRef(t),f=t.familyId?tutorialFamily(t.familyId):null,unrealGuide=!!t.unrealHome,designMode=!!t.designModule,udTrack=designMode?unrealDesignerTrackForModule(t.designModule):null,home=unrealGuide?'<a href="#/programming">Unreal Learning</a>':designMode&&udTrack?`<a href="#/unreal-designer/${udTrack.id}">Unreal Designer</a>`:t.libraryHidden?`<a href="#/lesson/${relatedId}">${esc(lesson(relatedId)?.title||'Unreal Learning')}</a>`:(f&&familyTutorials(f).length>1?`<a href="#/tutorial-family/${f.id}">${esc(f.title)}</a>`:'<a href="#/tutorials">Quick Tutorials</a>'),related=unrealGuide?[]:(f?familyTutorials(f).filter(x=>x.id!==t.id):TOOLS.tutorials.filter(x=>x.id!==t.id&&!x.libraryHidden&&(x.category===t.category||x.uses.some(u=>t.uses.includes(u)))).slice(0,4));
   const unrealSection=t.unrealSection||'Engine Workflow',categoryLabel=unrealGuide?unrealSection:(c?.title||t.category),categoryIcon=unrealGuide?(t.icon||'⌘'):(c?.icon||'🛠');
   const unrealIntroTitle=t.unrealIntroTitle||`Build the ${unrealSection} workflow in one controlled practice scene`;
   const unrealCallout=t.unrealCallout||'Work in order: this is a long-form recovery guide, not a menu of random tips. Start at Stage 1, prove each checkpoint, then move on.';
@@ -1165,25 +1304,25 @@ function tutorialPage(id){
   const unrealNextText=t.unrealNextText||'This guide teaches the technical Unreal workflow. Use the linked studio area to make the design decisions that turn the tools into a purposeful result.';
   const unrealNextHref=t.unrealNextHref||'#/programming';
   const unrealNextLabel=t.unrealNextLabel||'Back to Unreal Learning →';
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / ${home} / ${esc(t.title)}</div>
-  <section class="tutorial-hero"><div><span class="eyebrow">${categoryIcon} ${esc(categoryLabel)} • ${esc(t.duration)} • ${esc(t.difficulty)}</span><h1>${t.icon} ${esc(t.title)}</h1><p>${esc(t.summary)}</p><div class="tutorial-tag-row large">${t.uses.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><div class="tutorial-complete-box"><strong>${done?'✓ Tried it':unrealGuide?'Learn → Build → Test':designMode?'Design → Test → Revise':'Build → Test → Change'}</strong><p>${done?'You marked this tutorial as working. You can revisit it anytime.':unrealGuide?'Follow the workflow in order. Use the screenshots to recover independently if you miss a live demonstration.':designMode?'Follow the controlled first version, test it from player view, then change one design decision.':'Follow the recipe, then make one small change of your own.'}</p><button class="button ${done?'success':'primary'}" data-action="complete-tutorial" data-tutorial="${t.id}">${done?'✓ Tutorial complete':'Mark tutorial complete'}</button></div></section>
+  return `<div class="breadcrumb"><a href="#/">Home</a> / ${home} / ${esc(t.title)}</div>
+  <section class="tutorial-hero"><div><span class="eyebrow">${categoryIcon} ${esc(categoryLabel)} • ${esc(t.duration)} • ${esc(t.difficulty)}</span><h1>${t.icon} ${esc(t.title)}</h1><p>${t.id==='sprint'?'Hold Caps Lock to run. Release it to walk again. Use your Third Person character and its Enhanced Input mapping context.':esc(t.summary)}</p><div class="lh-actions"><button class="button primary" data-action="scroll" data-target="tutorial-start">Start building ↓</button><button class="button ghost" data-action="scroll" data-target="tutorial-proof">${done?'✓ Complete · review checks':'Check my work'}</button></div></div></section>
   <article class="tutorial-detail">
-    ${unrealGuide?`<section class="content-card tutorial-result"><span class="eyebrow">${esc(t.unrealIntroEyebrow||'01 • THE ENGINE WORKFLOW')}</span><h2>${esc(unrealIntroTitle)}</h2><p>${esc(t.summary)}</p><div class="callout good">${esc(unrealCallout)}</div></section>`:designMode?`<section class="content-card tutorial-result"><span class="eyebrow">01 • THE DESIGN TEST</span><h2>Prove one idea in a small controlled scene</h2><p>${esc(t.summary)}</p><div class="callout good"><b>Important:</b> build the starter version first using the dimensions, object counts and test conditions in the steps. Do not improvise the result before you have something you can actually compare and play-test.</div></section>`:`<section class="content-card tutorial-result"><span class="eyebrow">01 • What we are making</span><h2>A small working mechanic</h2><p>${esc(t.summary)}</p><div class="callout good"><b>Use this tutorial when:</b> you need this mechanic in a prototype, Chapter Build or assignment and want a short reliable route to a first working version.</div></section>`}
-    ${tutorialBuildingBlocks(t)}
-    ${tutorialSnippetBridge(t)}
-    <section class="content-card practical-first-card"><span class="eyebrow">02 • ${unrealGuide?'FOLLOW THE WORKFLOW':designMode?'DO THE CONTROLLED EXERCISE':'BUILD IT'}</span><h2>${t.studentRecipe?.length?'Start at Step 1':unrealGuide?'Start at Stage 1 and work straight down':designMode?'Follow every step in order':'Follow the practical steps'}</h2>${t.studentRecipe?.length?renderSingleClearGuide(t.starterValues,t.studentRecipe,t.steps||[],{title:'Build the working version',intro:'Follow the steps in order. Each step tells you exactly what to make or click, the value to use, why you are doing it and how to check it worked.',recipeVisuals:t.recipeVisuals||null}):`<div class="tutorial-step-list">${t.steps.map((s,i)=>renderTutorialStep(s,i,designMode)).join('')}</div>`}</section>
+    ${unrealGuide?`<section class="content-card tutorial-result"><span class="eyebrow">${esc(t.unrealIntroEyebrow||'01 • THE ENGINE WORKFLOW')}</span><h2>${esc(unrealIntroTitle)}</h2><div class="callout good">${esc(unrealCallout)}</div></section>`:''}
+    ${[tutorialBuildingBlocks(t),tutorialSnippetBridge(t)].filter(Boolean).map(html=>`<details class="lh-fold"><summary>${html.includes("snippet")?"Optional Blueprint reference":"Terms and supporting examples"}</summary>${html}</details>`).join("")}
+    <section id="tutorial-start" class="content-card practical-first-card"><span class="eyebrow">02 • ${unrealGuide?'FOLLOW THE WORKFLOW':designMode?'DO THE CONTROLLED EXERCISE':'BUILD IT'}</span><h2>${t.studentRecipe?.length?'Start at Step 1':unrealGuide?'Start at Stage 1 and work straight down':designMode?'Follow every step in order':'Follow the practical steps'}</h2>${t.studentRecipe?.length?renderSingleClearGuide(t.starterValues,t.studentRecipe,t.steps||[],{title:'Build the working version',intro:'',recipeVisuals:t.recipeVisuals||null}):`<div class="tutorial-step-list">${t.steps.map((s,i)=>renderTutorialStep(s,i,designMode)).join('')}</div>`}</section>
   ${tutorialReferenceVisuals(t)}
-    <section class="tutorial-three-col"><div class="content-card"><span class="eyebrow">03 • Common mistakes</span><h2>If it doesn\'t work</h2><ul>${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="content-card"><span class="eyebrow">04 • Make it yours</span><h2>Change something</h2><ul>${t.makeItYours.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="content-card"><span class="eyebrow">05 • Definition of done</span><h2>It works when…</h2>${requirements(t.worksWhen)}</div></section>
+    <section id="tutorial-proof" class="tutorial-three-col"><div class="content-card"><span class="eyebrow">03 • Common mistakes</span><h2>If it doesn\'t work</h2><ul>${t.mistakes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="content-card"><span class="eyebrow">04 • Make it yours</span><h2>Change something</h2><ul>${t.makeItYours.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="content-card"><span class="eyebrow">05 • Definition of done</span><h2>It works when…</h2>${requirements(t.worksWhen)}</div></section>
+    <div class="lh-actions"><button class="button ${done?'success':'primary'}" data-action="complete-tutorial" data-tutorial="${t.id}">${done?'✓ Complete · undo':t.id==='sprint'?'It works — finish Sprint':'Mark tutorial complete'}</button></div>
     ${tutorialRevisionBridge(t)}
-    ${unrealGuide?`<section class="content-card tutorial-next"><div><span class="eyebrow">${esc(unrealNextEyebrow)}</span><h2>${esc(unrealNextTitle)}</h2><p>${esc(unrealNextText)}</p></div><div class="tutorial-next-links"><a class="button" href="${esc(unrealNextHref)}">${esc(unrealNextLabel)}</a>${ref?`<a class="button ghost" href="${esc(ref.url)}" target="_blank" rel="noopener">Epic UE5.8 reference ↗</a>`:''}${t.source?.url?`<a class="button ghost" href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.title||'Reference source')} ↗</a>`:''}</div></section>`:`<section class="content-card tutorial-next"><div><span class="eyebrow">GO DEEPER</span><h2>Connect this recipe to the course</h2><p>Quick Tutorials solve the immediate mechanic. The full lesson explains the transferable idea behind it.</p></div><div class="tutorial-next-links">${designMode&&udTrack?`<a class="button" href="#/unreal-designer/${udTrack.id}">⚙ Apply in Unreal Designer →</a><a class="button ghost" href="#/design/${t.designModule}">✦ Open ${esc(designModule(t.designModule)?.title||'Designer Studio')} theory →</a>`:`<a class="button" href="#/lesson/${t.referenceLesson}">Open ${esc(lesson(t.referenceLesson)?.title||'related lesson')} →</a>`}${ref?`<a class="button ghost" href="${esc(ref.url)}" target="_blank" rel="noopener">Epic UE5.8 reference ↗</a>`:''}${t.source?.url?`<a class="button ghost" href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.title||'Reference source')} ↗</a>`:''}</div></section>`}
+    ${unrealGuide?`<section class="content-card tutorial-next"><div><span class="eyebrow">${esc(unrealNextEyebrow)}</span><h2>${esc(unrealNextTitle)}</h2><p>${esc(unrealNextText)}</p></div><div class="tutorial-next-links"><a class="button" href="${esc(unrealNextHref)}">${esc(unrealNextLabel)}</a>${ref?`<a class="button ghost" href="${esc(ref.url)}" target="_blank" rel="noopener">Epic UE5.8 reference ↗</a>`:''}${t.source?.url?`<a class="button ghost" href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.title||'Reference source')} ↗</a>`:''}</div></section>`:`<section class="content-card tutorial-next"><div><span class="eyebrow">GO DEEPER</span><h2>Connect this recipe to the course</h2><p>Quick Tutorials solve the immediate mechanic. The full lesson explains the transferable idea behind it.</p></div><div class="tutorial-next-links">${designMode&&udTrack?`<a class="button" href="#/unreal-designer/${udTrack.id}">⚙ Apply in Unreal Designer →</a><a class="button ghost" href="#/design/${t.designModule}">✦ Open ${esc(designModule(t.designModule)?.title||'Designer Studio')} theory →</a>`:`<a class="button" href="#/lesson/${relatedId}">Open ${esc(lesson(relatedId)?.title||'related lesson')} →</a>`}${ref?`<a class="button ghost" href="${esc(ref.url)}" target="_blank" rel="noopener">Epic UE5.8 reference ↗</a>`:''}${t.source?.url?`<a class="button ghost" href="${esc(t.source.url)}" target="_blank" rel="noopener">${esc(t.source.title||'Reference source')} ↗</a>`:''}</div></section>`}
     ${related.length?`<section class="section"><div class="section-head"><div><h2>${f?'Other builds in this recipe family':'Related Quick Tutorials'}</h2><p>${f?'Same idea, different practical outcome.':'Useful next mechanics.'}</p></div></div><div class="quick-tutorial-grid related">${related.map(tutorialCard).join('')}</div></section>`:''}
   </article>`;
 }
 
 function chapterBuildPage(pathId){
   const b=chapterBuild(pathId),p=path(pathId);if(!b||!p)return notFound();const x=pathProgress(pathId),done=chapterBuildDone(pathId),unlocked=x.pct===100||done;
-  if(!unlocked){const left=DATA.lessons.filter(l=>l.path===pathId&&!state.completed.includes(l.id));return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / Chapter Build</div><span class="eyebrow">🔒 Complete the chapter first</span><h1>${b.icon} ${esc(b.title)}</h1><p class="muted">This mini-build unlocks when all ${x.total} lessons in ${esc(p.title)} are complete.</p></div><section class="content-card locked-build"><h2>${x.done}/${x.total} lessons complete</h2><div class="progress"><span style="width:${x.pct}%"></span></div><div class="lesson-list">${left.map((l,i)=>lessonRow(l,i)).join('')}</div></section>`}
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / Chapter Build</div><section class="chapter-build-hero"><div><span class="eyebrow">🎮 CHAPTER BUILD • UNLOCKED</span><h1>${b.icon} ${esc(b.title)}</h1><p>${esc(b.summary)}</p><div class="tutorial-tag-row large"><span>${esc(b.duration)}</span>${b.uses.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><div class="tutorial-complete-box"><strong>${done?'✓ Chapter Build completed':'Use what you learned'}</strong><p>${done?'You can reopen this guide whenever you want.':'Follow the guide, test every checkpoint and keep screenshots showing it working.'}</p><button class="button ${done?'success':'primary'}" data-action="complete-chapter-build" data-path="${b.path}">${done?'✓ Build completed':`Mark build complete`}</button></div></section>
+  if(!unlocked){const left=DATA.lessons.filter(l=>l.path===pathId&&!state.completed.includes(l.id));return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / Chapter Build</div><span class="eyebrow">🔒 Complete the chapter first</span><h1>${b.icon} ${esc(b.title)}</h1><p class="muted">This mini-build unlocks when all ${x.total} lessons in ${esc(p.title)} are complete.</p></div><section class="content-card locked-build"><h2>${x.done}/${x.total} lessons complete</h2><div class="progress"><span style="width:${x.pct}%"></span></div><div class="lesson-list">${left.map((l,i)=>lessonRow(l,i)).join('')}</div></section>`}
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / Chapter Build</div><section class="chapter-build-hero"><div><span class="eyebrow">🎮 CHAPTER BUILD • UNLOCKED</span><h1>${b.icon} ${esc(b.title)}</h1><p>${esc(b.summary)}</p><div class="tutorial-tag-row large"><span>${esc(b.duration)}</span>${b.uses.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><div class="tutorial-complete-box"><strong>${done?'✓ Chapter Build completed':'Use what you learned'}</strong><p>${done?'You can reopen this guide whenever you want.':'Follow the guide, test every checkpoint and keep screenshots showing it working.'}</p><button class="button ${done?'success':'primary'}" data-action="complete-chapter-build" data-path="${b.path}">${done?'✓ Build completed':`Mark build complete`}</button></div></section>
   <article class="chapter-build-detail"><section class="content-card"><span class="eyebrow">THE BRIEF</span><h2>What you are building</h2><p>${esc(b.brief)}</p></section>
   <section class="content-card"><span class="eyebrow">USE THE RECIPE LIBRARY</span><h2>Helpful Quick Tutorials</h2><p>You can use these while building. The challenge is combining systems and proving they work together.</p><div class="chapter-tutorial-links">${b.relatedTutorials.map(id=>{const t=tutorial(id);return t?`<a href="#/tutorial/${t.id}"><span>${t.icon}</span><strong>${esc(t.title)}</strong><small>${esc(t.duration)}</small></a>`:''}).join('')}</div></section>
   <section class="content-card"><span class="eyebrow">BUILD IT</span><h2>Work through the phases</h2><div class="chapter-phase-list">${b.phases.map((ph,i)=>`<article class="chapter-phase"><div class="chapter-phase-head"><span>${String(i+1).padStart(2,'0')}</span><h3>${esc(ph[0])}</h3></div><ol>${ph[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ol></article>`).join('')}</div></section>
@@ -1292,7 +1431,7 @@ function modelingFoundationChapterPage(id){
     return `<div class="breadcrumb"><a href="#/modeling">3D Modelling Studio</a> / <a href="#/modeling/foundations">Module 0</a> / ${esc(ch.title)}</div><section class="foundation-locked-page"><span>🔒</span><h1>${esc(ch.title)}</h1><p>Pass <b>${esc(prev?.title||'the previous chapter')}</b> first. The sequence is deliberate: each chapter assumes the decisions from the one before it.</p><a class="button primary" href="#/modeling/foundations/${prev?.id||''}">Go to previous chapter →</a></section>`;
   }
   const next=MODEL_FOUNDATIONS.chapters.find(x=>x.order===ch.order+1),done=modelTheoryDone(ch.id);
-  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/modeling">3D Modelling Studio</a> / <a href="#/modeling/foundations">Module 0</a> / ${esc(ch.title)}</div><section class="foundation-chapter-hero"><div><span class="eyebrow">CHAPTER ${String(ch.order).padStart(2,'0')} OF ${MODEL_FOUNDATIONS.chapters.length} • ${esc(ch.duration)}</span><h1>${ch.icon} ${esc(ch.title)}</h1><p>${esc(ch.intro)}</p></div><div class="foundation-chapter-status ${done?'done':''}"><span>${done?'✓':'?'}</span><b>${done?'PASSED':'QUIZ REQUIRED'}</b><small>${done?`Best ${modelTheoryScore(ch.id)?.bestPct||modelTheoryScore(ch.id)?.pct||0}%`:`${MODEL_FOUNDATIONS.passPercent}% unlocks the next chapter`}</small></div></section><section class="foundation-big-idea"><span>THE DECISION THAT MATTERS</span><h2>${esc(ch.bigIdea)}</h2></section><section class="foundation-concept-stack">${ch.sections.map((sec,i)=>modelTheorySection(sec,ch,i)).join('')}</section>${modelTheoryQuizPanel(ch)}<section class="foundation-chapter-nav"><a class="button ghost" href="#/modeling/foundations">← Module map</a>${done&&next?`<a class="button primary" href="#/modeling/foundations/${next.id}">Next: ${esc(next.title)} →</a>`:done&&!next?`<a class="button primary" href="#/modeling/foundations/final">Model Doctor →</a>`:'<span>Pass the quiz to unlock the next chapter.</span>'}</section>`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/modeling">3D Modelling Studio</a> / <a href="#/modeling/foundations">Module 0</a> / ${esc(ch.title)}</div><section class="foundation-chapter-hero"><div><span class="eyebrow">CHAPTER ${String(ch.order).padStart(2,'0')} OF ${MODEL_FOUNDATIONS.chapters.length} • ${esc(ch.duration)}</span><h1>${ch.icon} ${esc(ch.title)}</h1><p>${focusText('modeling/foundations',ch.id,ch.intro)}</p></div><div class="foundation-chapter-status ${done?'done':''}"><span>${done?'✓':'?'}</span><b>${done?'PASSED':'QUIZ REQUIRED'}</b><small>${done?`Best ${modelTheoryScore(ch.id)?.bestPct||modelTheoryScore(ch.id)?.pct||0}%`:`${MODEL_FOUNDATIONS.passPercent}% unlocks the next chapter`}</small></div></section><section class="foundation-big-idea"><span>THE DECISION THAT MATTERS</span><h2>${esc(ch.bigIdea)}</h2></section><section class="foundation-concept-stack">${ch.sections.map((sec,i)=>modelTheorySection(sec,ch,i)).join('')}</section>${modelTheoryQuizPanel(ch)}<section class="foundation-chapter-nav"><a class="button ghost" href="#/modeling/foundations">← Module map</a>${done&&next?`<a class="button primary" href="#/modeling/foundations/${next.id}">Next: ${esc(next.title)} →</a>`:done&&!next?`<a class="button primary" href="#/modeling/foundations/final">Model Doctor →</a>`:'<span>Pass the quiz to unlock the next chapter.</span>'}</section>`;
 }
 function modelingFoundationFinalPage(){
   const allDone=modelFoundationChaptersDone()===MODEL_FOUNDATIONS.chapters.length;
@@ -1354,7 +1493,7 @@ function modelQualityGates(b){
   if(!b.qualityGates?.length)return '';
   return `<section class="model-quality-section"><div class="section-head"><div><span class="eyebrow">QUALITY GATES</span><h2>Prove it. Do not vibe-check it.</h2><p>Before calling the asset finished, inspect it against each production test.</p></div></div><div class="model-quality-grid">${b.qualityGates.map((x,i)=>`<article><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></article>`).join('')}</div></section>`;
 }
-function modelCritiqueBridge(prompt,title='Put another pair of eyes on it'){ return `<section class="model-critique-bridge"><div><span class="deep-label">CRITIQUE • IMPROVE</span><h2>${esc(title)}</h2><p><b>Ask the room:</b> “${esc(prompt||'What is the single change that would improve this asset most?')}”</p><small>Post a screenshot to your class Critique Board, collect structured feedback, change one thing and compare the before/after.</small></div><a class="button primary" href="#/critique">💬 Post for critique →</a></section>`; }
+function modelCritiqueBridge(prompt,title='Put another pair of eyes on it'){ return `<section class="model-critique-bridge"><div><span class="deep-label">CRITIQUE • IMPROVE</span><h2>${esc(title)}</h2><p><b>Ask the room:</b> “${esc(prompt||'What is the single change that would improve this asset most?')}”</p><small>Show a classmate your screen. Save a before and after shot and explain one change in Teams.</small></div></section>`; }
 function modelLessonCard(l){
   const done=modelLessonDone(l.id);
   return `<a class="model-lesson-card ${done?'done':''}" href="#/modeling/lesson/${l.id}"><div class="model-lesson-number">${String(l.order).padStart(2,'0')}</div><div><span class="eyebrow">${done?'✓ COMPLETE • ':''}${esc(l.duration)}</span><h3>${l.icon} ${esc(l.title)}</h3><p>${esc(l.intro)}</p><div class="model-skill-row"><span class="new-skill">NEW: ${esc(l.newSkill)}</span>${l.priorSkills.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div><span class="designer-open">${done?'Revisit':'Start'} →</span></a>`;
@@ -1383,7 +1522,7 @@ function modelVideoProgress(){const done=MODEL_VIDEOS.videos.filter(v=>modelVide
 function relatedModelVideos(lessonId){return MODEL_VIDEOS.videos.filter(v=>(v.relatedLessons||[]).includes(lessonId))}
 function modelVideoCard(v,{compact=false}={}){
   const done=modelVideoDone(v.id),lessonNames=(v.relatedLessons||[]).map(id=>modelLesson(id)?.title).filter(Boolean);
-  return `<article class="model-video-card ${done?'done':''} ${compact?'compact':''}"><div class="model-video-player" data-video-shell><div class="model-video-placeholder"><span class="model-video-number">${done?'✓':String(v.order).padStart(2,'0')}</span><div class="model-video-playmark">▶</div><strong>${esc(v.title)}</strong><button class="button small primary" type="button" data-action="load-video" data-embed="${esc(v.embed)}" data-title="${esc(v.title)}">▶ Watch in Hub</button></div></div><div class="model-video-body"><span class="eyebrow">DITS' MAX SERIES${lessonNames.length?' • '+esc(lessonNames[0]):''}</span><h3>${esc(v.title)}</h3><div class="model-video-focus"><b>WATCH FOR</b><p>${esc(v.watchFor)}</p></div><div class="model-video-task"><b>DO IT IN MAX</b><p>${esc(v.task)}</p></div><div class="model-video-actions"><a class="button ghost small" href="${esc(v.url)}" target="_blank" rel="noopener">Open in Drive ↗</a>${done?`<span class="source-task-complete">✓ Video task complete</span>`:`<button class="button small source-task-button" data-action="complete-model-video" data-model-video="${esc(v.id)}">✓ Watched + did the task</button>`}</div></div></article>`;
+  return `<article data-reference="${esc(v.id)}" class="model-video-card ${done?'done':''} ${compact?'compact':''}"><div class="model-video-player" data-video-shell><div class="model-video-placeholder"><span class="model-video-number">${done?'✓':String(v.order).padStart(2,'0')}</span><div class="model-video-playmark">▶</div><strong>${esc(v.title)}</strong><button class="button small primary" type="button" data-action="load-video" data-embed="${esc(v.embed)}" data-title="${esc(v.title)}">▶ Watch in Hub</button></div></div><div class="model-video-body"><span class="eyebrow">DITS' MAX SERIES${lessonNames.length?' • '+esc(lessonNames[0]):''}</span><h3>${esc(v.title)}</h3><div class="model-video-focus"><b>WATCH FOR</b><p>${esc(v.watchFor)}</p></div><div class="model-video-task"><b>DO IT IN MAX</b><p>${esc(v.task)}</p></div><div class="model-video-actions"><a class="button ghost small" href="${esc(v.url)}" target="_blank" rel="noopener">Open in Drive ↗</a>${done?`<span class="source-task-complete">✓ Video task complete</span>`:`<button class="button small source-task-button" data-action="complete-model-video" data-model-video="${esc(v.id)}">✓ Watched + did the task</button>`}</div></div></article>`;
 }
 function modelVideoCourseLaunch(){
   const p=modelVideoProgress(),next=MODEL_VIDEOS.videos.find(v=>!modelVideoDone(v.id))||MODEL_VIDEOS.videos[0];
@@ -1400,7 +1539,7 @@ function modelingVideosPage(){
 }
 function modelingPage(){
   const p=modelProgress(),n=nextModelLesson();
-  return `<div class="page-head model-page-head revamped"><div class="breadcrumb"><a href="#/">Home</a> / 3D Modelling Studio</div><span class="eyebrow">REFERENCE • 3DS MAX • GAME ASSETS • SUBSTANCE • UE5</span><h1>⬡ 3D Modelling Studio</h1><p class="muted">Stop making random boxes with details stuck on them. Learn to <b>look at an object, plan it, block the important forms, model cleanly, judge the mesh and prove it works in game.</b></p><div class="designer-stats"><div><strong>${MODEL.lessons.length}</strong><span>step-by-step lessons</span></div><div><strong>${MODEL.builds.length}</strong><span>production briefs</span></div><div><strong>${MODEL.fixes.length}</strong><span>bad-model clinics</span></div><div><strong>${p.done}/${p.total}</strong><span>lessons complete</span></div></div></div>
+  return `<div class="page-head model-page-head revamped"><div class="breadcrumb"><a href="#/">Home</a> / 3D Modelling Studio</div><span class="eyebrow">REFERENCE • 3DS MAX • GAME ASSETS • SUBSTANCE • UE5</span><h1>⬡ 3D Modelling Studio</h1><p class="muted">Start with a reference. Learn to <b>look at an object, plan it, block the important forms, model cleanly, judge the mesh and prove it works in game.</b></p><div class="designer-stats"><div><strong>${MODEL.lessons.length}</strong><span>step-by-step lessons</span></div><div><strong>${MODEL.builds.length}</strong><span>production briefs</span></div><div><strong>${MODEL.fixes.length}</strong><span>bad-model clinics</span></div><div><strong>${p.done}/${p.total}</strong><span>lessons complete</span></div></div></div>
   ${modelFoundationsLaunch()}
   ${modelVideoCourseLaunch()}
   ${modelStudioLoop()}
@@ -1419,7 +1558,7 @@ function renderModelStep(s,i){
 function modelingLessonPage(id){
   const l=modelLesson(id);if(!l)return notFound();const done=modelLessonDone(id),prev=MODEL.lessons.find(x=>x.order===l.order-1),next=MODEL.lessons.find(x=>x.order===l.order+1);
   return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/modeling">3D Modelling Studio</a> / ${esc(l.title)}</div>
-  <section class="model-lesson-hero revamped"><div><span class="eyebrow">LESSON ${String(l.order).padStart(2,'0')} • ${esc(l.duration)}</span><h1>${l.icon} ${esc(l.title)}</h1><p>${esc(l.aim)}</p><div class="model-skill-map"><div><small>NEW TODAY</small><strong>${esc(l.newSkill)}</strong></div><div><small>YOU ALREADY KNOW</small><strong>${l.priorSkills.length?esc(l.priorSkills.join(' • ')):'Nothing assumed'}</strong></div><div><small>YOU'LL USE THIS AGAIN IN</small><strong>${esc(l.reuseNext.join(' • '))}</strong></div></div></div><div class="model-complete-box"><strong>${done?'✓ Lesson checked off':'Accuracy first'}</strong><p>${done?'Revisit it when a later asset exposes a gap.':'A finished-looking object is not proof. Pass the checkpoints.'}</p><button class="button ${done?'success':'primary'}" data-action="complete-model-lesson" data-model-lesson="${l.id}">${done?'✓ Modelling lesson complete':'Mark lesson complete'}</button></div></section>
+  <section class="model-lesson-hero revamped"><div><span class="eyebrow">LESSON ${String(l.order).padStart(2,'0')} • ${esc(l.duration)}</span><h1>${l.icon} ${esc(l.title)}</h1><p>${focusText('modeling/lesson',l.id,l.aim)}</p><div class="model-skill-map"><div><small>NEW TODAY</small><strong>${esc(l.newSkill)}</strong></div><div><small>YOU ALREADY KNOW</small><strong>${l.priorSkills.length?esc(l.priorSkills.join(' • ')):'Nothing assumed'}</strong></div><div><small>YOU'LL USE THIS AGAIN IN</small><strong>${esc(l.reuseNext.join(' • '))}</strong></div></div></div><div class="model-complete-box"><strong>${done?'✓ Lesson checked off':'Accuracy first'}</strong><p>${done?'Revisit it when a later asset exposes a gap.':'A finished-looking object is not proof. Pass the checkpoints.'}</p><button class="button ${done?'success':'primary'}" data-action="complete-model-lesson" data-model-lesson="${l.id}">${done?'✓ Modelling lesson complete':'Mark lesson complete'}</button></div></section>
   ${modelLessonVideoBridge(l)}
   ${modelThinkingBlock(l)}
   <section class="model-safety-card"><span>⚠ PRODUCTION HABIT</span><strong>${esc(l.safety)}</strong></section>
@@ -1504,7 +1643,7 @@ function theoryPage(){
 function theoryLessonPage(id){
   const l=theoryLesson(id);if(!l)return notFound();const p=theoryPath(l.path),done=theoryDone(l.id),s=theoryScore(l.id),passed=(s?.bestPct||s?.pct||0)>=THEORY.passPercent,idx=THEORY.lessons.indexOf(l),prev=THEORY.lessons[idx-1],next=THEORY.lessons[idx+1];
   return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/theory">Game Design Theory</a> / ${esc(l.title)}</div>
-  <section class="theory-lesson-hero"><div><span class="eyebrow">${p?.icon||'◈'} ${esc(p?.title||'Game Design Theory')} • ${esc(l.duration)}</span><h1>${l.icon||'◈'} ${esc(l.title)}</h1><p>${esc(l.short)}</p></div><div class="theory-status ${done?'done':''}"><strong>${done?'✓ Complete':s?`Best score ${s.bestPct||s.pct}%`:`Pass ${THEORY.passPercent}% to complete`}</strong><span>${done?'completion is recorded once on the first pass.':'The quiz uses design scenarios, not just definitions.'}</span></div></section>
+  <section class="theory-lesson-hero"><div><span class="eyebrow">${p?.icon||'◈'} ${esc(p?.title||'Game Design Theory')} • ${esc(l.duration)}</span><h1>${l.icon||'◈'} ${esc(l.title)}</h1><p>${focusText('theory',l.id,l.short)}</p></div><div class="theory-status ${done?'done':''}"><strong>${done?'✓ Complete':s?`Best score ${s.bestPct||s.pct}%`:`Pass ${THEORY.passPercent}% to complete`}</strong><span>${done?'completion is recorded once on the first pass.':'The quiz uses design scenarios, not just definitions.'}</span></div></section>
   <section class="theory-definition"><div><span class="eyebrow">THE IDEA</span><h2>What is it?</h2><p>${esc(l.definition)}</p></div><div><span class="eyebrow">WHY IT MATTERS</span><h2>Why should a designer care?</h2><p>${esc(l.why)}</p></div></section>
   ${theoryDiagram(l.diagram)}
   <section class="content-card"><span class="eyebrow">KEY IDEAS</span><h2>What to remember</h2><div class="theory-key-grid">${(l.keyIdeas||[]).map((x,i)=>`<article><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></article>`).join('')}</div></section>
@@ -1712,7 +1851,7 @@ function careerSecretAttentionCheck(ch){
 
 function careerChapterPage(id){
   const ch=careerChapter(id);if(!ch)return notFound();const idx=CAREERS.chapters.indexOf(ch),prev=CAREERS.chapters[idx-1],next=CAREERS.chapters[idx+1],done=careerDone(ch.id),req=careerRequirementStatus(ch);
-  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/industry-careers">Industry & Careers</a> / ${esc(ch.title)}</div><section class="career-chapter-hero"><div><span class="eyebrow">CHAPTER ${ch.order}/7 • PRESENTATION SLIDES ${esc(ch.slides)}</span><h1>${esc(ch.icon)} ${esc(ch.title)}</h1><p>${esc(ch.short)}</p><div class="career-big-question"><b>BIG QUESTION</b><span>${esc(ch.question)}</span></div></div><div class="career-checkpoint-panel ${req.ready?'ready':''}"><span>◎ LIVE HUB CHECKPOINT</span><strong>${req.ready?'✓ Evidence ready':esc(req.label)}</strong><p>${esc(ch.checkpoint)}</p>${done?'<b class="career-done-mark">✓ Chapter complete</b>':''}</div></section><section class="career-key-section"><span class="eyebrow">RECOVERY NOTES • IF YOU MISSED THE LIVE DELIVERY</span><h2>The ideas you need</h2><div class="career-key-grid">${ch.keyIdeas.map((x,i)=>`<article><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></article>`).join('')}</div></section>${careerIndustryRealitySection(ch)}<section class="section"><div class="section-head"><div><span class="eyebrow">REAL INDUSTRY STORIES</span><h2>People, studios and projects make the theory visible</h2><p>Use the question on each card. The story matters because of what it reveals about work.</p></div></div>${careerCases(ch.cases||[])}</section>${careerWatchCards(ch.watches||[])}${careerChapterActivity(ch)}${ch.id==='people'?`<section class="content-card tutorial-next"><div><span class="eyebrow">PUT THE ROLES INTO PRACTICE • TWO-PERSON JAM</span><h2>Programmer builds the system. Designer builds the player experience.</h2><p>Start with the GitHub team workflow so both PCs share one safe project. Then the Programmer follows the Power Jam guide to create reusable switches and doors while the Designer owns Jam_Main.</p></div><div class="tutorial-next-links"><a class="button primary" href="#/tutorial/github-unreal-team-workflow">🔀 GitHub team setup →</a><a class="button" href="#/tutorial/power-jam-programmer">⚡ Programmer power guide →</a></div></section>`:''}<section class="section"><div class="section-head"><div><span class="eyebrow">GO DEEPER</span><h2>Professional sources</h2><p>Use original studio, industry, practitioner and careers sources wherever possible.</p></div></div>${careerSourceCards(ch.sources||[])}</section>${careerQuiz(ch)}<section class="content-card tutorial-revision-bridge practical"><div><span class="eyebrow">ALSO IN CENTRAL REVISION</span><h2>Come back to this chapter later without reopening the whole activity.</h2><p>The same five scenario questions are available as a focused Revision topic and can also appear in mixed quizzes.</p></div><button class="button ghost" data-action="revision-topic-start" data-revision-topic-id="industry:${esc(ch.id)}" data-revision-count="5">Revise ${esc(ch.title)} →</button></section>${careerSecretAttentionCheck(ch)}<nav class="theory-lesson-nav career-chapter-nav"><div>${prev?`<a class="button ghost" href="#/industry-careers/${prev.id}">← ${esc(prev.title)}</a>`:`<a class="button ghost" href="#/industry-careers">← Pathway home</a>`}</div><div>${next?`<a class="button primary" href="#/industry-careers/${next.id}">${esc(next.title)} →</a>`:`<a class="button primary" href="#/industry-careers">Career pathway dashboard →</a>`}</div></nav>`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/industry-careers">Industry & Careers</a> / ${esc(ch.title)}</div><section class="career-chapter-hero"><div><span class="eyebrow">CHAPTER ${ch.order}/7 • PRESENTATION SLIDES ${esc(ch.slides)}</span><h1>${esc(ch.icon)} ${esc(ch.title)}</h1><p>${focusText('industry-careers',ch.id,ch.short)}</p><div class="career-big-question"><b>BIG QUESTION</b><span>${esc(ch.question)}</span></div></div><div class="career-checkpoint-panel ${req.ready?'ready':''}"><span>◎ LIVE HUB CHECKPOINT</span><strong>${req.ready?'✓ Evidence ready':esc(req.label)}</strong><p>${esc(ch.checkpoint)}</p>${done?'<b class="career-done-mark">✓ Chapter complete</b>':''}</div></section><section class="career-key-section"><span class="eyebrow">RECOVERY NOTES • IF YOU MISSED THE LIVE DELIVERY</span><h2>The ideas you need</h2><div class="career-key-grid">${ch.keyIdeas.map((x,i)=>`<article><span>${String(i+1).padStart(2,'0')}</span><p>${esc(x)}</p></article>`).join('')}</div></section>${careerIndustryRealitySection(ch)}<section class="section"><div class="section-head"><div><span class="eyebrow">REAL INDUSTRY STORIES</span><h2>People, studios and projects make the theory visible</h2><p>Use the question on each card. The story matters because of what it reveals about work.</p></div></div>${careerCases(ch.cases||[])}</section>${careerWatchCards(ch.watches||[])}${careerChapterActivity(ch)}${ch.id==='people'?`<section class="content-card tutorial-next"><div><span class="eyebrow">PUT THE ROLES INTO PRACTICE • TWO-PERSON JAM</span><h2>Programmer builds the system. Designer builds the player experience.</h2><p>Start with the GitHub team workflow so both PCs share one safe project. Then the Programmer follows the Power Jam guide to create reusable switches and doors while the Designer owns Jam_Main.</p></div><div class="tutorial-next-links"><a class="button primary" href="#/tutorial/github-unreal-team-workflow">🔀 GitHub team setup →</a><a class="button" href="#/tutorial/power-jam-programmer">⚡ Programmer power guide →</a></div></section>`:''}<section class="section"><div class="section-head"><div><span class="eyebrow">GO DEEPER</span><h2>Professional sources</h2><p>Use original studio, industry, practitioner and careers sources wherever possible.</p></div></div>${careerSourceCards(ch.sources||[])}</section>${careerQuiz(ch)}<section class="content-card tutorial-revision-bridge practical"><div><span class="eyebrow">ALSO IN CENTRAL REVISION</span><h2>Come back to this chapter later without reopening the whole activity.</h2><p>The same five scenario questions are available as a focused Revision topic and can also appear in mixed quizzes.</p></div><button class="button ghost" data-action="revision-topic-start" data-revision-topic-id="industry:${esc(ch.id)}" data-revision-count="5">Revise ${esc(ch.title)} →</button></section>${careerSecretAttentionCheck(ch)}<nav class="theory-lesson-nav career-chapter-nav"><div>${prev?`<a class="button ghost" href="#/industry-careers/${prev.id}">← ${esc(prev.title)}</a>`:`<a class="button ghost" href="#/industry-careers">← Pathway home</a>`}</div><div>${next?`<a class="button primary" href="#/industry-careers/${next.id}">${esc(next.title)} →</a>`:`<a class="button primary" href="#/industry-careers">Career pathway dashboard →</a>`}</div></nav>`;
 }
 
 
@@ -1858,7 +1997,7 @@ function theoryApplyNext(id){
 
 function teamsProjectNoticePage(){
   return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Projects</div><span class="eyebrow">TEAMS-FIRST WORKFLOW</span><h1>Project work lives in Microsoft Teams</h1><p class="muted">The Hub now focuses on learning, practice, revision, critique and progress. Project briefs, deadlines, formal submissions and assessed feedback stay in Microsoft Teams so there is only one place to hand work in.</p></div>
-  <section class="section"><div class="section-head"><div><h2>Use the Hub to get better at the work</h2><p>Learn the technique here, practise it, use Critique Board for informal feedback, then follow the project brief and submit through Teams.</p></div></div><div class="button-row"><a class="button primary" href="#/homework">Open independent study →</a><a class="button ghost" href="#/critique">Open Critique Board</a><a class="button ghost" href="#/">Back to Home</a></div></section>`;
+  <section class="section"><div class="section-head"><div><h2>Use the Hub to get better at the work</h2><p>Learn the technique here, practise it, ask a classmate to test it, then follow the project brief and submit through Teams.</p></div></div><div class="button-row"><a class="button primary" href="#/homework">Open independent study →</a><a class="button ghost" href="#/">Back to Home</a></div></section>`;
 }
 
 function classHomeShortcut(){
@@ -1878,52 +2017,73 @@ function uxProgressLabel(done,total){
   if(!total)return 'Ready to start';
   return `${done}/${total} complete`;
 }
+function coreNext(){
+  const build=pendingUnlockedBuild();
+  if(build)return {href:'#/chapter-build/'+build.path,title:build.title};
+  if(completedLessons().length<DATA.lessons.length){
+    const next=nextLesson();
+    return {href:'#/lesson/'+next.id,title:next.title};
+  }
+}
+function missionNext(cpp){
+  const missions=(cpp?CPP_SKILL_MISSIONS:SKILL_MISSIONS).missions;
+  const m=missions.find(x=>!(cpp?cppMissionProgress:skillMissionProgress)(x.id).complete);
+  if(!m)return;
+  const stage=m.stages[(cpp?cppMissionNextIndex:skillMissionNextIndex)(m)];
+  return {href:'#/'+(cpp?'cpp':'skill')+'-mission/'+m.id+'/'+stage.id,title:stage.title||m.title};
+}
+function modelNextActivity(){
+  const chapter=MODEL_FOUNDATIONS.chapters.find(c=>!modelTheoryDone(c.id));
+  if(chapter)return {href:'#/modeling/foundations/'+chapter.id,title:chapter.title};
+  if(!modelFoundationDone())return {href:'#/modeling/foundations/final',title:'Foundations final check'};
+  const next=MODEL.lessons.find(l=>!modelLessonDone(l.id));
+  if(next)return {href:'#/modeling/lesson/'+next.id,title:next.title};
+}
 function pathsHubPage(){
-  const bp=(SKILL_MISSIONS.missions||[]).reduce((a,m)=>{const p=skillMissionProgress(m.id);a.done+=p.done;a.total+=p.total;return a},{done:0,total:0});
-  const cpp=(CPP_SKILL_MISSIONS.missions||[]).reduce((a,m)=>{const p=cppMissionProgress(m.id);a.done+=p.done;a.total+=p.total;return a},{done:0,total:0});
-  const mp=modelProgress();
-  const theoryDone=(state.theoryCompleted||[]).length;
-  const careerDone=(state.careerCompleted||[]).length;
-  return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">🧭 PATHS • FOLLOW ONE THING IN ORDER</span><h1>Choose a clear learning route.</h1><p>If you want the site to tell you what comes next, start here. These are the proper sequential routes; tutorials and reference tools sit elsewhere.</p></div></section>
-    <section class="ux-decision-note"><strong>Pick one route.</strong><span>You do not need to complete the whole Hub. Follow the pathway that matches what you are learning or making.</span></section>
-    <div class="ux-route-grid">
-      ${uxRouteCard({href:'#/programming',icon:'⌘',kicker:'UNREAL FOUNDATIONS',title:'Unreal Core Systems',text:'Learn the engine systematically from Building Blocks into full system lessons and practical applications.',meta:[uxProgressLabel(completedLessons().length,DATA.lessons.length),'Beginner → deeper systems'],cta:'Follow Unreal route →',tone:'unreal'})}
-      ${uxRouteCard({href:'#/skill-mission/arrays-maps-escape-room/start',icon:'⌘',kicker:'BLUEPRINT PROGRAMMER',title:'Blueprint Programmer Path',text:'One Escape Room grows through Arrays & Maps, Structs/Data Tables, Functions and Blueprint Interfaces.',meta:[uxProgressLabel(bp.done,bp.total),'4 linked missions'],cta:'Start / continue Blueprint →',tone:'blueprint'})}
-      ${uxRouteCard({href:'#/cpp-path',icon:'C++',kicker:'STANDALONE C++ PATH',title:'Unreal C++ Programmer Path',text:'Start fresh in L4CppTraining and move from the toolchain to native Actors, functions, inventory and reusable components.',meta:[uxProgressLabel(cpp.done,cpp.total),'Fresh project • no Blueprint dependency'],cta:'Open C++ path →',tone:'cpp'})}
-      ${uxRouteCard({href:'#/modeling',icon:'⬡',kicker:'3D MODELLING',title:'Game-ready 3D Path',text:'Foundations, guided 3ds Max learning, Build X tasks, topology, UVs and Unreal-ready asset production.',meta:[uxProgressLabel(mp.done,mp.total),'Foundations → independent assets'],cta:'Follow 3D route →',tone:'modeling'})}
-      ${uxRouteCard({href:'#/theory',icon:'◈',kicker:'GAME DESIGN',title:'Game Design Theory',text:'Learn why games work through players, systems, choices, balance, pacing, level readability, prototyping and playtesting.',meta:[uxProgressLabel(theoryDone,THEORY.lessons.length),'Theory + real game case studies'],cta:'Follow design theory →',tone:'theory'})}
-      ${uxRouteCard({href:'#/industry-careers',icon:'◎',kicker:'LEVEL 4 • INDUSTRY',title:'Industry & Careers',text:'Work through roles, hard and soft skills, vacancy evidence, portfolio thinking and your place in the games industry.',meta:[uxProgressLabel(careerDone,(CAREERS.chapters||[]).length),'Career evidence route'],cta:'Follow careers route →',tone:'career'})}
-    </div>
-    <section class="ux-hub-secondary"><div><span class="eyebrow">BUILDING A PORTFOLIO PIECE?</span><h2>Level 4 Specialist Projects</h2><p>Choose one specialist outcome in art, audio, cinematic, Blueprint or C++ and follow its production route.</p></div><a class="button primary" href="#/level4">Choose a Level 4 project →</a></section>
-    <section class="ux-hub-secondary subtle"><div><span class="eyebrow">WANT AN OUTCOME RATHER THAN A SUBJECT?</span><h2>Guided Paths</h2><p>The optional outcome routes connect existing Theory, Unreal and Designer content without locking the rest of the Hub.</p></div><a class="button ghost" href="#/pathways">See Guided Paths →</a></section>
-  </div>`;
+  const theory=THEORY.lessons.find(t=>!theoryDone(t.id));
+  const career=CAREERS.chapters.find(c=>!careerDone(c.id));
+  const paths=[
+    ['Unreal essentials','Get comfortable in the editor and build your first playable level.',coreNext(),'#/programming'],
+    ['Blueprints','Build an escape room with keys, puzzles and reusable logic.',missionNext(false),'#/programming'],
+    ['Unreal C++','Start a separate C++ project. Set up your tools and write your first Actor.',missionNext(true),'#/cpp-path'],
+    ['3D modelling','Learn the shapes and surfaces, then make an asset in 3ds Max.',modelNextActivity(),'#/modeling'],
+    ['Game design theory','Study player choices and test them in a prototype.',theory&&{href:'#/theory/'+theory.id,title:theory.title},'#/theory'],
+    ['Industry & careers','Explore a job and identify the work to show in your portfolio.',career&&{href:'#/industry-careers/'+career.id,title:career.title},'#/industry-careers']
+  ];
+  return `<header class="lh-head"><span class="eyebrow">Paths</span><h1>What would you like to practise?</h1><p>Pick one subject. Each link opens your next activity on this browser. New to Unreal? Start with Unreal essentials.</p></header>
+    <div class="lh-grid">${paths.map(([name,desc,next,all],i)=>`<article class="lh-card"><span class="lh-number">0${i+1}</span><h2>${name}</h2><p>${desc}</p>
+      ${next?`<a class="lh-next" href="${esc(next.href)}">${esc(next.title)} →</a>`:'<b>Sequence finished</b>'}
+      <a class="lh-secondary" href="${all}">Browse ${name}</a></article>`).join('')}</div>
+    <section class="lh-head"><h2>Working towards a particular result?</h2><p>Follow a project across several subjects. Choose the one that fits your brief.</p></section>
+    <div class="lh-list">${PATHWAYS.paths.map(p=>`<a href="#/pathways/${esc(p.id)}">${esc(p.title)} <span>→</span></a>`).join('')}<a href="#/level4">Level 4 specialist projects <span>→</span></a></div>`;
 }
 function learnHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">📚 LEARN • UNDERSTAND THE SUBJECT</span><h1>What are you learning?</h1><p>Choose the subject area first. Each area then gives you the right lessons, sequence and supporting material.</p></div><a class="button ghost" href="#/paths">Need a full path? →</a></section>
+    <section class="ux-hub-hero"><div><span class="eyebrow">📚 LEARN • UNDERSTAND THE SUBJECT</span><h1>Which subject do you need help with?</h1><p>Browse a topic here, or use Paths to pick up the next activity.</p></div><a class="button ghost" href="#/paths">Need a full path? →</a></section>
     <div class="ux-route-grid ux-subject-grid">
       ${uxRouteCard({href:'#/programming',icon:'⌘',kicker:'ENGINE + BLUEPRINTS',title:'Unreal Learning',text:'Building Blocks, core system lessons, Master Guides and practical Unreal applications.',meta:[`${DATA.lessons.length} core lessons`,`${BLOCKS.blocks.filter(b=>b.tier==='core').length} core Building Blocks`],cta:'Learn Unreal →',tone:'unreal'})}
       ${uxRouteCard({href:'#/theory',icon:'◈',kicker:'PLAYERS + SYSTEMS',title:'Game Design Theory',text:'Core loops, agency, meaningful choice, balance, pacing, level readability, prototyping and playtesting.',meta:[`${THEORY.lessons.length} lessons`,'Real game case studies'],cta:'Learn game design →',tone:'theory'})}
       ${uxRouteCard({href:'#/design',icon:'✦',kicker:'SPACE + ATMOSPHERE',title:'Designer Studio',text:'Learn level design, lighting, materials, terrain, sound, cinematic and environmental storytelling decisions.',meta:[`${DESIGN.modules.length} disciplines`,'Analyse → judge → improve'],cta:'Open Designer Studio →',tone:'design'})}
       ${uxRouteCard({href:'#/modeling',icon:'⬡',kicker:'3DS MAX + GAME ASSETS',title:'3D Modelling Studio',text:'Reference, form, topology, UVs, materials, export and independent game-ready asset production.',meta:[`${MODEL.lessons.length} deep lessons`,`${MODEL.builds.length} Build X tasks`],cta:'Learn 3D →',tone:'modeling'})}
       ${uxRouteCard({href:'#/industry-careers',icon:'◎',kicker:'GAMES INDUSTRY',title:'Industry & Careers',text:'Understand roles, pipelines, skills, vacancies, portfolios and how different disciplines fit together.',meta:[`${(CAREERS.chapters||[]).length} chapters`,'Level 4'],cta:'Learn the industry →',tone:'career'})}
+      ${uxRouteCard({href:'#/cpp-path',icon:'C++',kicker:'PROGRAMMING',title:'Unreal C++',text:'Set up a new C++ project and build gameplay in code. You can start here without doing Blueprints first.',meta:['Standalone path'],cta:'Browse C++ →',tone:'cpp'})}
     </div>
-    <section class="ux-programmer-choice"><div><span class="eyebrow">LEARNING PROGRAMMING?</span><h2>Choose Blueprint or C++ deliberately.</h2><p>Blueprint is the visual programming route. C++ is a separate fresh-project pathway. You can learn either; Blueprint is useful preparation for C++ but not required.</p></div><div class="button-row"><a class="button primary" href="#/skill-mission/arrays-maps-escape-room/start">⌘ Blueprint path</a><a class="button ghost" href="#/cpp-path">C++ path</a></div></section>
+
   </div>`;
 }
 function buildHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>What do you want to make?</h1><p>Use this area when you already know the outcome you need. Start with a tutorial, apply design in Unreal, or take on a bigger challenge.</p></div><a class="button primary" href="#/tutorials">Find a Quick Tutorial →</a></section>
-    <div class="ux-route-grid ux-build-grid">
-      ${uxRouteCard({href:'#/mini-projects',icon:'◉',kicker:'PROJECT-LED PRACTICE',title:'Mini-Projects',text:'Follow four full builds — Balloon Popper, Loops & Spawning, Bowling and Clicker — with staged walkthroughs and local progress.',meta:['4 projects','16 guided stages'],cta:'Choose a mini-project →',tone:'build'})}
+    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>Make a mechanic or start a project</h1><p>Choose a quick tutorial for one feature or a mini-project for a small playable game.</p></div></section>
+    <div class="ux-route-grid ux-build-grid lh-pair">
       ${uxRouteCard({href:'#/tutorials',icon:'🛠',kicker:'FASTEST ROUTE',title:'Quick Tutorials',text:'Search by outcome — door, HUD, AI, fog, checkpoint, landscape, Sequencer and more — then follow the exact practical steps.',meta:[`${(TOOLS.families||[]).length} recipe families`,`${TOOLS.tutorials.filter(t=>!t.libraryHidden).length} builds`],cta:'Find a tutorial →',tone:'build'})}
+      ${uxRouteCard({href:'#/mini-projects',icon:'◉',kicker:'PROJECT-LED PRACTICE',title:'Mini-Projects',text:'Follow four full builds — Balloon Popper, Loops & Spawning, Bowling and Clicker — with staged walkthroughs and local progress.',meta:['4 projects','16 guided stages'],cta:'Choose a mini-project →',tone:'build'})}
+    </div><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/unreal-designer',icon:'⚙',kicker:'THEORY → ENGINE',title:'Unreal Designer',text:'Turn design ideas into playable Unreal work with focused engine tasks, testing and evidence.',meta:[`${UNREAL_DESIGNER.tracks.length} live tracks`,'Build → test → prove'],cta:'Apply design in Unreal →',tone:'design'})}
-      ${uxRouteCard({href:'#/challenges',icon:'🔥',kicker:'LESS HAND-HOLDING',title:'Challenge Board',text:'Combine systems without every node or click being handed to you. Use it when you are ready to prove independence.',meta:['Unreal • design • 3D','Practice, not first explanation'],cta:'Take a challenge →',tone:'challenge'})}
+      ${uxRouteCard({href:'#/challenges',icon:'🔥',kicker:'INDEPENDENT PRACTICE',title:'Challenge Board',text:'Combine familiar tools to solve a new problem on your own.',meta:['Unreal • design • 3D','Practice, not first explanation'],cta:'Take a challenge →',tone:'challenge'})}
       ${uxRouteCard({href:'#/level4',icon:'◆',kicker:'BIGGER OUTCOME',title:'Level 4 Specialist Projects',text:'Choose one substantial specialist task and work through a staged production route toward portfolio evidence.',meta:['Art • audio • cinematic • code','Choose one'],cta:'Choose specialist project →',tone:'level4'})}
       ${uxRouteCard({href:'#/resources',icon:'🧰',kicker:'ASSETS + REFERENCE',title:'Resource Library',text:'Find useful assets, sound, textures, level explorers and professional reference without random-tab hunting.',meta:[`${DESIGN.resources.length} curated resources`,'Licences/context labelled'],cta:'Find resources →',tone:'resource'})}
     </div>
-    <section class="ux-hub-secondary subtle"><div><span class="eyebrow">NEED THE FULL WORKFLOW, NOT A QUICK RECIPE?</span><h2>Unreal Master Guides live inside Unreal Learning.</h2><p>Landscape, Sequencer and other long workflows are kept with the system learning rather than mixed into the quick tutorial shelf.</p></div><a class="button ghost" href="#/programming">Open Unreal Learning →</a></section>
+    <details class="lh-fold"><summary>Longer Unreal workflows</summary><div class="lh-list">${unrealMasterGuides().map(g=>`<a href="#/tutorial/${g.id}">${esc(g.title)} →</a>`).join('')}</div></details>
   </div>`;
 }
 
@@ -1950,16 +2110,16 @@ function miniCard(p){
 }
 function miniProjectsPage(){
   return '<div class="mini-shell">'+miniTrail([{title:'Build',href:'#/build'},{title:'Mini-Projects'}])+
-  '<header class="mini-header"><span class="eyebrow">BUILD • PROJECT-LED PRACTICE</span><h1>Unreal Engine Mini-Projects</h1><p>Four complete practical routes. Work through the guided stages, test what you have built, and mark each stage complete when it works. You can revisit every guide at any time.</p><div class="mini-chips"><span>'+MINI.projects.length+' mini-projects</span><span>'+MINI.projects.reduce((n,p)=>n+p.stages.length,0)+' stages</span><span>Unreal Engine 5.8 source notes</span></div></header>'+
-  '<div class="mini-jam-banner"><div><span class="eyebrow">2–13 NOVEMBER 2026 • TEAM GAME JAM</span><h2>Mini-Project Mayhem</h2><p>Start with a guided build, then turn it into an original game with your partner.</p></div><a class="button primary" href="#/mini-projects/jam">Open the game jam brief →</a></div>'+
-  '<div class="mini-project-grid">'+MINI.projects.map(miniCard).join('')+'</div>'+'<section class="mini-information mini-mines-promo"><span class="eyebrow">NEW • COMPLETE GAME TUTORIAL • UE5.8</span><h2>Build Minesweeper from scratch</h2><p>A separate nine-stage beginner tutorial: 6×6 grid, safe first click, randomly placed mines, number clues, flags, empty-area clearing, win/lose, timer and restart. Includes exact Blueprint names, types, node wiring and checks. The four original Game Jam starters stay unchanged.</p><a class="button primary" href="#/mini-projects/complete/minesweeper">Start Minesweeper tutorial →</a></section>'+ '<section class="mini-information mini-upgrade-promo"><h2>Finished the tutorial?</h2><p>Turn it into a replayable game: respawning balloons, multi-throw bowling, automatic producers or rising-defence survival. Follow text-only Blueprint instructions and test every change.</p><a class="button primary" href="#/mini-projects/upgrades">Explore game upgrades →</a></section></div>';
+  '<header class="mini-header"><span class="eyebrow">BUILD • PROJECT-LED PRACTICE</span><h1>Unreal Engine Mini-Projects</h1><p>Choose one game. Build and test one stage at a time, then try an upgrade.</p></header>'+
+
+  '<div class="mini-project-grid">'+MINI.projects.map(miniCard).join('')+'</div>'+'<section class="mini-information mini-mines-promo"><span class="eyebrow">NEW • COMPLETE GAME TUTORIAL • UE5.8</span><h2>Build Minesweeper from scratch</h2><p>A separate nine-stage beginner tutorial: 6×6 grid, safe first click, randomly placed mines, number clues, flags, empty-area clearing, win/lose, timer and restart. Includes exact Blueprint names, types, node wiring and checks. The four original Game Jam starters stay unchanged.</p><a class="button primary" href="#/mini-projects/complete/minesweeper">Start Minesweeper tutorial →</a></section>'+ '<section class="mini-information mini-upgrade-promo"><h2>Finished the tutorial?</h2><p>Turn it into a replayable game: respawning balloons, multi-throw bowling, automatic producers or rising-defence survival. Follow text-only Blueprint instructions and test every change.</p><a class="button primary" href="#/mini-projects/upgrades">Explore game upgrades →</a></section><div class="mini-jam-banner"><div><span class="eyebrow">ARCHIVE · NOVEMBER 2026 • TEAM GAME JAM</span><h2>Mini-Project Mayhem</h2><p>Start with a guided build, then turn it into an original game with your partner.</p></div><a class="button ghost" href="#/mini-projects/jam">Open the game jam brief →</a></div></div>';
 }
 function miniJamPage(){
   const j=window.UE5_MINI_JAM_DATA;if(!j)return notFound();
   return `<div class="mini-shell mini-jam">
     ${miniTrail([{title:'Build',href:'#/build'},{title:'Mini-Projects',href:'#/mini-projects'},{title:j.title}])}
     <header class="mini-header mini-jam-hero">
-      <span class="eyebrow">TWO-WEEK GAME JAM • 2–13 NOVEMBER 2026</span>
+      <span class="eyebrow">PAST BRIEF · TWO-WEEK GAME JAM • 2–13 NOVEMBER 2026</span>
       <h1>${esc(j.title)}</h1><p>${esc(j.subtitle)}</p>
       <div class="mini-chips"><span>Pairs or solo</span><span>Parallel programmer / artist roles</span><span>Unreal Engine 5.8</span><span>Friday 13 November showcase</span></div>
       <a class="button primary" href="#/mini-projects">Explore the four tutorials →</a>
@@ -2242,10 +2402,11 @@ function miniStagePage(projectId,stageId){
 
 function studyHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">↻ STUDY • HOMEWORK • REVISE • UNSTICK</span><h1>What kind of study do you need?</h1><p>Homework is for structured work away from the main lesson. Revision checks recall. Support tools explain one thing quickly and get you back to the task.</p></div></section>
-    <div class="ux-route-grid ux-study-grid">
+    <section class="ux-hub-hero"><div><span class="eyebrow">Study</span><h1>Homework or revision?</h1><p>Open a task to see what to bring back, or practise with a quiz.</p></div></section>
+    <div class="ux-route-grid ux-study-grid lh-pair">
       ${uxRouteCard({href:'#/homework',icon:'⌂',kicker:'SET WORK / HOME',title:'Homework',text:'Systems Detective missions, research/watch tasks and college-PC follow-ups with clear stages and Teams-ready copy.',meta:['Home-friendly routes','Bring-back evidence'],cta:'Open Homework →',tone:'homework'})}
       ${uxRouteCard({href:'#/revision',icon:'↻',kicker:'TEST RECALL',title:'Revision Quizzes',text:'Focused or mixed checks across Unreal, design, industry and 3D. Use them after learning the idea.',meta:['Find weak areas','Jump back to learning'],cta:'Start revision →',tone:'revision'})}
+    </div><h2>Look something up</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/blocks',icon:'🧱',kicker:'EXPLAIN ONE TERM',title:'Building Blocks',text:'Short explanations for Unreal terms such as Interfaces, Structs, NavMesh, AnimBP and more.',meta:['3–8 minute explanations','Return to your build'],cta:'Explain a term →',tone:'blocks'})}
       ${uxRouteCard({href:'blueprint-checks.html',icon:'✓',kicker:'QUICK PROOF',title:'Blueprint Checks',text:'Required Blueprint proofs and short checks when you need to confirm the system really works.',meta:['Fast checks','Blueprint'],cta:'Open Blueprint Checks →',tone:'checks'})}
       ${uxRouteCard({href:'cheatsheet.html',icon:'⚡',kicker:'QUICK REFERENCE',title:'UE5 Cheat Sheet',text:'Shortcuts, Blueprint reminders, debugging and common Unreal reference without opening a full lesson.',meta:['Reference only','Fast lookup'],cta:'Open Cheat Sheet →',tone:'reference'})}
@@ -2254,27 +2415,191 @@ function studyHubPage(){
     <section class="ux-hub-secondary subtle"><div><span class="eyebrow">NEED AN OFFICIAL EPIC GRAPH ASSIST?</span><h2>Epic Paste Assists</h2><p>Use these as a reference after you understand the system, not as a substitute for learning it.</p></div><a class="button ghost" href="#/snippets">Search Paste Assists →</a></section>
   </div>`;
 }
+const PLACE_KEY='ue5hub:v345:personal-work';
+function lastWork(){
+  try{
+    const w=JSON.parse(localStorage.getItem(PLACE_KEY));
+    if(typeof w?.title==='string'&&/^#\/[a-z0-9%_:/.-]+$/i.test(w.href)&&!w.href.includes('undefined'))return w;
+  }catch{}
+}
+function placeButton(href,title){
+  return `<button class="lh-copy" type="button" data-place="${esc(href)}" data-name="${esc(title)}">Copy link for another PC</button>`;
+}
 function dashboard(){
-  return `<section class="portal-hero portal-hero-clean ux-home-hero">
-    <div><span class="eyebrow">UE5 LEARNING HUB</span><h1>What do you need today?</h1><p>Follow a route, learn a subject, build something practical or study. Start with the reason you opened the Hub — the detail comes after.</p></div>
-  </section>
-
-  ${classHomeShortcut()}
-
-  <section class="ux-home-intro"><div><span class="eyebrow">START HERE</span><h2>Choose the kind of work.</h2><p>Four choices replace the old wall of sections. Everything is still here; it is just grouped by what you are trying to achieve.</p></div></section>
-  <section class="ux-intent-grid">
-    ${uxRouteCard({href:'#/paths',icon:'🧭',kicker:'FOLLOW A SEQUENCE',title:'Paths',text:'I want a proper route and I want the Hub to tell me what comes next.',meta:['Blueprint • C++ • Unreal • 3D • Design'],cta:'Choose a path →',tone:'paths'})}
-    ${uxRouteCard({href:'#/learn',icon:'📚',kicker:'UNDERSTAND IT',title:'Learn',text:'I am learning Unreal, game design, 3D or the games industry.',meta:['Lessons • theory • subjects'],cta:'Choose a subject →',tone:'learn'})}
-    ${uxRouteCard({href:'#/build',icon:'🛠',kicker:'MAKE IT WORK',title:'Build',text:'I know what I want to make and need a tutorial, challenge or practical route.',meta:['Tutorials • Unreal Designer • projects'],cta:'Build something →',tone:'build'})}
-    ${uxRouteCard({href:'#/study',icon:'↻',kicker:'HOMEWORK / REVISE / SUPPORT',title:'Study',text:'I need homework, revision, a quick explanation or a reference tool.',meta:['Homework • quizzes • blocks • checks'],cta:'Study / revise →',tone:'study'})}
-  </section>
-
-  <section class="ux-home-featured"><div class="section-head"><div><span class="eyebrow">COMMON STRUCTURED ROUTES</span><h2>Popular student pathways</h2><p>These are the routes most likely to be followed over several lessons.</p></div><a class="button ghost" href="#/paths">See all paths →</a></div><div class="ux-featured-path-grid">
-    <a href="#/skill-mission/arrays-maps-escape-room/start"><span>⌘</span><div><small>BLUEPRINT PROGRAMMER</small><strong>Escape Room Path</strong><p>Arrays → Data → Functions → Interfaces</p></div><b>→</b></a>
-    <a href="#/cpp-path"><span>C++</span><div><small>UNREAL C++</small><strong>Fresh C++ Path</strong><p>Toolchain → Actors → functions → components</p></div><b>→</b></a>
-    <a href="#/modeling"><span>⬡</span><div><small>3D MODELLING</small><strong>Game-ready 3D</strong><p>Foundations → Max → Build X → export</p></div><b>→</b></a>
-    <a href="#/level4"><span>◆</span><div><small>LEVEL 4</small><strong>Specialist Projects</strong><p>Choose one substantial portfolio route</p></div><b>→</b></a>
-  </div></section>`;
+  const last=lastWork(),next=coreNext();
+  const coreDone=last?.href.startsWith('#/lesson/')&&state.completed.includes(last.href.split('/')[2]);
+  const work=coreDone?null:last,fresh=!last&&!completedLessons().length;
+  const target=work||next||{href:'#/build',title:'Choose your next build'};
+  const areas=[
+    ['paths','Paths','Follow a subject in order.'],
+    ['learn','Learn','Browse lessons and examples.'],
+    ['build','Build','Make a game or fix a mechanic.'],
+    ['study','Study','Find homework, revision and help.'],
+    ['level4','Level 4','Work on a specialist brief.']
+  ];
+  return `<section class="lh-hero"><div><span class="eyebrow">${fresh?'Your first Unreal lesson':work?'Last opened on this browser':'Up next'}</span>
+    <h1>${fresh?'Build your first test level':esc(target.title)}</h1>
+    <p>${fresh?'Open a Third Person project, place three cubes and press Play to test the layout. Allow about 25 minutes.':'Keep your project files and evidence in the location your teacher has specified. Submit assessed work through Teams.'}</p>
+    <div class="lh-actions"><a class="button primary" href="${esc(target.href)}">${fresh?'Start lesson 1':work?'Resume activity':'Open next activity'} →</a>
+    ${fresh?'<a href="#/paths">Choose another path</a>':placeButton(target.href,target.title)}</div></div>
+    <svg viewBox="0 0 350 250" aria-hidden="true" fill="none">
+      <defs>
+        <pattern id="lh-grid" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 24 0 48 13 24 26Z" stroke="#75c8ea" opacity=".32"/></pattern>
+        <g id="lh-box" stroke-linejoin="round"><path d="M0 0 48 26 48 82 0 56Z" fill="#266692"/><path d="M48 26 96 0 96 56 48 82Z" fill="#153856"/><path d="M0 0 48 -26 96 0 48 26Z" fill="#579bc6"/></g>
+      </defs>
+      <path fill="url(#lh-grid)" d="M0 130 176 35 350 130 176 240Z"/>
+      <g stroke="#a9e6ff"><use href="#lh-box" x="120" y="35"/><use href="#lh-box" x="48" y="100"/><use href="#lh-box" x="192" y="113"/></g>
+      <path d="M187 111 240 82 293 111V172L240 201 187 172Z M187 111 240 140 293 111M240 140V201" stroke="#ffc369" stroke-width="2"/>
+      <path d="M240 113V31m0 82 68 37m-68-37-66 36" stroke="#fff" stroke-dasharray="4 4"/>
+      <circle cx="240" cy="113" r="4" fill="white"/>
+    </svg></section>
+    <p class="lh-note">Progress stays in this browser. A copied link opens the activity on another PC. It won’t transfer ticks or project files.</p>
+    <section class="lh-head"><h2>Explore the Hub</h2></section>
+    <div class="lh-areas">${areas.map(([id,label,text],i)=>`<a class="lh-card" href="#/${id}"><span class="lh-number">0${i+1} ↗</span><h2>${label}</h2><p>${text}</p></a>`).join('')}</div>
+    <nav class="lh-links" aria-label="Shortcuts"><a href="#/tutorials">Quick tutorials</a><a href="#/mini-projects">Mini-projects</a><a href="#/homework">Homework</a><a href="#/revision">Revision quizzes</a><a href="cheatsheet.html">Keyboard shortcuts</a></nav>`;
+}
+function decodePart(s){
+  try{return decodeURIComponent(s)}catch{return ''}
+}
+function rememberGuideStep(){
+  const work=lastWork();
+  if(!work||work.href!==location.hash||!/^#\/(tutorial|lesson)\//.test(work.href))return;
+  const steps=Array.from(document.querySelectorAll('#app .flow-guide-step'));
+  // A previous step can still peek out under the sticky search bar.
+  let current=-1,mostVisible=0;
+  steps.forEach((el,i)=>{
+    const rect=el.getBoundingClientRect();
+    const visible=Math.min(rect.bottom,innerHeight*.65)-Math.max(88,rect.top);
+    if(visible>mostVisible){mostVisible=visible;current=i}
+  });
+  const base=work.href.split('/step/')[0];
+  const href=current<0?base:base+'/step/'+(current+1);
+  if(href!==work.href){
+    try{localStorage.setItem(PLACE_KEY,JSON.stringify({...work,href}))}catch{}
+  }
+}
+window.addEventListener('pagehide',rememberGuideStep);
+function prepareLearnerView(app,parts,href){
+  const [type,id,stage]=parts,heading=app.querySelector('h1');
+  const old=lastWork();
+  if(type==='lesson'){
+    const guided=lessonMode!=='independent';
+    app.querySelectorAll('[data-action="mode"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===lessonMode)));
+    if(!guided)app.querySelectorAll('[data-target="guided"]').forEach(b=>{
+      b.dataset.target='game';
+      b.textContent='Open practice brief';
+    });
+    const next=coreNext();
+    if(next&&state.completed.includes(id)){
+      const nextLink=document.createElement('a');
+      nextLink.href=next.href;
+      nextLink.className='lh-next';
+      nextLink.textContent='Next · '+next.title+' →';
+      app.querySelector('.lesson-hero .lh-actions')?.prepend(nextLink);
+    }
+  }
+  let title=heading?.textContent.trim()||app.querySelector('h2')?.textContent.trim()||'Home';
+  if(type==='glossary'&&id){
+    const input=app.querySelector('#glossarySearch');
+    if(input){input.value=decodePart(id);input.dispatchEvent(new Event('input'));title=input.value+' · Glossary'}
+  }
+  if(stage&&['skill-mission','cpp-mission'].includes(type)){
+    const m=(type==='skill-mission'?SKILL_MISSIONS:CPP_SKILL_MISSIONS).missions.find(m=>m.id===id);
+    const name=m?.stages.find(s=>s.id===stage)?.title;
+    if(name&&!title.includes(name))title+=' · '+name;
+  }
+  if(['glossary','snippets','resources'].includes(type)||type==='modeling'&&id==='videos'){
+    const selected=decodePart((type==='modeling'?stage:id)||'');
+    const card=selected&&Array.from(app.querySelectorAll('[data-reference]')).find(x=>x.dataset.reference===selected);
+    if(card){
+      card.classList.add('lh-highlight');
+      for(let p=card.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+      if(type!=='glossary')title=(card.querySelector('h3,strong,h2')?.textContent||selected)+' · '+title;
+      requestAnimationFrame(()=>card.scrollIntoView({block:'center',behavior:'instant'}));
+    }
+  }
+  if(['tutorial','lesson'].includes(type)){
+    const steps=Array.from(app.querySelectorAll('.flow-guide-step'));
+    steps.forEach((el,i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='lh-copy lh-step-copy';
+      button.dataset.place='#/'+type+'/'+id+'/step/'+(i+1);
+      button.dataset.name=title+' · Step '+(i+1);
+      button.textContent='Copy link to step '+(i+1);
+      el.querySelector('.flow-step-body')?.append(button);
+    });
+    if(stage==='step'&&steps[Number(parts[3])-1]){
+      const step=steps[Number(parts[3])-1];
+      step.classList.add('lh-highlight');
+      requestAnimationFrame(()=>step.scrollIntoView({block:'start',behavior:'instant'}));
+    }
+  }
+  document.title=(type?title:'Home')+' | UE5 Learning Hub';
+  $$('#mainNav a').forEach(a=>a.classList.contains('active')?a.setAttribute('aria-current',a.hash===href?'page':'location'):a.removeAttribute('aria-current'));
+  // Use the visible control text and the image alternative as the accessible name.
+  app.querySelectorAll('.visual-zoom,.level4-example-picture,button[data-action="open-image"]').forEach(b=>{
+    if(b.textContent.trim()||b.querySelector('img')?.alt)b.removeAttribute('aria-label');
+  });
+  app.querySelectorAll('pre').forEach(x=>{x.tabIndex=0});
+  app.querySelectorAll('select[name^="status_"]').forEach((s,i)=>s.setAttribute('aria-label','Status for '+(s.closest('tr')?.cells[0]?.innerText||'check '+(i+1))));
+  if(type==='homework'&&!id)bindHomeworkList(app);
+  const activity=heading&&!(type==='modeling'&&id==='videos')&&id&&['lesson','chapter-build','theory','industry-careers','design','unreal-designer','pathways','tutorial','level4','skill-mission','cpp-mission','homework','mini-projects','modeling'].includes(type)
+    &&!(type==='modeling'&&!stage)&&!(type==='mini-projects'&&id==='upgrades'&&!stage);
+  const support=(type==="modeling"&&id==="videos")||['block','blocks','glossary','resources','revision','snippets','challenges','tutorials','tutorial-family'].includes(type);
+  if(!activity&&!support)return;
+  const nav=document.createElement('div');
+  nav.className='lh-place';
+  let parent;
+  if(activity){
+    if(old?.href===href)parent=old.parent;
+    else if(old&&['tutorial','lesson','block'].includes(type)&&/^#\/(pathways|level4|mini-projects|homework|skill-mission|cpp-mission|unreal-designer)\//.test(old.href))parent={href:old.href,title:old.title};
+    try{localStorage.setItem(PLACE_KEY,JSON.stringify({href,title,area:type,at:Date.now(),parent}))}catch{}
+    nav.innerHTML=placeButton(href,title);
+  }else parent=old;
+  if(parent&&/^#\/[a-z0-9%_:/.-]+$/i.test(parent.href)&&parent.href!==href){
+    const link=document.createElement('a');
+    link.href=parent.href;
+    link.textContent='← Back to '+parent.title;
+    nav.prepend(link);
+  }
+  if(nav.childElementCount)app.prepend(nav);
+}
+function updateMenu(open){
+  const button=$('#menuButton'),sidebar=$('#sidebar');
+  const mobile=!!button.offsetWidth;
+  sidebar.classList.toggle('open',mobile&&open);
+  sidebar.inert=mobile&&!open;
+  button.setAttribute('aria-expanded',String(mobile&&open));
+  button.setAttribute('aria-label',open?'Close menu':'Open menu');
+  if(mobile&&open)(sidebar.querySelector('a.active')||sidebar.querySelector('a'))?.focus();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-place]');
+  if(!b)return;
+  const url=new URL(b.dataset.place,location.href).href;
+  try{
+    await navigator.clipboard.writeText(b.dataset.name+'\n'+url);
+    toast('Link copied. Progress stays on this browser.');
+  }catch{window.prompt('Copy this activity link',url)}
+});
+function bindHomeworkList(app){
+  const q=app.querySelector('#lh-query'),area=app.querySelector('#lh-area'),access=app.querySelector('#lh-access');
+  const cards=Array.from(app.querySelectorAll('[data-lh-task]'));
+  const saved=history.state?.homeFilters;
+  if(saved){q.value=saved.q;area.value=saved.area;access.value=saved.access}
+  function filter(){
+    const terms=normaliseSearchText(q.value).split(' ');
+    let count=0;
+    cards.forEach(a=>{
+      const show=(!area.value||area.value===a.dataset.area)&&a.dataset.access===access.value&&terms.every(t=>a.dataset.lhTask.includes(t));
+      a.hidden=!show;
+      if(show)count++;
+    });
+    app.querySelector('#lh-count').textContent=count?count+(count===1?' task':' tasks'):'No matches. Try another subject or clear your search.';
+    history.replaceState({...history.state,homeFilters:{q:q.value,area:area.value,access:access.value}},'');
+  }
+  [q,area,access].forEach(el=>el.addEventListener('input',filter));
+  filter();
 }
 
 
@@ -2553,11 +2878,11 @@ function programmingPage(){
   const n=nextLesson(),np=pathProgress(n.path),pb=pendingUnlockedBuild(),blocksDone=(state.blockCompleted||[]).length,coreBlocks=BLOCKS.blocks.filter(b=>b.tier==='core'),coreDone=coreBlocks.filter(b=>blockDone(b.id)).length;
   const guides=unrealMasterGuides();
   const bp=(SKILL_MISSIONS.missions||[]).reduce((a,m)=>{const p=skillMissionProgress(m.id);a.done+=p.done;a.total+=p.total;return a},{done:0,total:0});
-  return `<div class="page-head programming-page-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/learn">Learn</a> / Unreal Learning</div><span class="eyebrow">⌘ UNREAL LEARNING</span><h1>Learn Unreal without getting lost in the library.</h1><p class="muted">Use Core Systems when you are learning the engine in order. Use the Blueprint Programmer Path for a linked coding project. Use Quick Tutorials when you already know the outcome you need.</p></div>
+  return `<div class="page-head programming-page-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/learn">Learn</a> / Unreal Learning</div><span class="eyebrow">⌘ UNREAL LEARNING</span><h1>Unreal essentials</h1><p>Start with the editor. Each chapter ends with a build where you can test your skills.</p></div>
 
   <section class="ux-unreal-entry-grid">
-    <a class="ux-unreal-entry primary" href="${pb?`#/chapter-build/${pb.path}`:`#/lesson/${n.id}`}"><span>▶</span><div><small>CONTINUE CORE LEARNING</small><h2>${esc(pb?`Build: ${pb.title}`:n.title)}</h2><p>${esc(pb?'You completed a chapter. Apply it in the unlocked build before moving on.':n.short)}</p><div class="progress"><span style="width:${np.pct}%"></span></div><b>${np.pct}% of ${esc(path(n.path).title)} →</b></div></a>
-    <a class="ux-unreal-entry" href="#/skill-mission/arrays-maps-escape-room/start"><span>⌘</span><div><small>STRUCTURED PROGRAMMER ROUTE</small><h2>Blueprint Programmer Path</h2><p>One Escape Room grows through Arrays, Data Tables, Functions and Interfaces.</p><b>${uxProgressLabel(bp.done,bp.total)} →</b></div></a>
+    <a class="ux-unreal-entry primary" href="${pb?`#/chapter-build/${pb.path}`:`#/lesson/${n.id}`}"><span>▶</span><div><small>${completedLessons().length?'CONTINUE CORE LEARNING':'FIRST LESSON'}</small><h2>${esc(pb?`Build: ${pb.title}`:n.title)}</h2><p>${esc(pb?'You completed a chapter. Apply it in the unlocked build before moving on.':n.short)}</p><div class="progress"><span style="width:${np.pct}%"></span></div><b>${np.pct}% of ${esc(path(n.path).title)} →</b></div></a>
+    <a class="ux-unreal-entry" href="${missionNext(false)?.href||'#/skill-mission/arrays-maps-escape-room/start'}"><span>⌘</span><div><small>STRUCTURED PROGRAMMER ROUTE</small><h2>Blueprint Programmer Path</h2><p>One Escape Room grows through Arrays, Data Tables, Functions and Interfaces.</p><b>${uxProgressLabel(bp.done,bp.total)} →</b></div></a>
     <a class="ux-unreal-entry" href="#/tutorials"><span>🛠</span><div><small>I KNOW WHAT I NEED</small><h2>Quick Tutorials</h2><p>Search by outcome and build one working mechanic without browsing the whole course.</p><b>${(TOOLS.families||[]).length} recipe families →</b></div></a>
   </section>
 
@@ -2565,15 +2890,14 @@ function programmingPage(){
 
   <details class="content-card ux-secondary-section"><summary><span>🎮 Chapter Builds</span><small>Apply your completed Unreal core stages</small></summary><div class="ux-secondary-section-body"><p>These larger builds belong to the core learning journey. Finish a core stage, then use its Chapter Build to apply what you learned.</p><div class="chapter-build-grid">${TOOLS.chapterBuilds.map(b=>chapterBuildCard(b)).join('')}</div></div></details>
 
-  <details class="content-card ux-secondary-section"><summary><span>🧭 Master Guides</span><small>${guides.length} longer end-to-end workflows</small></summary><div class="ux-secondary-section-body"><p>Use these when the job is too large for a quick recipe. They stay secondary so they do not compete with the core course.</p><div class="master-guide-grid">${guides.map(masterGuideCard).join('')}</div></div></details>
+  <details open class="content-card ux-secondary-section"><summary><span>🧭 Master Guides</span><small>${guides.length} longer end-to-end workflows</small></summary><div class="ux-secondary-section-body"><p>Use these when the job is too large for a quick recipe. They stay secondary so they do not compete with the core course.</p><div class="master-guide-grid">${guides.map(masterGuideCard).join('')}</div></div></details>
 
   <details class="content-card ux-secondary-section"><summary><span>🧰 Unreal support & extras</span><small>Open only when you need one</small></summary><div class="ux-secondary-link-grid">
     <a href="#/blocks"><strong>🧱 Building Blocks</strong><span>${coreDone}/${coreBlocks.length} core learned • explain one Unreal term</span></a>
     <a href="#/tutorials"><strong>🛠 Quick Tutorials</strong><span>Find a concrete mechanic or result</span></a>
     <a href="#/challenges"><strong>🔥 Challenges</strong><span>Practise without every step handed to you</span></a>
     <a href="#/snippets"><strong>⚡ Epic Paste Assists</strong><span>Reference after you understand the system</span></a>
-    <a href="#/tutorial/github-unreal-team-workflow"><strong>🔀 GitHub Team Workflow</strong><span>Use when a project is being shared between PCs</span></a>
-    <a href="#/tutorial/power-jam-programmer"><strong>⚡ Power Jam Programmer</strong><span>Pair-jam programming route</span></a>
+
   </div></details>
 
   <section class="content-card cpp-transition-cta"><div><span class="eyebrow">C++ IS A DIFFERENT PATH</span><h2>Want to move from Blueprint ideas into C++?</h2><p>The C++ route starts from a clean <strong>L4CppTraining</strong> project. It does not continue this Unreal/Blueprint project.</p></div><a class="button ghost" href="#/cpp-path">Open standalone C++ path →</a></section>`;
@@ -2726,7 +3050,7 @@ function renderNewsFeed(){
 function newsPage(){
   return `<div class="page-head news-page-head"><div class="breadcrumb"><a href="#/">Home</a> / News & Industry</div><span class="eyebrow">LIVE GAMES • DEVELOPMENT • INDUSTRY • WATCH & LISTEN</span><h1>◉ News & Industry</h1><p class="muted">A student-friendly window into what is happening now. Headlines and short excerpts come from the original publishers; open the source for the full story, episode or video.</p><div class="news-live-row"><span class="live-dot"></span><strong id="newsLiveStatus">Loading live feeds…</strong><button class="link-button" data-action="news-refresh">Refresh</button></div></div>
   <section class="news-toolbar"><div class="news-filter-row">${NEWS.categories.map(c=>`<button class="news-filter ${c.id==='all'?'active':''}" data-news-filter="${esc(c.id)}">${c.icon} ${esc(c.label)}</button>`).join('')}</div><div class="news-search-wrap"><span>⌕</span><input id="newsSearch" type="search" enterkeyhint="search" placeholder="Search the live feed…"><small id="newsResultCount">0 stories</small></div></section>
-  <section class="news-source-note"><div><b>Live sources</b><span>${NEWS.sources.map(s=>esc(s.name)).join(' • ')}</span></div><p>Save, vote and discussion features require a signed-in Learning Hub account. The Hub stores your interaction with a story, not a copy of the publisher's article.</p></section>
+  <section class="news-source-note"><div><b>Live sources</b><span>${NEWS.sources.map(s=>esc(s.name)).join(' • ')}</span></div><p>Choose a story. Note the source and date, then explain how it could affect a developer. If the feed is unavailable, <a href="#/industry-careers">explore a game industry role</a>.</p></section>
   <section id="newsFeed"><div class="news-loading"><span class="news-pulse"></span><div><strong>Checking the feeds…</strong><p>Pulling current stories from games and development sources.</p></div></div></section>`;
 }
 async function toggleNewsComments(key){
@@ -2744,7 +3068,7 @@ async function toggleNewsComments(key){
 function pathPage(id){
   const p=path(id);if(!p)return notFound();
   const ls=DATA.lessons.filter(l=>l.path===id).sort((a,b)=>a.order-b.order),x=pathProgress(id);
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Learning path</div><span class="eyebrow">${x.done}/${x.total} complete • ${x.pct}%</span><h1>${p.icon} ${esc(p.title)}</h1><p class="muted">${esc(p.description)}</p><div class="progress"><span style="width:${x.pct}%"></span></div></div><div class="lesson-list">${ls.map(lessonRow).join('')}</div>${chapterUnlockCard(id)}`;
+  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Learning path</div><span class="eyebrow">${x.done}/${x.total} complete • ${x.pct}%</span><h1>${p.icon} ${esc(p.title)}</h1><p class="muted">${esc(p.description)}</p><div class="progress"><span style="width:${x.pct}%"></span></div></div><div class="lesson-list">${ls.map(lessonRow).join('')}</div>${chapterUnlockCard(id)}`;
 }
 function quizHtml(l){
   return l.quiz.map((q,qi)=>`<div class="quiz" data-q="${qi}"><strong>${qi+1}. ${esc(q[0])}</strong><div class="quiz-options">${q[1].map((o,oi)=>`<button class="quiz-option" data-action="quiz" data-lesson="${l.id}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join('')}</div><div class="quiz-feedback">${esc(q[3])}</div></div>`).join('');
@@ -2790,11 +3114,13 @@ function lessonPage(id){
   const l=lesson(id);if(!l)return notFound();
   state.lastLesson=id;saveState();
   const p=path(l.path),done=state.completed.includes(id),pathLessons=DATA.lessons.filter(x=>x.path===l.path),isLast=l.order===Math.max(...pathLessons.map(x=>x.order));
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / ${esc(l.title)}</div>
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/path/${p.id}">${esc(p.title)}</a> / ${esc(l.title)}</div>
   <section class="lesson-hero">
-    <div><span class="eyebrow">${esc(p.title)} • Lesson ${l.order}</span><h1>${esc(l.title)}</h1><p>${esc(l.short)}</p>
-      <div class="tags"><span class="tag ${tagClass(l.difficulty)}">${l.difficulty}</span><span class="tag">${l.duration}</span><span class="tag"></span>${done?'<span class="tag beginner">Completed ✓</span>':''}${projectStatus(id)==='complete'?'<span class="tag beginner">Game mechanic ✓</span>':''}</div>
+    <div><span class="eyebrow">${esc(p.title)} • Lesson ${l.order}</span><h1>${esc(l.title)}</h1><p>${focusText('lesson',l.id,l.short)}</p>
+      ${id==='editor'?'<details class="lh-fold"><summary>First time using a college PC?</summary><p>Check where your teacher wants your project saved. Use a folder you can open again next lesson. Keep the whole project folder together.</p><p>Click once to select an object. Right-click to see options. In the viewport, press F to frame a selected cube. Press Ctrl + S to save your level, then use File → Save All before closing. Reopen the project using its .uproject file.</p></details>':''}
+      <div class="tags"><span class="tag ${tagClass(l.difficulty)}">${l.difficulty}</span><span class="tag">${l.duration}</span>${done?'<span class="tag beginner">Completed ✓</span>':''}${projectStatus(id)==='complete'?'<span class="tag beginner">Game mechanic ✓</span>':''}</div>
       <div class="mode-toggle"><button data-action="mode" data-mode="guided" class="${lessonMode==='guided'?'active':''}">Guided</button><button data-action="mode" data-mode="independent" class="${lessonMode==='independent'?'active':''}">Independent</button></div>
+      <div class="lh-actions"><button class="button primary" data-action="scroll" data-target="guided">Go to the build ↓</button><button class="button ghost" data-action="scroll" data-target="check">Check my work</button></div>
     </div>
     <div class="lesson-meta"><div class="meta-line"><small>Learning aim</small><strong>${esc(l.aim)}</strong></div><div class="meta-line"><small>Lesson model</small><strong>Learn → Practise → Prove</strong></div><div class="meta-line"><small>Practice mechanic</small><strong>${esc(l.projectTask?.name||'Practice build')}</strong></div></div>
   </section>
@@ -2805,7 +3131,7 @@ function lessonPage(id){
     <section class="content-card" id="aims"><span class="eyebrow">01 • Goal</span><h2>What you should be able to do</h2><div class="goal-grid">${l.goals.map(g=>`<div class="goal">${esc(g)}</div>`).join('')}</div></section>
 
     <section class="content-card lesson-idea-first" id="learn"><span class="eyebrow">02 • Understand</span><h2>The idea before the steps</h2><p>${esc(l.explanation?.what||l.short)}</p><details class="learn-card lesson-support-details"><summary>Deeper explanation, visuals and examples</summary><div class="support-details-inner">
-      ${l.explanation ? `<div class="explain-lead"><h3>What is it?</h3><p>${esc(l.explanation.what)}</p></div>
+      ${l.explanation ? `
       ${currentVisuals(l)}
       ${docVisuals(l,'intro')}
       ${motionMedia(l,'intro')}
@@ -2830,7 +3156,7 @@ function lessonPage(id){
       ${inlineExercise(l,2)}
       ${officialReferences(l)}
     </div></details></section>
-    <section class="content-card guided-section practical-first-card" id="guided"><span class="eyebrow">03 • BUILD IT</span><h2>Start at Step 1</h2><p>No prep list. No jumping between sections. Make each thing when the walkthrough asks for it and test as you go.</p>${guidedBuild(l)}</section>
+    <section class="content-card guided-section practical-first-card" id="guided"><span class="eyebrow">03 • BUILD IT</span><h2>Start at Step 1</h2><p>Create each item when the step asks for it. Test your work as you go.</p>${guidedBuild(l)}</section>
     <section class="content-card guided-hidden-note"><span class="eyebrow">Independent mode</span><h2>Guided steps hidden</h2><p>Use the aim, explanation and challenges as your brief. Switch back only when the walkthrough is genuinely needed.</p></section>
 
     ${lessonApplications(l)}
@@ -2842,6 +3168,7 @@ function lessonPage(id){
 
     <section class="content-card" id="game"><span class="eyebrow">05 • Practice build</span><h2>Apply it in a playable system</h2><p>Use Signal Lost as the shared practice spine, or adapt the same mechanic to a sandbox. This is practice, not an assignment submission — formal project work stays in Microsoft Teams.</p>${projectTaskCard(l)}</section>
 
+    <details class="lh-fold"><summary>Stretch tasks, game examples and homework</summary>
     <section class="content-card" id="apply"><span class="eyebrow">06 • Apply</span><h2>Stretch & Challenge</h2>${task('stretch','★ Stretch',l.stretch)}${task('challenge','🔥 Challenge',l.challenge)}</section>
 
     <section class="content-card" id="experience"><span class="eyebrow">07 • Experience it</span><h2>Play it or watch it</h2>
@@ -2851,13 +3178,7 @@ function lessonPage(id){
       <a class="button small ghost" target="_blank" rel="noopener" href="${youtube(l.experience.search)}">▶ Find gameplay on YouTube</a></div>
     </section>
 
-    <section class="content-card" id="homework"><span class="eyebrow">08 • Homework</span><h2>Take the thinking outside Unreal</h2>
-      <div class="homework-inline-access">🕵 <b>Systems Detective • ${esc(l.homework.duration||'25–40 min')}.</b> Play the game if you can, or use gameplay footage. Your job is to reverse-engineer what the game is probably doing under the hood — no Unreal installation required.</div>
-      <div class="task homework homework-lesson-mission"><span class="task-label">⌂ Homework mission</span><h3>${esc(l.homework.title)}</h3><p>${esc(l.homework.task)}</p>
-      ${(l.homework.steps||[]).length?`<ol class="homework-lesson-steps">${l.homework.steps.map((x,i)=>{const parts=String(x).split(' — '),label=parts.length>1?parts.shift():`STEP ${i+1}`,body=parts.length?parts.join(' — '):x;return `<li><strong>${esc(label)}</strong><span>${esc(body)}</span></li>`}).join('')}</ol>`:''}
-      <div class="callout"><b>Bring back:</b> ${esc(l.homework.evidence)}</div><div class="callout good"><b>Build it later:</b> ${esc(l.homework.stretch)}</div>
-      <button class="button small" data-action="copy-homework" data-lesson="${l.id}">Copy for Teams</button></div>
-    </section>
+    <section class="content-card" id="homework"><h2>${esc(l.homework.title)}</h2><a class="button" href="#/homework/task/ue%3A${l.id}">Open homework and evidence →</a></section></details>
 
     ${evidenceSection(l)}
     ${commentSection(l)}
@@ -2886,7 +3207,7 @@ function lessonPage(id){
       <button class="section-button" data-action="scroll" data-target="comments">10 Ask / reflect</button>
     </div>
     <hr>
-    <button class="button ${done?'success':'primary'}" data-action="complete" data-lesson="${l.id}">${done?'✓ Lesson completed':`Mark lesson complete`}</button>
+    <button class="button ${done?'success':'primary'}" data-action="complete" data-lesson="${l.id}">${done?'✓ Lesson completed · undo':`Mark lesson complete`}</button>
   </aside>
   </div>`;
 }
@@ -2954,11 +3275,11 @@ function milestoneStatusLabel(status){return status==='complete'?'Complete':stat
 
 function projectsPage(){
   if(!BACKEND.user){
-    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Projects</div><span class="eyebrow">Projects & progress</span><h1>▣ Projects</h1><p class="muted">A lightweight milestone evidence and feedback space for assignment, game-jam and team work.</p></div><div class="project-login-gate"><h2>Learning stays open. Project work is private.</h2><p>Sign in to keep project logs, screenshots, milestones and team feedback together.</p><button class="button primary" data-action="open-auth">Sign in / create account</button></div>`;
+    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Projects</div><span class="eyebrow">Projects & progress</span><h1>▣ Projects</h1><p class="muted">A lightweight milestone evidence and feedback space for assignment, game-jam and team work.</p></div><div class="project-login-gate"><h2>Learning stays open. Project work is private.</h2><p>Sign in to keep project logs, screenshots, milestones and team feedback together.</p><button class="button primary" data-action="open-auth">Sign in / create account</button></div>`;
   }
   const teacher=BACKEND.profile?.role==='teacher';
   if(teacher){
-    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Projects</div><span class="eyebrow">Projects & progress</span><h1>▣ Project Templates</h1><p class="muted">Create a simple brief and milestones for a class. Students then start an individual copy or form their own group.</p></div>
+    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Projects</div><span class="eyebrow">Projects & progress</span><h1>▣ Project Templates</h1><p class="muted">Create a simple brief and milestones for a class. Students then start an individual copy or form their own group.</p></div>
     <div class="project-create-grid teacher-template-create">
       <section class="project-panel"><span class="eyebrow">Teacher template</span><h2>Create class project</h2><form class="form-grid" data-action-form="create-project-template">
         <label>Project title<input name="title" maxlength="160" required placeholder="e.g. Unit 321 — 3D Environment"></label>
@@ -2972,7 +3293,7 @@ function projectsPage(){
     <section class="section"><div class="section-head"><div><h2>Your class templates</h2><p>Draft templates stay hidden from students. Publish when the brief and milestones are ready.</p></div></div><div id="projectTemplatesList"><div class="empty">Loading templates…</div></div></section>
     <section class="section"><div class="section-head"><div><h2>Class project activity</h2><p>Student project copies linked to classes you teach.</p></div></div><div id="projectsList"><div class="empty">Loading projects…</div></div></section>`;
   }
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Projects</div><span class="eyebrow">Teacher-set projects • milestone evidence • feedback</span><h1>▣ Projects</h1><p class="muted">Your teacher publishes the projects for your class. Start them here, then keep your evidence, files and feedback together.</p></div>
+  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Projects</div><span class="eyebrow">Teacher-set projects • milestone evidence • feedback</span><h1>▣ Projects</h1><p class="muted">Your teacher publishes the projects for your class. Start them here, then keep your evidence, files and feedback together.</p></div>
   <section class="section available-projects-section"><div class="section-head"><div><h2>Available Projects</h2><p>Projects published by your teachers appear here. Choose Individual or Group only when the brief allows it.</p></div></div><div id="availableProjectsList"><div class="empty">Loading available projects…</div></div></section>
   <section class="section"><div class="section-head"><div><h2>Your Projects</h2><p>Your active, completed and group projects.</p></div></div><div id="projectsList"><div class="empty">Loading projects…</div></div></section>
   <section class="section"><div class="section-head"><div><h2>Join a Group Project</h2><p>If another student has already started the teacher-published project as a group, enter the Project Lead's code here.</p></div></div><div class="project-create-grid student-project-join-only">
@@ -3016,7 +3337,7 @@ async function renderProjects(){
 
 function projectTemplatePage(id){
   if(!BACKEND.user||BACKEND.profile?.role!=='teacher')return projectsPage();
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/projects">Projects</a> / Template</div><div id="projectTemplateDetail" data-template="${esc(id)}"><div class="empty">Loading template…</div></div>`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/projects">Projects</a> / Template</div><div id="projectTemplateDetail" data-template="${esc(id)}"><div class="empty">Loading template…</div></div>`;
 }
 
 async function renderProjectTemplate(id){
@@ -3033,7 +3354,7 @@ async function renderProjectTemplate(id){
 
 function projectDetailPage(id){
   if(!BACKEND.user)return projectsPage();
-  return `<div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/projects">Projects</a> / Project</div><div id="projectDetail" data-project="${esc(id)}"><div class="empty">Loading project…</div></div>`;
+  return `<div class="breadcrumb"><a href="#/">Home</a> / <a href="#/projects">Projects</a> / Project</div><div id="projectDetail" data-project="${esc(id)}"><div class="empty">Loading project…</div></div>`;
 }
 
 function projectFileTypeLabel(f){
@@ -3223,7 +3544,7 @@ function achievementData(approvedCount=0,requestCount=0){
 function progressPage(){
   const pp=projectProgress(),eq=equippedBadge(),teacher=isTeacher();
   return `<div class="page-head progress-page-head">
-    <div class="breadcrumb"><a href="#/">Dashboard</a> / My Progress</div>
+    <div class="breadcrumb"><a href="#/">Home</a> / My Progress</div>
     <span class="eyebrow">BADGES • LEARNING • FEEDBACK</span>
     <h1>◎ My Progress</h1>
     <p class="muted">Track what you've learned, what you've practised and the badges you've earned. Formal project submissions stay in Microsoft Teams.</p>
@@ -3410,8 +3731,8 @@ function challengeItems(){
 function challengeBoard(){
   const items=challengeItems(),areas=[['unreal','⌘','Unreal',items.filter(x=>x.area==='unreal').length],['design','✦','Design',items.filter(x=>x.area==='design').length],['modeling','⬡','3D Modelling',items.filter(x=>x.area==='modeling').length],['sculpt','🗿','Sculpt',items.filter(x=>x.area==='sculpt').length]];
   const section=(area,title,desc,open=false)=>{const rows=items.filter(x=>x.area===area);return `<details class="study-board-section" data-study-section ${open?'open':''}><summary><span>${areas.find(a=>a[0]===area)?.[1]||'◆'}</span><div><strong>${esc(title)}</strong><small>${esc(desc)}</small></div><b>${rows.length}</b></summary><div class="board-grid study-board-grid">${rows.map(x=>`<article class="board-card study-board-card" data-study-card data-area="${x.area}" data-search="${esc((x.title+' '+x.task+' '+x.meta+' '+x.requirements.join(' ')).toLowerCase())}"><span class="eyebrow">${esc(x.areaLabel)} • ${esc(x.meta)}</span><h3>${esc(x.title)}</h3><p>${esc(x.task)}</p>${requirements(x.requirements)}<div class="button-row"><a class="button small" href="${esc(x.href)}">${esc(x.linkLabel)}</a></div></article>`).join('')}</div></details>`};
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Challenges</div><span class="eyebrow">${items.length} transfer challenges across the Hub</span><h1>🔥 Challenge Board</h1><p class="muted">Programming, design, modelling and sculpting challenges that make you apply a skill without following another walkthrough.</p></div>
-  <section class="study-tool-intro"><div><strong>Choose a skill you already know.</strong><span>Then solve a fresh problem with less scaffolding.</span></div><div><strong>Do not clone the example.</strong><span>The challenge only counts as useful practice if you make decisions yourself.</span></div><div><strong>Get another human to test it.</strong><span>Use the Critique Board when the result needs a second pair of eyes.</span></div></section>
+  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Challenges</div><span class="eyebrow">${items.length} transfer challenges across the Hub</span><h1>🔥 Challenge Board</h1><p class="muted">Programming, design, modelling and sculpting challenges that make you apply a skill without following another walkthrough.</p></div>
+  <section class="study-tool-intro"><div><strong>Choose a skill you already know.</strong><span>Then solve a fresh problem with less scaffolding.</span></div><div><strong>Do not clone the example.</strong><span>The challenge only counts as useful practice if you make decisions yourself.</span></div><div><strong>Get another human to test it.</strong><span>Ask a classmate to try it without hints and note where they pause.</span></div></section>
   <div class="study-toolbar"><input id="challengeSearch" type="search" enterkeyhint="search" placeholder="Search challenges…"><div class="filter-row"><button class="filter active" data-challenge-filter="all">All <b>${items.length}</b></button>${areas.map(a=>`<button class="filter" data-challenge-filter="${a[0]}">${a[1]} ${a[2]} <b>${a[3]}</b></button>`).join('')}</div></div>
   <div id="challengeBoardSections">${section('unreal','Unreal transfer challenges','Take a Blueprint/system skill and make it solve a different gameplay problem.',true)}${section('design','Designer constraints','Remove a crutch and prove the design principle still communicates.',true)}${section('modeling','Build X variations','Change the brief while preserving clean construction and game-ready judgement.')}${section('sculpt','Sculpt variations','Use form, silhouette and observation instead of adding noise.')}</div>
   <div class="empty" id="challengeSearchEmpty" hidden><h2>No challenges match.</h2><p>Try a shorter search or switch back to All.</p></div>`;
@@ -3559,14 +3880,13 @@ function homeworkPathStep(step,i){
 }
 function homeworkPathPage(id){
   const path=homeworkPath(id);if(!path)return notFound();
-  return `<div class="page-head homework-path-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / <a href="#/homework">Homework</a> / ${esc(path.title)}</div><span class="eyebrow">GUIDED HOMEWORK PATH • ${esc(path.time)}</span><h1>${path.icon} ${esc(path.title)}</h1><p class="muted">${esc(path.summary)}</p><div class="homework-access-pill">${esc(path.access||'📱 Home-friendly')}</div></div>
+  return `<div class="page-head homework-path-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/homework">Homework</a> / ${esc(path.title)}</div><span class="eyebrow">GUIDED HOMEWORK PATH • ${esc(path.time)}</span><h1>${path.icon} ${esc(path.title)}</h1><p class="muted">${esc(path.summary)}</p><div class="homework-access-pill">${esc(path.access||'📱 Home-friendly')}</div></div>
   <section class="homework-path-sequence">${path.steps.map(homeworkPathStep).join('')}</section>
   <section class="content-card homework-path-finish"><div><span class="eyebrow">ONE ROUTE • ONE SMALL PIECE OF EVIDENCE</span><h2>Do not turn homework into a second assignment.</h2><p>These routes are designed to work without a powerful development computer. Notes, research, an annotated screenshot, a diagram or a short written explanation are valid evidence. ${path.pcStretch?`<br><br><b>Development-PC stretch:</b> ${esc(path.pcStretch)}`:''}</p></div><div class="button-row"><button class="button primary" data-action="copy-homework-path" data-homework-path="${esc(path.id)}">Copy full path for Teams</button><a class="button ghost" href="#/homework">← All homework</a></div></section>`;
 }
-function homeworkBoard(){
+function homeworkBoard(taskId){
   const items=homeworkItems(),paths=homeworkPaths();
-  const researchItems=items.filter(x=>!['playwatch','watch'].includes(x.mode));
-  const observeItems=items.filter(x=>['playwatch','watch'].includes(x.mode));
+
   const practicalArea={ 'unreal-core':'unreal','landscape':'unreal','sequencer':'unreal','unreal-designer':'design','3d-foundations':'modeling' };
   const practical=paths.filter(x=>x.pcStretch).map(x=>({
     id:`practical:${x.id}`,
@@ -3592,21 +3912,25 @@ function homeworkBoard(){
     const missionCount=steps.length?`<span class="mission-count">${steps.length}-stage mission</span>`:'';
     return `<article class="board-card study-board-card homework-study-card ${x.mode==='detective'?'homework-detective-card':''}" data-study-card data-area="${x.area}" data-mode="${esc(x.mode||'research')}" data-search="${esc((x.title+' '+x.task+' '+steps.join(' ')+' '+x.evidence+' '+(x.stretch||'')+' '+x.meta+' '+(x.modeLabel||'')+' '+(x.accessLabel||'')).toLowerCase())}"><span class="eyebrow">${esc(x.areaLabel)} • ${esc(x.meta)}</span><div class="homework-card-meta"><span>${esc(x.modeIcon||'🔎')} ${esc(x.modeLabel||'Research + investigate')}</span>${missionCount}<span class="home">${esc(x.accessLabel||'📱 No development PC needed')}</span></div><h3>${esc(x.title)}</h3><p class="homework-mission-brief">${esc(x.task)}</p>${mission}<div class="study-evidence"><b>Bring back</b><span>${esc(x.evidence)}</span></div><div class="study-stretch"><b>Build it later</b><span>${esc(x.stretch||'Apply the same idea practically when a suitable development PC is available.')}</span></div><div class="button-row"><button class="button small" data-action="copy-homework" data-study-homework="${esc(x.id)}">Copy for Teams</button><a class="button small ghost" href="${esc(homeworkSafeHref(x.href))}">${esc(x.linkLabel)}</a></div></article>`;
   };
-  const practicalCard=x=>`<article class="board-card study-board-card homework-study-card homework-practical-card" data-study-card data-area="${x.area}" data-mode="practical" data-search="${esc((x.title+' '+x.task+' '+x.evidence+' '+x.meta+' practical college pc unreal max build').toLowerCase())}"><span class="eyebrow">${esc(x.areaLabel)} • ${esc(x.meta)}</span><div class="homework-card-meta"><span>💻 Practical build</span><span class="college">🏫 College / suitable PC</span></div><h3>${esc(x.title)}</h3><p>${esc(x.task)}</p><div class="study-evidence"><b>Evidence</b><span>${esc(x.evidence)}</span></div><div class="button-row"><a class="button small primary" href="${esc(homeworkSafeHref(x.href))}">${esc(x.linkLabel)} →</a></div></article>`;
-  const shelf=(id,icon,kicker,title,desc,rows,kind,open=true)=>`<section class="homework-shelf homework-shelf-${kind}" id="${id}" data-study-section><header class="homework-shelf-head"><div class="homework-shelf-icon">${icon}</div><div><span class="eyebrow">${esc(kicker)}</span><h2>${esc(title)}</h2><p>${esc(desc)}</p></div><strong class="homework-shelf-count">${rows.length}</strong></header><div class="board-grid study-board-grid homework-shelf-grid">${rows.map(kind==='practical'?practicalCard:taskCard).join('')}</div></section>`;
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Homework</div><span class="eyebrow">HOME-FRIENDLY INDEPENDENT STUDY • TEAMS-READY</span><h1>⌂ Homework & Independent Study</h1><p class="muted">Homework should not depend on owning a gaming/development PC. Pick the shelf that matches what you can access at home; practical engine/software work is clearly separated for college or a suitable machine.</p></div>
-  <section class="homework-access-policy"><div><span class="eyebrow">THE ACCESS RULE</span><h2>No development PC at home? You can still complete the homework properly.</h2><p>Phone, tablet, Chromebook, console, paper and a normal browser are enough for the first two shelves. The aim is to come back with better judgement and vocabulary, not a second assignment.</p></div><div class="homework-access-examples"><span>🎮 Play a game</span><span>▶ Watch gameplay/video</span><span>🔎 Research a source</span><span>✍ Make notes</span><span>🖼 Annotate a screenshot</span><span>📝 Draw a diagram</span></div></section>
-  <section class="homework-shelf-guide"><div class="homework-shelf-guide-card home"><span>🕵️</span><div><strong>SYSTEMS DETECTIVE</strong><small>Play or watch • reverse-engineer • sketch the hidden Unreal system</small></div></div><div class="homework-shelf-guide-card observe"><span>🎮</span><div><strong>PLAY / WATCH / INVESTIGATE</strong><small>Games • gameplay • videos • observation notes</small></div></div><div class="homework-shelf-guide-card practical"><span>💻</span><div><strong>COLLEGE-PC PRACTICAL</strong><small>Unreal / Max application once the thinking is done</small></div></div></section>
-  <section class="homework-paths-wrap"><div class="section-head"><div><span class="eyebrow">RECOMMENDED • NO DEV PC REQUIRED</span><h2>Follow a homework path</h2><p>Choose the area you are currently studying. Each route gives you something to learn, observe, analyse, check and bring back.</p></div></div><div class="homework-path-grid">${paths.map(x=>`<a class="homework-path-card" href="#/homework/${x.id}"><span>${x.icon}</span><div><small>${esc(x.time)} • ${esc(x.access||'Home-friendly')}</small><h3>${esc(x.title)}</h3><p>${esc(x.summary)}</p><strong>Learn → Observe → Analyse → Check → Bring Back</strong></div></a>`).join('')}</div></section>
-  <section class="study-tool-intro homework-study-rhythm"><div><strong>Observe.</strong><span>Play something, watch footage, study a screenshot, read a source or look at a real object.</span></div><div><strong>Think + write.</strong><span>Make notes, annotate, compare, sketch or explain the decision in your own words.</span></div><div><strong>Bring back evidence.</strong><span>A page of notes, one annotated image, a table, diagram or short paragraph is enough unless Teams says otherwise.</span></div></section>
-  <section class="homework-browse-divider"><span class="eyebrow">NEED ONE SMALL TASK INSTEAD?</span><h2>Choose a mission, not a worksheet</h2><p>The first shelf is built around gameplay investigation and reverse-engineering. Use the subject buttons to narrow any shelf to Unreal, Design, 3D or Video.</p></section>
-  <div class="study-toolbar homework-shelf-toolbar"><input id="homeworkSearch" type="search" enterkeyhint="search" placeholder="Search: AI, variables, branches, UI, Resident Evil…"><div class="filter-row"><button class="filter active" data-homework-filter="all">All <b>${allCards.length}</b></button>${areas.map(a=>`<button class="filter" data-homework-filter="${a[0]}">${a[1]} ${a[2]} <b>${a[3]}</b></button>`).join('')}</div><div class="homework-mode-key"><span>📱 Shelves 1–2 = no dev PC</span><span>💻 Shelf 3 = college / suitable PC</span></div></div>
-  <div id="homeworkBoardSections" class="homework-shelves">
-    ${shelf('homework-shelf-home','🕵️','SHELF 1 • HOME-FRIENDLY','Systems Detective Missions','Play or watch something real, hunt for the hidden system, reverse-engineer the likely variables/functions/events, then sketch how you think it works.',researchItems,'home')}
-    ${shelf('homework-shelf-observe','🎮','SHELF 2 • NO DEVELOPMENT PC','Play / Watch / Investigate','Play a game, watch gameplay or a tutorial, listen carefully, then make useful observation notes.',observeItems,'observe')}
-    ${shelf('homework-shelf-practical','💻','SHELF 3 • PRACTICAL FOLLOW-UP','College-PC / Development Practical','These are the software/build follow-ups. Do them in college or at home only if you already have a suitable machine.',practical,'practical')}
-  </div>
-  <div class="empty" id="homeworkSearchEmpty" hidden><h2>No homework tasks match.</h2><p>Try a shorter search or switch back to All.</p></div>`;
+  if(taskId){
+    const task=items.find(x=>x.id===taskId);
+    if(!task)return notFound();
+    return `<div class="breadcrumb"><a href="#/study">Study</a> / <a href="#/homework">Homework</a></div>
+      <div class="lh-task">${taskCard(task).replace('<h3>','<h1>').replace('</h3>','</h1>')}</div>`;
+  }
+  return `<header class="lh-head"><span class="eyebrow">Study</span><h1>Homework</h1><p>Use a phone, tablet or paper at home. Open your task to see what to bring back. Submit your work through Teams.</p></header>
+    <details class="lh-fold"><summary>Following a set sequence? Choose a homework path</summary>
+    <div class="lh-list">${paths.map(p=>`<a href="#/homework/${esc(p.id)}">${esc(p.title)} <span>${esc(p.time)} →</span></a>`).join('')}</div></details>
+    <div class="lh-filters">
+      <label>Where are you working?<select id="lh-access"><option value="home">At home · no development PC</option><option value="pc">Practical work · development PC</option></select></label>
+      <label>Subject<select id="lh-area"><option value="">All subjects</option>${areas.map(([id,icon,label])=>`<option value="${id}">${label}</option>`).join('')}</select></label>
+      <label>Find a task<input type="search" id="lh-query" placeholder="Try lighting or collision"></label>
+    </div>
+    <p class="lh-note" id="lh-count" role="status"></p>
+    <div class="lh-list">${allCards.map(x=>{
+      const pc=x.id.startsWith('practical:');
+      return `<a href="${pc?esc(x.href):'#/homework/task/'+encodeURIComponent(x.id)}" data-lh-task="${esc(normaliseSearchText([x.title,x.task,x.meta,x.evidence].join(' ')))}" data-area="${esc(x.area)}" data-access="${pc?'pc':'home'}"><div><small>${esc(x.areaLabel)} · ${esc(x.meta)}</small>${esc(x.title)}</div><span>→</span></a>`;
+    }).join('')}</div>`;
 }
 function hubGlossary(){
   const base=(DATA.glossary||[]).map(([term,definition])=>[term,definition,'Unreal Engine']);
@@ -3614,7 +3938,7 @@ function hubGlossary(){
 }
 function glossary(){
   const terms=hubGlossary(),counts=Object.fromEntries(['Unreal Engine','Game Design','3D Modelling'].map(a=>[a,terms.filter(x=>x[2]===a).length]));
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Glossary</div><span class="eyebrow">${terms.length} useful terms across the Hub</span><h1>? Games Development Glossary</h1><p class="muted">Unreal, game design and 3D modelling terminology in one searchable reference. Short enough to use while building; specific enough to stop the words becoming mush.</p></div><div class="study-toolbar glossary-toolbar"><input id="glossarySearch" type="search" enterkeyhint="search" placeholder="Search a term, tool or idea…"><div class="filter-row"><button class="filter active" data-glossary-filter="all">All <b>${terms.length}</b></button><button class="filter" data-glossary-filter="Unreal Engine">⌘ Unreal <b>${counts['Unreal Engine']||0}</b></button><button class="filter" data-glossary-filter="Game Design">✦ Design <b>${counts['Game Design']||0}</b></button><button class="filter" data-glossary-filter="3D Modelling">⬡ 3D <b>${counts['3D Modelling']||0}</b></button></div><span class="study-result-count" id="glossaryResultCount">${terms.length} terms</span></div><div class="glossary-grid" id="glossaryGrid">${terms.map(([t,d,a])=>`<article class="glossary-item" data-area="${esc(a)}" data-search="${esc((t+' '+d+' '+a).toLowerCase())}"><span class="glossary-area">${esc(a)}</span><strong>${esc(t)}</strong><p>${esc(d)}</p></article>`).join('')}</div><div class="empty" id="glossarySearchEmpty" hidden><h2>No glossary terms match.</h2><p>Try a shorter term or switch back to All.</p></div>`;
+  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Glossary</div><span class="eyebrow">${terms.length} useful terms across the Hub</span><h1>? Games Development Glossary</h1><p class="muted">Search for a term from Unreal, game design or 3D modelling.</p></div><div class="study-toolbar glossary-toolbar"><input id="glossarySearch" aria-label="Search glossary terms" type="search" enterkeyhint="search" placeholder="Search a term, tool or idea…"><div class="filter-row"><button class="filter active" data-glossary-filter="all">All <b>${terms.length}</b></button><button class="filter" data-glossary-filter="Unreal Engine">⌘ Unreal <b>${counts['Unreal Engine']||0}</b></button><button class="filter" data-glossary-filter="Game Design">✦ Design <b>${counts['Game Design']||0}</b></button><button class="filter" data-glossary-filter="3D Modelling">⬡ 3D <b>${counts['3D Modelling']||0}</b></button></div><span class="study-result-count" id="glossaryResultCount">${terms.length} terms</span></div><div class="glossary-grid" id="glossaryGrid">${terms.map(([t,d,a])=>`<article class="glossary-item" data-reference="${esc(t)}" data-area="${esc(a)}" data-search="${esc((t+' '+d+' '+a).toLowerCase())}"><span class="glossary-area">${esc(a)}</span><strong>${esc(t)}</strong><p>${esc(d)}</p></article>`).join('')}</div><div class="empty" id="glossarySearchEmpty" hidden><h2>No glossary terms match.</h2><p>Try a shorter term or switch back to All.</p></div>`;
 }
 function revisionTopics(){
   const topics=[];
@@ -3660,17 +3984,18 @@ function revisionAreaPicker(areaId,icon,title,subtitle){
 function revision(){
   if(revisionSession?.finished){
     const score=revisionScore(revisionSession);
-    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Revision</div><span class="eyebrow">Quiz complete • ${esc(revisionSession.topicLabel)}</span><h1>↻ ${score.pct}%</h1><p class="muted">${score.correct} correct out of ${score.total}. Use the misses to choose what to revisit.</p></div><div class="revision-result-hero"><div class="revision-score-ring"><strong>${score.pct}%</strong><span>${score.correct}/${score.total}</span></div><div><h2>${score.pct>=80?'Strong work.':score.pct>=60?'Getting there.':'Use the review below to target the gaps.'}</h2><div class="button-row"><button class="button primary" data-action="revision-restart">Choose another quiz</button><button class="button ghost" data-action="revision-repeat">Repeat same topics</button></div></div></div><section class="section"><div class="section-head"><div><h2>Answer review</h2><p>Your answer, the correct answer and the reason.</p></div></div><div class="revision-review-list">${revisionSession.questions.map((q,i)=>{const selected=revisionSession.answers[i]||[],ok=q.correct.slice().sort().join(',')===[...selected].sort().join(',');return `<article class="revision-review ${ok?'correct':'wrong'}"><span>${ok?'✓ Correct':'× Review'} • ${esc(q.areaTitle)}</span><h3>${esc(q.question)}</h3><p><b>Your answer:</b> ${esc(selected.map(x=>q.options[x]).join(', ')||'No answer')}</p><p><b>Correct answer:</b> ${esc(q.correct.map(x=>q.options[x]).join(', '))}</p><div class="callout ${ok?'good':''}">${esc(q.feedback)}</div><a class="link-button" href="${q.sourceHref}">${esc(q.sourceLabel)} →</a></article>`}).join('')}</div></section>`;
+    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Revision</div><span class="eyebrow">Quiz complete • ${esc(revisionSession.topicLabel)}</span><h1>↻ ${score.pct}%</h1><p class="muted">${score.correct} correct out of ${score.total}. Use the misses to choose what to revisit.</p></div><div class="revision-result-hero"><div class="revision-score-ring"><strong>${score.pct}%</strong><span>${score.correct}/${score.total}</span></div><div><h2>${score.pct>=80?'Strong work.':score.pct>=60?'Getting there.':'Use the review below to target the gaps.'}</h2><div class="button-row"><button class="button primary" data-action="revision-restart">Choose another quiz</button><button class="button ghost" data-action="revision-repeat">Repeat same topics</button></div></div></div><section class="section"><div class="section-head"><div><h2>Answer review</h2><p>Your answer, the correct answer and the reason.</p></div></div><div class="revision-review-list">${revisionSession.questions.map((q,i)=>{const selected=revisionSession.answers[i]||[],ok=q.correct.slice().sort().join(',')===[...selected].sort().join(',');return `<article class="revision-review ${ok?'correct':'wrong'}"><span>${ok?'✓ Correct':'× Review'} • ${esc(q.areaTitle)}</span><h3>${esc(q.question)}</h3><p><b>Your answer:</b> ${esc(selected.map(x=>q.options[x]).join(', ')||'No answer')}</p><p><b>Correct answer:</b> ${esc(q.correct.map(x=>q.options[x]).join(', '))}</p><div class="callout ${ok?'good':''}">${esc(q.feedback)}</div><a class="link-button" href="${q.sourceHref}">${esc(q.sourceLabel)} →</a></article>`}).join('')}</div></section>`;
   }
   if(revisionSession){
     const q=revisionSession.questions[revisionSession.index],n=revisionSession.index+1,multiple=q.correct.length>1;
-    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Revision</div><span class="eyebrow">${esc(revisionSession.topicLabel)}</span><h1>Question ${n} of ${revisionSession.questions.length}</h1><div class="revision-progress"><span style="width:${Math.round((revisionSession.index/revisionSession.questions.length)*100)}%"></span></div></div><section class="revision-quiz-card"><span class="eyebrow">${esc(q.areaTitle)} • ${esc(q.topicTitle)}</span><h2>${esc(q.question)}</h2><p class="muted">${multiple?'Select every answer that applies.':'Choose the best answer.'}</p><form data-action-form="revision-answer" class="revision-answer-form">${q.options.map((o,i)=>`<label class="revision-choice"><input type="${multiple?'checkbox':'radio'}" name="answer" value="${i}" ${multiple?'':'required'}><span>${esc(o)}</span></label>`).join('')}<div class="button-row"><button class="button primary" type="submit">${n===revisionSession.questions.length?'Finish quiz':'Next question →'}</button><button class="button ghost" type="button" data-action="revision-abandon">Quit quiz</button></div></form></section>`;
+    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Revision</div><span class="eyebrow">${esc(revisionSession.topicLabel)}</span><h1>Question ${n} of ${revisionSession.questions.length}</h1><div class="revision-progress"><span style="width:${Math.round((revisionSession.index/revisionSession.questions.length)*100)}%"></span></div></div><section class="revision-quiz-card"><span class="eyebrow">${esc(q.areaTitle)} • ${esc(q.topicTitle)}</span><h2>${esc(q.question)}</h2><p class="muted">${multiple?'Select every answer that applies.':'Choose the best answer.'}</p><form data-action-form="revision-answer" class="revision-answer-form">${q.options.map((o,i)=>`<label class="revision-choice"><input type="${multiple?'checkbox':'radio'}" name="answer" value="${i}" ${multiple?'':'required'}><span>${esc(o)}</span></label>`).join('')}<div class="button-row"><button class="button primary" type="submit">${n===revisionSession.questions.length?'Finish quiz':'Next question →'}</button><button class="button ghost" type="button" data-action="revision-abandon">Quit quiz</button></div></form></section>`;
   }
   const results=loadRevisionResults(),total=revisionQuestionBank().length,topicTotal=revisionTopics().length;
-  return `<div class="page-head"><div class="breadcrumb"><a href="#/">Dashboard</a> / Revision</div><span class="eyebrow">RETRIEVAL • JUDGEMENT • RETURN TO THE SOURCE</span><h1>↻ Revision Quizzes</h1><p class="muted">The central revision bank now covers Unreal systems, Master Guides, Game Design Theory, Industry & Careers, Designer Studio and 3D Foundations.</p></div>
-  <section class="revision-coverage-note"><div><strong>Knowledge/judgement content gets questions.</strong><span>Core lessons, Master Guides, Theory, Industry, Designer Studio and 3D Foundations feed this revision bank.</span></div><div><strong>Practical recipes are proved by doing.</strong><span>Quick Tutorials, Max videos and Sculpt exercises do not get repetitive mini-quizzes; their pages point back to the knowledge area you should revise.</span></div></section>
-  <div class="revision-start-grid"><section class="project-panel revision-random"><span class="eyebrow">Random quiz</span><h2>Mix the whole Hub</h2><p><b>${total}</b> questions across <b>${topicTotal}</b> topics are shuffled each time.</p><form data-action-form="revision-random-start"><label>Number of questions<select name="count"><option value="10" selected>10 — quick revision</option><option value="20">20 — solid session</option><option value="30">30 — full workout</option></select></label><button class="button primary" type="submit">Start mixed quiz →</button></form></section><section class="project-panel revision-focus-intro"><span class="eyebrow">Focused quiz</span><h2>Revise the thing you just studied</h2><p>Choose one area or individual topic. Master Guide and Industry questions now sit beside the rest of the course instead of living in separate silos.</p><div class="callout good"><b>Best use:</b> study → apply → retrieve → follow the review link directly back to anything you missed.</div></section></div>
-  <section class="section revision-builder"><div class="section-head"><div><h2>Build a focused quiz</h2><p id="revisionSelectionSummary">Choose at least one topic.</p></div></div><form data-action-form="revision-focused-start" id="revisionFocusedForm"><div class="revision-path-picker-grid revision-area-picker-grid">${revisionAreaPicker('unreal','⌘','Unreal Systems','Core Blueprint/system knowledge from the course lessons.')}${revisionAreaPicker('guides','🧭','Unreal Master Guides','End-to-end workflow knowledge including Landscape, Sequencer and GitHub team collaboration.')}${revisionAreaPicker('theory','◈','Game Design Theory','Systems, choices, balance, experience, space and design-process scenarios.')}${revisionAreaPicker('industry','◎','Industry & Careers','Roles, studios, careers, evidence and industry judgement.')}${revisionAreaPicker('design','✦','Designer Studio','Scenario questions: choose the design decision that best solves the problem.')}${revisionAreaPicker('modeling','⬡','3D Foundations','Mesh, views, geometry, pivots, UVs, PBR and game-ready decisions.')}</div><div class="revision-builder-footer"><label>Number of questions<select name="count"><option value="5">5 — quick check</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select></label><button class="button primary" type="submit">Start focused quiz →</button></div></form></section>
+  const last=lastWork(),topic=last&&revisionTopics().find(t=>t.href===last.href.split('/step/')[0]);
+  return `<header class="lh-head"><span class="eyebrow">Study</span><h1>Revision quizzes</h1><p>Review your answers to go back to any topic you missed.</p></header>
+  ${topic?`<section class="lh-card"><small>Last studied</small><h2>${esc(topic.title)}</h2><button class="button primary" data-action="revision-topic-start" data-revision-topic-id="${esc(topic.id)}">Start a short quiz →</button></section>`:''}
+  <div class="revision-start-grid"><section class="project-panel revision-random"><span class="eyebrow">Random quiz</span><h2>Mix the whole Hub</h2><p><b>${total}</b> questions across <b>${topicTotal}</b> topics are shuffled each time.</p><form data-action-form="revision-random-start"><label>Number of questions<select name="count"><option value="10" selected>10 — quick revision</option><option value="20">20 — solid session</option><option value="30">30 — full workout</option></select></label><button class="button primary" type="submit">Start mixed quiz →</button></form></section><section class="project-panel revision-focus-intro"><span class="eyebrow">Focused quiz</span><h2>Revise the thing you just studied</h2><p>Choose topics from one or more subjects.</p><button class="button" data-action="scroll" data-target="revisionFocusedForm">Choose topics →</button></section></div>
+  <details class="lh-fold"><summary>Choose individual revision topics</summary>  <section class="section revision-builder"><div class="section-head"><div><h2>Build a focused quiz</h2><p id="revisionSelectionSummary">Choose at least one topic.</p></div></div><form data-action-form="revision-focused-start" id="revisionFocusedForm"><div class="revision-path-picker-grid revision-area-picker-grid">${revisionAreaPicker('unreal','⌘','Unreal Systems','Core Blueprint/system knowledge from the course lessons.')}${revisionAreaPicker('guides','🧭','Unreal Master Guides','End-to-end workflow knowledge including Landscape, Sequencer and GitHub team collaboration.')}${revisionAreaPicker('theory','◈','Game Design Theory','Systems, choices, balance, experience, space and design-process scenarios.')}${revisionAreaPicker('industry','◎','Industry & Careers','Roles, studios, careers, evidence and industry judgement.')}${revisionAreaPicker('design','✦','Designer Studio','Scenario questions: choose the design decision that best solves the problem.')}${revisionAreaPicker('modeling','⬡','3D Foundations','Mesh, views, geometry, pivots, UVs, PBR and game-ready decisions.')}</div><div class="revision-builder-footer"><label>Number of questions<select name="count"><option value="5">5 — quick check</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select></label><button class="button primary" type="submit">Start focused quiz →</button></div></form></section></details>
   ${results.length?`<section class="section"><div class="section-head"><div><h2>Recent scores</h2><p>Stored on this browser for quick progress checks.</p></div></div><div class="recent-quiz-results">${results.slice(0,6).map(r=>`<div><strong>${r.pct}%</strong><span>${esc(r.topicLabel)} • ${r.correct}/${r.total}</span><small>${new Date(r.at).toLocaleString()}</small></div>`).join('')}</div></section>`:''}`;
 }
 
@@ -3890,7 +4215,7 @@ function teacherPage(){
   }
   return `<div class="page-head"><span class="eyebrow">Teacher dashboard</span><h1>Teaching overview</h1><p class="muted">Class groups, learning progress, student questions, critique and the student roadmap. Formal project work stays in Microsoft Teams.</p></div><div id="teacherContent"><div class="empty">Loading teaching data…</div></div>`;
 }
-function notFound(){return `<div class="empty"><h2>That page fell out of the level.</h2><p>Return to the dashboard.</p><a class="button" href="#/">Dashboard</a></div>`}
+function notFound(){return `<div class="empty"><h2>That page fell out of the level.</h2><p>Return to Home or search for the activity.</p><a class="button" href="#/">Home</a></div>`}
 
 function humanFileSize(bytes){
   const n=Number(bytes)||0;if(n<1024)return `${n} B`;if(n<1048576)return `${(n/1024).toFixed(1)} KB`;return `${(n/1048576).toFixed(1)} MB`;
@@ -4000,7 +4325,7 @@ function level4SpecialistHub(){
   const data=window.LEVEL4_SPECIALIST_PROJECTS;
   if(!data)return `<div class="empty">Level 4 project data could not load.</div>`;
   return `<div class="level4-shell">
-    <section class="level4-hero"><div class="level4-kicker">${esc(data.intro.kicker)}</div><h1>${esc(data.intro.title)}</h1><p>${esc(data.intro.summary)}</p><div class="level4-warning"><strong>One pathway only.</strong> Choose the discipline you want to develop or show in your portfolio. The goal is one strong specialist outcome, not a quick attempt at every option.</div></section>
+    <section class="level4-hero"><div class="level4-kicker">${esc(data.intro.kicker)}</div><h1>Choose one portfolio project</h1><p>Still deciding? Start with research. If you already know your specialism, choose a brief below.</p></section>
     <section class="level4-section"><div class="level4-section-head"><div><h2>Research before you build</h2><p>One practical 100-minute lesson: play, investigate, collect examples and plan a first outcome in your chosen specialism.</p></div></div><div class="level4-game-ref-grid"><a href="#/level4/research"><strong>Game Development Research — Play, Analyse, Plan</strong><span>3D art, 2D art, programming, UI, level design, audio, animation or VFX. Five clear tasks and a submission checklist.</span><em>Open research task sheet →</em></a></div></section>
     <section class="level4-choice-grid">${data.projects.map(p=>`<a class="level4-choice" href="${p.href||`#/level4/${p.id}`}"><div class="icon">${p.icon}</div><h2>${esc(p.title)}</h2><div class="role">${esc(p.role)} · ${esc(p.time)}</div><p>${esc(p.strap)}</p><div class="go">Open pathway →</div></a>`).join('')}</section>
   </div>`;
@@ -4063,6 +4388,11 @@ function level4ResearchTaskPage(){
       <div class="level4-warning"><strong>Your choice matters.</strong> Your six examples and your final plan should match the specialism you select. Not everyone needs to design a level or write code.</div>
     </section>
     <section class="level4-section">
+      <h2>What you need to submit</h2>
+      <div class="level4-deliver">${task.evidence.map(x=>`<div>□ ${esc(x)}</div>`).join('')}</div>
+      <div class="level4-warning" style="margin-top:14px">${esc(task.submit)}</div>
+    </section>
+    <section class="level4-section">
       <div class="level4-section-head"><div><h2>Choose your specialism</h2><p>${esc(task.focus)}</p></div></div>
       <div class="level4-prompt-grid">${task.specialisms.map(s=>`<article><h3>${esc(s.name)}</h3><p>${esc(s.look)}</p></article>`).join('')}</div>
     </section>
@@ -4075,15 +4405,12 @@ function level4ResearchTaskPage(){
         <div class="level4-note level4-check"><strong>Check before moving on</strong>${esc(s.check)}</div>
       </article>`).join('')}</div>
     </section>
-    <section class="level4-section">
-      <h2>What you need to submit</h2>
-      <div class="level4-deliver">${task.evidence.map(x=>`<div>□ ${esc(x)}</div>`).join('')}</div>
-      <div class="level4-warning" style="margin-top:14px">${esc(task.submit)}</div>
-    </section>
+
     <section class="level4-section">
       <h2>What comes next?</h2>
       <p>${esc(task.next)}</p>
       <a class="button primary" href="#/level4">Explore Level 4 specialist projects →</a>
+      <p>For UI or animation, agree a focused outcome with your teacher. For programming, choose Blueprints or the independent C++ project.</p>
     </section>
   </div>`;
 }
@@ -4097,13 +4424,13 @@ function level4SpecialistProjectPage(id){
  const prompts=(p.storyPrompts||[]).length?`<section class="level4-section"><div class="level4-section-head"><div><h2>${esc(p.promptTitle||'Need a starting idea?')}</h2><p>${esc(p.promptLead||'Choose one of these or invent your own. The point is not the prompt — it is how clearly the environment communicates it.')}</p></div></div><div class="level4-prompt-grid">${p.storyPrompts.map(x=>`<article><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></article>`).join('')}</div></section>`:'';
  const gameRefs=(p.gameReferences||[]).length?`<section class="level4-section"><div class="level4-section-head"><div><h2>Study how games do it</h2><p>Do not copy these scenes. Look for the design decision named on each card.</p></div></div><div class="level4-game-ref-grid">${p.gameReferences.map(x=>`<a href="${x.url}" target="_blank" rel="noopener"><strong>${esc(x.title)}</strong><span>${esc(x.look)}</span><em>Open reference ↗</em></a>`).join('')}</div></section>`:'';
  return `<div class="level4-shell"><a class="level4-back" href="#/level4">← Level 4 Specialist Projects</a>
- <section class="level4-project-head ${p.heroImage?'':'no-image'}"><div class="level4-project-copy"><div class="level4-kicker">${p.icon} ${esc(p.role)}</div><h1>${esc(p.title)}</h1><div class="meta"><span class="level4-pill">Choose-one specialist task</span><span class="level4-pill">${esc(p.time)}</span></div><p class="level4-outcome"><strong>Outcome:</strong> ${esc(p.outcome)}</p></div>${visual}</section>
- ${scope}${rules}${prompts}
+ <section class="level4-project-head ${p.heroImage?'':'no-image'}"><div class="level4-project-copy"><div class="level4-kicker">${p.icon} ${esc(p.role)}</div><h1>${esc(p.title)}</h1><p class="lh-focus">${focusText("level4",id,p.role)}</p><div class="lh-actions"><button class="button primary" data-action="scroll" data-target="production">Go to production ↓</button><button class="button ghost" data-action="scroll" data-target="deliverables">Check evidence</button></div><div class="meta"><span class="level4-pill">Choose-one specialist task</span><span class="level4-pill">${esc(p.time)}</span></div><p class="level4-outcome"><strong>Outcome:</strong> ${esc(p.outcome)}</p></div>${visual}</section>
+ ${scope}${rules}${prompts?`<details class="lh-fold"><summary>Need a starting idea?</summary>${prompts}</details>`:''}
  <section class="level4-section"><h2>What you will practise</h2><div class="level4-learn">${p.learn.map(x=>`<span>${esc(x)}</span>`).join('')}</div></section>
  <section class="level4-section"><h2>Theory & professional reference</h2><div class="level4-theory">${p.theory.map(x=>`<a href="${x.url}" ${x.url.startsWith('#/')?'':'target="_blank" rel="noopener"'}>${esc(x.label)} →</a>`).join('')}</div>${secondary}</section>
  ${gameRefs}
- ${p.stageMode==='studio-checkpoint'?`<section class="level4-section"><div class="level4-section-head"><div><h2>${esc(p.stageHeading||'Production checkpoints')}</h2><p>${esc(p.stageLead||'At each stage, make the named outcome, judge it carefully, and collect the evidence before moving on.')}</p></div></div><div class="level4-stage-list">${p.stages.map(s=>`<article class="level4-stage level4-studio-stage"><div class="level4-stage-top"><div class="level4-stage-num">${s.n}</div><div><h3>${esc(s.title)}</h3></div></div><div class="level4-studio-grid"><div class="level4-studio-card"><strong>MAKE</strong><p>${esc(s.make||'')}</p></div><div class="level4-studio-card"><strong>FOCUS ON</strong><p>${esc(s.focus||'')}</p></div>${s.technical?`<div class="level4-studio-card level4-studio-tech"><strong>TECHNICAL SETTINGS THAT MATTER</strong><p>${esc(s.technical)}</p></div>`:''}<div class="level4-studio-card level4-studio-check"><strong>QUALITY CHECK</strong><p>${esc(s.check||'')}</p></div><div class="level4-studio-card level4-studio-evidence"><strong>EVIDENCE TO KEEP</strong><p>${esc(s.evidence||'')}</p></div><div class="level4-studio-card level4-studio-fix"><strong>IF IT IS NOT WORKING</strong><p>${esc(s.fix||'')}</p></div></div></article>`).join('')}</div></section>`:`<section class="level4-section"><div class="level4-section-head"><div><h2>Build it step by step</h2><p>Do the numbered actions in order. Finish the CHECK before moving to the next stage.</p></div></div><div class="level4-stage-list">${p.stages.map(s=>`<article class="level4-stage ${s.actions?'level4-stage-detailed':''}"><div class="level4-stage-top"><div class="level4-stage-num">${s.n}</div><div><h3>${esc(s.title)}</h3></div></div>${s.actions?`<div class="level4-action-box"><strong>DO THESE ONE AT A TIME — IN THIS ORDER</strong><ol class="level4-action-list">${s.actions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}<div class="level4-stage-grid">${s.actions?'':`<div class="level4-note"><strong>Do this</strong>${esc(s.do)}</div>`}<div class="level4-note"><strong>Why</strong>${esc(s.why)}</div><div class="level4-note level4-check"><strong>Check before moving on</strong>${esc(s.check)}</div><div class="level4-note level4-fix"><strong>If it is not working</strong>${esc(s.fix)}</div></div></article>`).join('')}</div></section>`}
- <section class="level4-section"><h2>Definition of done</h2><div class="level4-deliver">${p.deliver.map(x=>`<div>✓ ${esc(x)}</div>`).join('')}</div></section>
+ ${p.stageMode==='studio-checkpoint'?`<section id="production" class="level4-section"><div class="level4-section-head"><div><h2>${esc(p.stageHeading||'Production checkpoints')}</h2><p>${esc(p.stageLead||'At each stage, make the named outcome, judge it carefully, and collect the evidence before moving on.')}</p></div></div><div class="level4-stage-list">${p.stages.map(s=>`<article class="level4-stage level4-studio-stage"><div class="level4-stage-top"><div class="level4-stage-num">${s.n}</div><div><h3>${esc(s.title)}</h3></div></div><div class="level4-studio-grid"><div class="level4-studio-card"><strong>MAKE</strong><p>${esc(s.make||'')}</p></div><div class="level4-studio-card"><strong>FOCUS ON</strong><p>${esc(s.focus||'')}</p></div>${s.technical?`<div class="level4-studio-card level4-studio-tech"><strong>TECHNICAL SETTINGS THAT MATTER</strong><p>${esc(s.technical)}</p></div>`:''}<div class="level4-studio-card level4-studio-check"><strong>QUALITY CHECK</strong><p>${esc(s.check||'')}</p></div><div class="level4-studio-card level4-studio-evidence"><strong>EVIDENCE TO KEEP</strong><p>${esc(s.evidence||'')}</p></div><div class="level4-studio-card level4-studio-fix"><strong>IF IT IS NOT WORKING</strong><p>${esc(s.fix||'')}</p></div></div></article>`).join('')}</div></section>`:`<section id="production" class="level4-section"><div class="level4-section-head"><div><h2>Build it step by step</h2><p>Do the numbered actions in order. Finish the CHECK before moving to the next stage.</p></div></div><div class="level4-stage-list">${p.stages.map(s=>`<article class="level4-stage ${s.actions?'level4-stage-detailed':''}"><div class="level4-stage-top"><div class="level4-stage-num">${s.n}</div><div><h3>${esc(s.title)}</h3></div></div>${s.actions?`<div class="level4-action-box"><strong>DO THESE ONE AT A TIME — IN THIS ORDER</strong><ol class="level4-action-list">${s.actions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}<div class="level4-stage-grid">${s.actions?'':`<div class="level4-note"><strong>Do this</strong>${esc(s.do)}</div>`}<div class="level4-note"><strong>Why</strong>${esc(s.why)}</div><div class="level4-note level4-check"><strong>Check before moving on</strong>${esc(s.check)}</div><div class="level4-note level4-fix"><strong>If it is not working</strong>${esc(s.fix)}</div></div></article>`).join('')}</div></section>`}
+ <section id="deliverables" class="level4-section"><h2>Evidence for Teams</h2><div class="level4-deliver">${p.deliver.map(x=>`<div>✓ ${esc(x)}</div>`).join('')}</div></section>
  <section class="level4-section"><h2>Stretch</h2><div class="level4-stretch">${esc(p.stretch)}</div></section></div>`;
 }
 
@@ -4129,6 +4456,9 @@ function route(options={}){
     '3d-modelling':'modeling'
   };
   if(parts[0]&&legacyRouteAliases[parts[0]])parts[0]=legacyRouteAliases[parts[0]];
+  if(parts[0]==='level4'&&parts[1]==='unreal-cpp-programming')parts.splice(0,parts.length,'cpp-path');
+  if(parts[0]==='lesson'&&parts[2]==='step'&&!preserveScroll)lessonMode='guided';
+  $('#searchPanel').hidden=true;
   $$('.nav a').forEach(a=>a.classList.remove('active'));
   if(!parts.length){app.innerHTML=dashboard();activate('home')}
   else if(parts[0]==='paths'){app.innerHTML=pathsHubPage();activate('paths')}
@@ -4165,6 +4495,7 @@ function route(options={}){
   else if(parts[0]==='progress'){app.innerHTML=progressPage();activate('progress')}
   else if(parts[0]==='requests'){app.innerHTML=requestBoard();activate('requests')}
   else if(parts[0]==='challenges'){app.innerHTML=challengeBoard();activate('challenges')}
+  else if(parts[0]==='homework'&&parts[1]==='task'){app.innerHTML=homeworkBoard(decodePart(parts[2]||''));activate('homework')}
   else if(parts[0]==='homework'&&parts[1]){app.innerHTML=homeworkPathPage(parts[1]);activate('homework')}
   else if(parts[0]==='homework'){app.innerHTML=homeworkBoard();activate('homework')}
   else if(parts[0]==='sculpt'){app.innerHTML=sculptPage(parts[1]);activate('sculpt')}
@@ -4187,7 +4518,14 @@ function route(options={}){
   else if(parts[0]==='resources'){app.innerHTML=resourceLibraryPage();activate('resources')}
   else if(parts[0]==='tutorials'){app.innerHTML=tutorialLibrary();activate('tutorials')}
   else if(parts[0]==='snippets'){app.innerHTML=snippetBankPage();activate('snippets')}
-  else if(parts[0]==='tutorial-family'&&parts[1]){app.innerHTML=tutorialFamilyPage(parts[1]);activate('tutorials')}
+  else if(parts[0]==='tutorial-family'&&parts[1]){
+    const family=tutorialFamily(parts[1]);
+    if(family&&familyTutorials(family).length===1){
+      history.replaceState({},'',familyHref(family));
+      return route();
+    }
+    app.innerHTML=tutorialFamilyPage(parts[1]);activate('tutorials')
+  }
   else if(parts[0]==='tutorial'&&parts[1]){const t=tutorial(parts[1]);app.innerHTML=tutorialPage(parts[1]);activate(t?.studioProject?'design':t?.unrealHome?'programming':t?.designModule?'unreal-designer':'tutorials')}
   else if(parts[0]==='chapter-build'&&parts[1]){app.innerHTML=chapterBuildPage(parts[1]);activate('tutorials')}
   else if(parts[0]==='revision'){app.innerHTML=revision();activate('revision')}
@@ -4204,7 +4542,8 @@ function route(options={}){
   else window.scrollTo(0,0);
   try{history.replaceState({...history.state,hubRoute:currentHash,hubScrollY:restoreHistoryScroll?(savedState.hubScrollY||0):0},'');}catch(e){}
   app.focus({preventScroll:true});
-  $('#sidebar').classList.remove('open');
+  updateMenu(false);
+  prepareLearnerView(app,parts,currentHash);
 
   
   if(parts[0]==='lesson'&&BACKEND.user)loadComments(parts[1]);
@@ -4274,7 +4613,9 @@ function firstVisible(selector,root=document){
 }
 function bindTutorialLibrary(){
   const search=$('#tutorialSearch');if(!search)return;
-  let category='all';
+  const stored=history.state?.tutorialFilter;
+  let category=stored?.category||'all';
+  if(stored)search.value=stored.q;
   const grid=$('#tutorialGrid'),cards=()=>grid?$$('[data-tutorial-card]',grid):[];
   const apply=()=>{
     const q=search.value.toLowerCase().trim(),tokens=q.split(/\s+/).filter(Boolean);let visible=0;
@@ -4282,9 +4623,11 @@ function bindTutorialLibrary(){
     const out=$('#tutorialResultCount');if(out)out.textContent=`${visible} recipe famil${visible===1?'y':'ies'}`;
     const featured=$('#tutorialFeaturedSection');if(featured)featured.hidden=!!tokens.length||category!=='all';
     const empty=$('#tutorialSearchEmpty');if(empty)empty.hidden=visible!==0;
+    history.replaceState({...history.state,tutorialFilter:{category,q:search.value}},'');
   };
   bindEmbeddedSearchInput(search,apply,()=>firstVisible('[data-tutorial-card]',grid)?.scrollIntoView({block:'center',behavior:'smooth'}));
   $$('[data-tutorial-filter]').forEach(btn=>btn.addEventListener('click',()=>{$$('[data-tutorial-filter]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');category=btn.dataset.tutorialFilter||'all';apply();}));
+  if(stored){$$('[data-tutorial-filter]').forEach(x=>x.classList.toggle('active',x.dataset.tutorialFilter===category));apply()}
 }
 function bindSnippetBank(){
   const search=$('#snippetSearch');if(!search)return;
@@ -4349,7 +4692,7 @@ async function copyHomework(id){
   if(!item)return;
   const fallbackStretch=item.stretch||'Apply the same idea practically when a suitable development PC is available.';
   const cleanPath=String(location.pathname||'/').replace(/\/index\.html?$/i,'/').replace(/\/+$/,'/');
-  const hubLink=`${location.origin}${cleanPath}${homeworkSafeHref(item.href)}`;
+  const hubLink=`${location.origin}${cleanPath}${'#/homework/task/'+encodeURIComponent(item.id)}`;
   let text;
   if(item.mode==='detective'){
     const stages=(item.steps||[]).map((x,i)=>`${i+1}. ${x}`).join('\n');
@@ -4688,6 +5031,7 @@ document.addEventListener('click',e=>{
   if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.target==='_blank')return;
   if(link.getAttribute('href')===(location.hash||'#/'))return;
   rememberCurrentRouteScroll();
+  rememberGuideStep();
 },{capture:true});
 document.addEventListener('mousedown',e=>{
   if(e.target.closest?.('[data-action="rich-command"]'))e.preventDefault();
@@ -4833,7 +5177,11 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(careerSummaryText());toast('Career summary copied — use it as a starting structure, not a finished submission.')}catch(err){toast('Clipboard blocked by the browser.')}
   }
   else if(a==='close-image'){closeImageLightbox();}
-  else if(a==='scroll'){document.getElementById(b.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='scroll'){
+    const el=document.getElementById(b.dataset.target);
+    if(el){for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+      el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
+  }
   else if(a==='complete') await setLessonComplete(b.dataset.lesson);
   else if(a==='complete-block') await setBlockComplete(b.dataset.block);
   else if(a==='block-filter'){blocksTier=b.dataset.tier||'core';route();}
@@ -5455,6 +5803,9 @@ function makeSearchEntry({title,meta,href,icon='',data='',kind=''}){
 function buildGlobalSearchIndex(){
   const entries=[];
   const add=e=>{if(e?.title&&e?.href)entries.push(makeSearchEntry(e))};
+  (window.LEVEL4_SPECIALIST_PROJECTS?.projects||[]).forEach(p=>add({title:p.title,meta:'Level 4 project',href:p.href||'#/level4/'+p.id,data:p.summary}));
+  SKILL_MISSIONS.missions.forEach(m=>add({title:m.title,meta:'Blueprints · Escape Room',href:'#/skill-mission/'+m.id+'/'+m.stages[0].id,data:m.description}));
+  homeworkItems().forEach(t=>add({title:t.title,meta:'Homework · '+t.areaLabel,href:'#/homework/task/'+encodeURIComponent(t.id),data:t.meta}));
 
   [
     ['Paths','Sequential learning routes: Unreal Core, Blueprint Programmer, C++, 3D Modelling, Game Design and Industry & Careers','#/paths','🧭','hub'],
@@ -5472,6 +5823,7 @@ function buildGlobalSearchIndex(){
     add({title:MINESWEEPER.title,meta:'Build • Complete games • Unreal Engine 5.8',href:minesweeperHref(),icon:'▦',kind:'minesweeper-guide',data:deepSearchText(MINESWEEPER)});
     MINESWEEPER.stages.forEach(s=>add({title:s.title+' — Minesweeper',meta:'Build • Complete game • '+s.outcome,href:minesweeperHref(s.id),icon:'▦',kind:'minesweeper-stage',data:deepSearchText(s)}));
   }
+  add({title:'Mini-Projects',meta:'Build · four starter games',href:'#/mini-projects',icon:'◉',kind:'area',data:'mini projects balloon popper bowling loops clicker'});
   add({title:'Mini-Project Mayhem — Two-Week Game Jam',meta:'Build • Mini-Projects • 2–13 November 2026',href:'#/mini-projects/jam',icon:'★',kind:'mini-project-jam',data:deepSearchText(window.UE5_MINI_JAM_DATA||{})});
   (MINI.projects||[]).forEach(p=>{
     add({title:p.title,meta:'Build • Mini-Project • '+p.stages.length+' stages',href:miniHref(p.id),icon:p.icon||'◉',kind:'mini-project',data:deepSearchText(p)});
@@ -5507,13 +5859,13 @@ function buildGlobalSearchIndex(){
     title:m.title,meta:'Designer Studio • Discipline',href:`#/design/${m.id}`,icon:m.icon||'◆',kind:'design',data:deepSearchText(m)
   }));
   (DESIGN.resources||[]).forEach(r=>add({
-    title:r.title,meta:`Resource Library • ${r.type||'Resource'} • ${r.license||'check terms'}`,href:'#/resources',icon:r.icon||'🎁',kind:'resource',data:deepSearchText(r)
+    title:r.title,meta:`Resource Library • ${r.type||'Resource'} • ${r.license||'check terms'}`,href:'#/resources/'+encodeURIComponent(r.title),icon:r.icon||'🎁',kind:'resource',data:deepSearchText(r)
   }));
   (MODEL_FOUNDATIONS.chapters||[]).forEach(ch=>add({
     title:ch.title,meta:`3D Modelling Studio • Foundations Chapter ${ch.order}`,href:`#/modeling/foundations/${ch.id}`,icon:ch.icon||'⬡',kind:'model-theory',data:deepSearchText(ch)
   }));
   add({title:'Model Doctor',meta:'3D Modelling Studio • Foundations final check',href:'#/modeling/foundations/final',icon:'🩺',kind:'model-theory',data:deepSearchText(MODEL_FOUNDATIONS.finalQuiz||[])});
-  (MODEL_VIDEOS.videos||[]).forEach(v=>add({title:v.title,meta:`3D Modelling Studio • Dits' Max Video ${v.order}`,href:'#/modeling/videos',icon:'🎬',kind:'model-video',data:deepSearchText(v)}));
+  (MODEL_VIDEOS.videos||[]).forEach(v=>add({title:v.title,meta:`3D Modelling Studio • Dits' Max Video ${v.order}`,href:'#/modeling/videos/'+encodeURIComponent(v.id),icon:'🎬',kind:'model-video',data:deepSearchText(v)}));
   (MODEL.lessons||[]).forEach(l=>add({
     title:l.title,meta:`3D Modelling Studio • Lesson ${l.order||''}`,href:`#/modeling/lesson/${l.id}`,icon:'⬡',kind:'model-lesson',data:deepSearchText(l)
   }));
@@ -5523,29 +5875,29 @@ function buildGlobalSearchIndex(){
   (MODEL.fixes||[]).forEach(f=>add({
     title:f.title,meta:'3D Modelling Studio • Fix This Model',href:`#/modeling/fix/${f.id}`,icon:f.icon||'⚕',kind:'model-fix',data:deepSearchText(f)
   }));
-  (SCULPT.practices||[]).forEach(p=>add({
-    title:p.title,meta:`Sculpt Playground • ${p.time||''}`,href:`#/sculpt/${p.id}`,icon:'🗿',kind:'sculpt',data:deepSearchText(p)
-  }));
+
   (BLOCKS.blocks||[]).forEach(b=>add({
     title:b.title,meta:`${BLOCKS.tiers?.[b.tier]?.title||'UE5'} Building Block • ${b.minutes||''} min`,href:`#/block/${b.id}`,icon:'🧱',kind:'block',data:deepSearchText(b)
   }));
   (SNIPPETS.snippets||[]).forEach(x=>{const l=lesson((x.relatedLessons||[])[0]);add({
-    title:x.title,meta:`Official Epic paste assist • ${l?`inside ${l.title}`:`UE ${x.sourceVersion||'5'}`}`,href:l?`#/lesson/${l.id}`:'#/snippets',icon:'⚡',kind:'snippet',data:deepSearchText(x)
+    title:x.title,meta:`Official Epic paste assist • ${l?`inside ${l.title}`:`UE ${x.sourceVersion||'5'}`}`,href:'#/snippets/'+encodeURIComponent(x.title),icon:'⚡',kind:'snippet',data:deepSearchText(x)
   })});
   hubGlossary().forEach(g=>add({
-    title:g[0],meta:`${g[2]} glossary • ${g[1]}`,href:'#/glossary',icon:'?',kind:'glossary',data:g.join(' ')
+    title:g[0],meta:`${g[2]} glossary • ${g[1]}`,href:'#/glossary/'+encodeURIComponent(g[0]),icon:'?',kind:'glossary',data:g.join(' ')
   }));
 
   [
     ['Guided Paths','Optional outcome-based routes through Theory, Unreal, Designer Studio and 3D without locking the rest of the Hub','#/pathways','↠'],
     ['Unreal Learning','Core lessons, learning paths and practical Unreal Engine progression','#/programming','◇'],
     ['Unreal C++ Programmer Path','Standalone Level 4 C++ route: fresh L4CppTraining project, Visual Studio setup, native gameplay classes, functions, inventory and components','#/cpp-path','C++'],
-    ['Blueprint Snippet Bank','Official Epic paste assists and reusable Blueprint graph helpers','#/snippets','⚡'],
+    ['Epic Paste Assists','Official Epic paste assists and reusable Blueprint graph helpers','#/snippets','⚡'],
     ['Quick Tutorials','Recipe families and practical UE5 build outcomes','#/tutorials','🛠'],
     ['Game Design Theory','Core loops, MDA, agency, choices, balance, pacing, accessibility, prototyping, playtesting and adaptation','#/theory','◈'],
     ['Industry & Careers','Level 4 games industry roles, hard and soft skills, career evidence, vacancies and portfolio planning','#/industry-careers','◎'],
     ['Designer Studio','Level design, lighting, materials, terrain, cinematic and environment design','#/design','◆'],
-    ['Critique Board','Class studio wall, screenshots, peer feedback, structured critique and improvement','#/critique','💬'],
+    ['Level 4 specialist projects','Portfolio project briefs','#/level4','◆'],
+    ['Blueprint Checks','Debug and check your Blueprint graphs','blueprint-checks.html','✓'],
+    ['UE5 Cheat Sheet','Keyboard shortcuts and viewport controls','cheatsheet.html','⌨'],
     ['Resource Library','Free assets, CC0 textures, HDRIs, sound libraries, level explorers, UI reference, documentaries and professional talks','#/resources','🧰'],
     ['3D Modelling Studio','3ds Max modelling lessons, builds, video series and topology repair','#/modeling','⬡'],
     ["Dits' 3ds Max Video Series",'14 follow-along videos covering interface, primitives, Editable Poly, modifiers, Array, mini builds and materials','#/modeling/videos','🎬'],
@@ -5575,18 +5927,39 @@ function scoreSearchEntry(entry,q,tokens){
 function setupSearch(){
   const input=$('#globalSearch'),panel=$('#searchPanel');
   if(!input||!panel)return;
+  let index;
+  const escape='#/skill-mission/arrays-maps-escape-room/start';
+  const preferred={
+    door:['#/tutorial-family/keys-locked-doors','#/tutorial/timeline-door','#/tutorial/locked-door'],
+    sprint:['#/tutorial/sprint'],github:['#/tutorial/github-unreal-team-workflow'],
+    'level 4':['#/level4'],'escape room':[escape],arrays:[escape,'#/tutorial/bp-lab-array-foreach'],
+    'blueprint checks':['blueprint-checks.html'],'mini projects':['#/mini-projects'],
+    'balloon popper':['#/mini-projects/balloon-popper'],'cheat sheet':['cheatsheet.html'],homework:['#/homework'],
+    fog:['#/tutorial/silent-hill-fog'],'trigger box':['#/lesson/collision'],'save game':['#/lesson/savegame'],
+    lighting:['#/unreal-designer/lighting','#/design/lighting'],'c++':['#/cpp-path'],collision:['#/lesson/collision'],
+    start:['#/lesson/editor','#/paths'],minesweeper:['#/mini-projects/complete/minesweeper'],
+    uvs:['#/modeling/foundations/uvs-and-pbr'],'game ready 3d':['#/modeling'],
+    landscape:['#/tutorial/landscape-master-guide'],sequencer:['#/tutorial/sequencer-master-guide'],
+    'blueprint programmer path':[escape],actor:['#/lesson/actors-components'],critique:['#/design']
+  };
+  const aliases=new Map(Object.entries({'where do i start':'start','walk faster':'sprint','run faster':'sprint','colision':'collision','github unreal':'github','level four':'level 4','l4':'level 4','mini projects':'mini projects','miniprojects':'mini projects','shortcuts':'cheat sheet'}));
   const render=()=>{
-    const q=normaliseSearchText(input.value);
-    const index=buildGlobalSearchIndex();
+    const term=normaliseSearchText(input.value).replace(/^(?:how (?:do i|to) (?:make |build |create |add )?(?:a |an )?)/,'');
+    const q=aliases.get(term)||term;
     if(!q){panel.hidden=true;panel.innerHTML='';return}
+    index??=buildGlobalSearchIndex();
     const tokens=q.split(' ').filter(Boolean);
-    const rows=index
-      .map(entry=>({entry,score:scoreSearchEntry(entry,q,tokens)}))
-      .filter(x=>x.score>=0)
+    const pins=Object.hasOwn(preferred,q)?preferred[q]:[];
+    const seen=new Set();
+    const rows=index.map(entry=>{
+      const rank=pins.indexOf(entry.href);
+      return {entry,score:rank===-1?scoreSearchEntry(entry,q,tokens):10000-rank};
+    }).filter(x=>x.score>=0)
       .sort((a,b)=>b.score-a.score||a.entry.title.localeCompare(b.entry.title))
-      .slice(0,24);
+      .filter(({entry})=>!seen.has(entry.href)&&seen.add(entry.href))
+      .slice(0,12);
     panel.innerHTML=rows.length
-      ?`<div class="search-panel-head"><strong>${rows.length}${rows.length===24?'+' : ''} results</strong><small>Searches the full Hub content, not just page titles.</small></div>${rows.map(({entry})=>`<a class="search-result" href="${esc(entry.href)}"><strong>${esc(entry.icon)} ${esc(entry.title)}</strong><small>${esc(entry.meta)}</small></a>`).join('')}`
+      ?`<div class="search-panel-head"><strong>${rows.length}${rows.length===12?'+' : ''} results</strong><small>Use ↓ to choose and Enter to open.</small></div>${rows.map(({entry})=>`<a class="search-result" href="${esc(entry.href)}"><strong>${esc(entry.icon)} ${esc(entry.title)}</strong><small>${esc(entry.meta)}</small></a>`).join('')}`
       :'<div class="search-result search-empty"><strong>No results</strong><small>Try a broader term, node name, mechanic or workflow.</small></div>';
     panel.hidden=false;
   };
@@ -5596,19 +5969,31 @@ function setupSearch(){
   panel.addEventListener('click',e=>{if(e.target.closest('a'))panel.hidden=true});
   document.addEventListener('click',e=>{if(!e.target.closest('.global-search'))panel.hidden=true});
   document.addEventListener('keydown',e=>{
+    if(!panel.hidden&&(e.target===input||panel.contains(e.target))){
+      const links=Array.from(panel.querySelectorAll('a'));
+      if(links.length&&['ArrowDown','ArrowUp'].includes(e.key)){
+        e.preventDefault();
+        const i=links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+        (i<0?input:links[Math.min(i,links.length-1)]).focus();
+      }
+      if(e.key==='Enter'&&e.target===input&&links.length){e.preventDefault();links[0].click()}
+      if(e.key==='Escape'){input.focus();panel.hidden=true;return}
+    }
     if(e.key==='/'&&document.activeElement!==input&&!e.target?.matches?.('input,textarea,select,[contenteditable="true"]')){e.preventDefault();input.focus();input.select()}
     if(e.key==='Escape'){input.blur();panel.hidden=true;closeAuth();closeImageLightbox()}
   });
 }
 
-$('#menuButton').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+$('#menuButton').addEventListener('click',()=>updateMenu(!$('#sidebar').classList.contains('open')));
+window.addEventListener('resize',()=>{if(!$('#menuButton').offsetWidth||!$('#sidebar').classList.contains('open'))updateMenu(false)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#sidebar').classList.contains('open')){updateMenu(false);$('#menuButton').focus()}
+});
 $('#resetProgress').addEventListener('click',()=>{
-  if(confirm('Reset all locally saved lesson progress and game-project status on this browser?')){
-    state={completed:[],quiz:{},lastLesson:null,tutorialCompleted:[],chapterBuildCompleted:[],designBuildCompleted:[],designSourceCompleted:[],theoryCompleted:[],theoryScores:{},careerCompleted:[],careerScores:{},careerProfile:{version:1,updatedAt:null,roleInterests:{},signals:{},hardSkills:[],softSkills:[],vacancies:[],trafficLights:[],goals:{},industryBeliefs:{},industryDebate:{}},modelVideoCompleted:[],modelTheoryCompleted:[],modelTheoryScores:{},modelFoundationFinal:false,modelLessonCompleted:[],modelBuildCompleted:[],modelFixCompleted:[],sculptCompleted:[],blockCompleted:[],pathwayCheckpoints:[],studioStepCompleted:[]};
-    projectState={project_title:'Signal Lost',theme:PROJECT.themes[0],pitch:'',mechanics:{}};
-    try{localStorage.removeItem(SKILL_MISSION_STORE);localStorage.removeItem(CPP_MISSION_STORE);localStorage.removeItem(MINI_STORE);localStorage.removeItem(MINI_UPGRADE_STORE)}catch(e){}
-    saveState();saveProjectState();route();toast('Local progress reset.');
-  }
+  if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes and your resume link on this browser? This cannot be undone.'))return;
+  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
+  history.replaceState({},'','#/');
+  location.reload();
 });
 $('#authModal').addEventListener('click',e=>{if(e.target===$('#authModal'))closeAuth()});
 document.addEventListener('error',e=>{
