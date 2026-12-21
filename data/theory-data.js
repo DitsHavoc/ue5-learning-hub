@@ -47,7 +47,7 @@ window.UE5_THEORY_DATA = {
     "rules": [
       "Groups of 3–4. Pick a game you have not all analysed before.",
       "Read enough rules to begin, then notice where the rulebook helps or fails.",
-      "Play for at least 15–20 minutes or one meaningful round/phase.",
+      "Play for 15–20 minutes or finish one full round or phase.",
       "Every person records observations. One person should not become the group “rules brain”."
     ],
     "prompts": [
@@ -70,8 +70,8 @@ window.UE5_THEORY_DATA = {
       "path": "foundations",
       "icon": "◈",
       "short": "Move beyond theme and features: design is the behaviour created by rules, information and player decisions.",
-      "definition": "Game design is the deliberate shaping of rules, systems, information, goals and feedback so that players make particular kinds of decisions and experience particular kinds of play.",
-      "why": "Students often describe games through story, genre and assets. Those matter, but a designer needs to explain what the player repeatedly does, what limits them, what information they receive and why one action becomes more interesting than another.",
+      "definition": "Game designers decide what players can do, what they know and how the game responds. Change one rule and you can change the way people play.",
+      "why": "Think about the last minute of a game you played. What did you do more than once? What stopped you taking the easiest option? Which detail on screen or in the sound helped you decide?",
       "keyIdeas": [
         "A mechanic is not automatically a good mechanic; ask what behaviour it creates.",
         "Theme describes the fiction. Systems determine what the player can actually do.",

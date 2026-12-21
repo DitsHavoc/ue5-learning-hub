@@ -2,12 +2,12 @@
 window.UE5_MINI_UPGRADE_DATA = {
   "version": "3.66.6",
   "title": "Mini-Project Upgrade Walkthroughs",
-  "intro": "Finish one original guided Mini-Project, then follow these text-only expansions. Start with Essential stages; the Creative stage gives your pair room to make it yours. Save your Unreal project after every stage.",
+  "intro": "Finish a mini-project first. Work through the Essential stages and save your Unreal project after each one. Try a Creative stage when the game works.",
   "projects": [
     {
       "project": "balloon-popper",
       "title": "Balloon Popper → Arcade Challenge",
-      "intro": "Begin where the original Balloon Popper tutorial finishes: keep BP_Balloon growth/popping intact, then add scoring, random replacement, a timed round and replay. The original project uses the Content/Balloon Popper folder and Balloon Popper Level map. Optional danger targets come last.",
+      "intro": "Open Balloon Popper Level in Content/Balloon Popper. Keep the growth and popping logic in BP_Balloon. Add a score, a replacement balloon in a random position, a timer and a replay option. Try danger targets last if you have time.",
       "stages": [
         {
           "id": "score",
@@ -1040,7 +1040,7 @@ window.UE5_MINI_UPGRADE_DATA = {
     {
       "project": "bowling",
       "title": "Bowling → Arcade Bowling",
-      "intro": "Follow the actual original bowling setup: count each pin once, add three throws that reset only the ball, and build a labelled scoreboard with a final result. Keep the existing BowlingInputs, IA_Bowl, BP_BowlingPlayerController and BP_BowlingBall references; optional Q/E power comes last.",
+      "intro": "Give the player three throws. Reset the ball between throws, leave the fallen pins down and count each pin once on the scoreboard. Keep BowlingInputs, IA_Bowl, BP_BowlingPlayerController and BP_BowlingBall. You can add Q/E power controls at the end.",
       "stages": [
         {
           "id": "pin-score",
@@ -2176,7 +2176,7 @@ window.UE5_MINI_UPGRADE_DATA = {
     {
       "project": "clicker",
       "title": "Clicker → Upgrade Shop",
-      "intro": "Get to the fun quickly: manual shop → clear UI → first Granny earning automatically. That is the minimum playable game. Next train Grannies for faster production; milestones and Farms are optional creative extensions.",
+      "intro": "Build the shop, show the price and buy a Granny. Stop clicking and check your total still goes up. Then train Grannies to earn faster. Milestones and Farms are optional.",
       "stages": [
         {
           "id": "shop",
@@ -3545,7 +3545,7 @@ window.UE5_MINI_UPGRADE_DATA = {
     {
       "project": "loops",
       "title": "Loops & Spawning → Rising Defence (line-trace survival game)",
-      "intro": "Turn the original Loops physics tower into Rising Defence. Five lanes spawn rising blocks at random. Use an actual mouse-aimed Line Trace By Channel blaster to destroy them before they touch the red 450cm height line; survive 60 seconds, earn Hits and press R to replay. Essential Stages 1–3 make the full playable game. Creative stages add faster red threats and feedback. This NEW extension is not the older Target Rush waves: back up any work on that guide before switching. The three original illustrated Loops tutorials and BP_Box are NOT edited.",
+      "intro": "Turn the Loops tower into Rising Defence. If you’ve started Target Rush, back it up first. Keep BP_Box and your original Loops work. Aim with the mouse and use Line Trace By Channel to hit blocks as they rise in five random lanes. Keep them below the red line at 450 cm for 60 seconds, score Hits and press R to replay. Stages 1–3 give you a playable game. The Creative stages add faster red blocks and feedback.",
       "stages": [
         {
           "id": "rising-shot",

@@ -2,7 +2,7 @@
 window.UE5_MINI_JAM_DATA = {
   "title": "Mini-Project Mayhem",
   "dates": "2–13 November 2026",
-  "subtitle": "Choose a Mini-Project, grow it into a small original game, and prepare a finished demo. Pairs share two roles; solo students choose a smaller scope.",
+  "subtitle": "Turn one mini-project into your own game and prepare a playable demo. In a pair, agree who will take each role. Working solo? Choose a smaller idea you can finish.",
   "starters": [
     {
       "project": "balloon-popper",

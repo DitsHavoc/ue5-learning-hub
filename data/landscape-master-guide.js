@@ -21,7 +21,7 @@
   "unrealNextLabel": "Apply Landscape in Unreal Designer →",
   "duration": "90–120 min",
   "difficulty": "Beginner → Advanced",
-  "summary": "Build one UE5.8 practice Landscape from a flat grid into a sculpted, painted, populated and play-tested environment, then finish with non-destructive Edit Layers and a procedural spline road. Every screenshot in this guide was captured from the real classroom workflow.",
+  "summary": "Start with a flat Landscape in UE5.8. Sculpt and paint the ground, add foliage and walk the route as a player. Then use Edit Layers and build a road that follows a spline.",
   "uses": [
     "Landscape",
     "Sculpt",
@@ -42,7 +42,7 @@
         "Click Create. Put Player Start slightly above the surface and press Play with the normal Third Person character."
       ],
       "see": "Before Create you see the green preview grid; afterwards a real Landscape actor appears. In Play mode the character stands and moves on it.",
-      "why": "At XY Scale 100 this is roughly a 504 m × 504 m practice area: large enough to design routes, small enough to teach live without introducing large-world complexity.",
+      "why": "At XY Scale 100 you have roughly 504 m × 504 m to work with. That gives you space to try different routes across the terrain.",
       "check": "The Outliner contains Landscape, the Details panel reports 505×505 resolution / 64 components, and the Third Person character walks on the surface.",
       "troubleshoot": [
         "If you accidentally used Empty Open World or Fill World, start the practice map again so World Partition/huge-world settings do not distract from the core tools.",

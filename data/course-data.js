@@ -170,10 +170,10 @@ window.UE5_COURSE_DATA = {
       "bookRef": "Chapter 1: Exploring the Blueprint Editor",
       "explanation": {
         "what": "The Unreal Editor is not one window doing one job. It is a collection of panels that each answer a different question: what is in this level, what assets exist in the project, what is selected, and what properties can be changed. Learning which panel answers which question is the first real Unreal skill.",
-        "why": "Students who are unsure where things live waste huge amounts of time clicking randomly. Once the Editor becomes predictable, every later task becomes easier because you know where to look before you start changing anything.",
+        "why": "If you can find an Actor in the Outliner, you can select it even when another object blocks your view. Its settings appear in Details.",
         "mental": "Think of the Editor like a workshop. The Content Drawer is the stock room, the Outliner is the list of things currently on the workbench, the Viewport is the workbench itself, and Details is the control panel for the thing you have selected.",
         "example": "If a lamp is already placed in the level but you want to change its brightness, you would normally select the lamp Actor in the Outliner or Viewport and edit its properties in Details. If you want to find the original lamp Blueprint or mesh asset, you would look in the Content Drawer instead.",
-        "use": "You use these panels constantly: placing assets, checking transforms, finding Actors, editing Components, organising levels and locating Blueprints. A good Unreal user moves between these panels deliberately rather than hunting."
+        "use": "Use the Viewport to see the level, the Outliner to find an Actor and Details to change it. Open the Content Drawer when you need an asset or Blueprint."
       },
       "projectTask": {
         "name": "Greybox Sector A",
@@ -271,7 +271,7 @@ window.UE5_COURSE_DATA = {
         {
           "title": "Find the four core panels",
           "where": "Centre = Viewport, upper-right = Outliner, lower-right = Details, bottom = Content Drawer / Content Browser",
-          "do": "Click once inside each panel so you deliberately identify it rather than just looking at the screen.",
+          "do": "Click inside each panel. Can you find the Viewport, Outliner and Details again without looking at the guide?",
           "doList": [
             "Click an Actor in the Viewport.",
             "Notice the same Actor highlight in the Outliner.",
@@ -301,9 +301,9 @@ window.UE5_COURSE_DATA = {
           ]
         },
         {
-          "title": "Rename the placed cubes properly",
+          "title": "Name each cube in the Outliner",
           "where": "Outliner → select Actor → press F2 or right-click → Rename",
-          "do": "Rename the three cubes to something meaningful such as Cube_Centre, Cube_Left and Cube_Right.",
+          "do": "Name the cubes Cube_Centre, Cube_Left and Cube_Right so you can find each one in the Outliner.",
           "why": "Good names stop the Outliner becoming unreadable as the level grows.",
           "see": "The Outliner shows your new names instead of generic Cube / Cube2 style names.",
           "check": "You can tell which cube is which from the Outliner alone.",
@@ -362,13 +362,13 @@ window.UE5_COURSE_DATA = {
         {
           "type": "ue5",
           "src": "assets/ue5/current/editor-main-window.webp",
-          "caption": "Current Unreal Editor workspace from a real classroom project. Students can see the Viewport in the centre, the Place Actors panel on the left, the Outliner and Details on the right, and the Content Browser / Content Drawer area at the bottom.",
+          "caption": "Find the Viewport in the centre, the Place Actors panel on the left, the Outliner and Details on the right, and the Content Browser / Content Drawer area at the bottom.",
           "authenticUI": true
         },
         {
           "type": "ue5",
           "src": "assets/ue5/current/editor-panels-closeup.webp",
-          "caption": "Closer look at the core panels students use most often when starting out: Place Actors on the left, the main toolbar across the top, and the Content Browser at the bottom for locating folders and Blueprint assets.",
+          "caption": "Look for Place Actors on the left, the main toolbar across the top, and the Content Browser at the bottom for locating folders and Blueprint assets.",
           "authenticUI": true
         },
         {
@@ -439,15 +439,89 @@ window.UE5_COURSE_DATA = {
         "Cube_Right Rotation Z (Yaw): 45°",
         "Use Scale 1,1,1 unless the step explicitly asks otherwise"
       ],
+      "recipeSupport": [
+        {
+          "title": "Open the Third Person project",
+          "where": "Unreal Project Browser → Games → Third Person",
+          "why": "The template gives you a character and a level you can test straight away.",
+          "check": "Learning_Practice opens with the Third Person map in the Viewport.",
+          "troubleshoot": [
+            "If the level is empty, choose File → Open Level and look for ThirdPersonMap."
+          ]
+        },
+        {
+          "title": "Test the character",
+          "where": "Main toolbar → Play",
+          "why": "Check the character works now so you’ll know if a later change affects it.",
+          "check": "The character moves when you press the movement keys. Esc puts you back in the editor.",
+          "troubleshoot": [
+            "Click inside the game window to give it keyboard focus. Check you chose Play instead of Simulate."
+          ]
+        },
+        {
+          "title": "Place three cubes",
+          "where": "Toolbar → Add (+) → Shapes → Cube",
+          "why": "Three separate Actors let you practise selecting and moving one at a time.",
+          "check": "Look in the Outliner for three new cube entries. Click each one to highlight the matching cube.",
+          "troubleshoot": [
+            "Select a cube in the Outliner and press F if you lose sight of it."
+          ]
+        },
+        {
+          "title": "Name each cube",
+          "where": "Outliner → select a cube → F2",
+          "why": "A name makes it easier to pick the right cube when two overlap.",
+          "check": "The Outliner lists Cube_Centre, Cube_Left and Cube_Right.",
+          "troubleshoot": [
+            "If F2 doesn’t start the rename, right-click the selected Actor and choose Rename."
+          ]
+        },
+        {
+          "title": "Position the three cubes",
+          "where": "Select a cube → Details → Transform → Location",
+          "why": "Changing only Y spaces the cubes along a line. Keeping Z at 50 puts their bases at the same height.",
+          "check": "All three have X = 0 and Z = 50. Check the Y values are −200, 0 and 200 from Cube_Left to Cube_Right.",
+          "troubleshoot": [
+            "If two cubes overlap, check the minus sign on Cube_Left and make sure you changed Location rather than Scale."
+          ]
+        },
+        {
+          "title": "Rotate Cube_Right by 45°",
+          "where": "Cube_Right → Details → Transform → Rotation",
+          "why": "Yaw turns the cube around its vertical axis without tipping it over.",
+          "check": "Only Cube_Right has turned. Its Rotation reads X = 0°, Y = 0°, Z = 45°.",
+          "troubleshoot": [
+            "If the cube tilts, undo the change and edit Z in the Rotation row."
+          ]
+        },
+        {
+          "title": "Find a cube from its name",
+          "where": "Outliner and Viewport",
+          "why": "Pressing F brings a selected Actor into view when you can’t see it.",
+          "check": "Each name highlights a different cube. When you select Cube_Right you should see the rotated one.",
+          "troubleshoot": [
+            "Click the Actor name once so you’re selecting it rather than editing its name."
+          ]
+        },
+        {
+          "title": "Create the Learning folder and save",
+          "where": "Content Drawer → Content → right-click → New Folder",
+          "why": "Saving the level keeps the cubes and their positions for your next session.",
+          "check": "Reopen the Content Drawer and find Learning. Check the level has no unsaved changes.",
+          "troubleshoot": [
+            "If Learning is inside another folder, move it back under Content."
+          ]
+        }
+      ],
       "studentRecipe": [
-        "Open Games → Third Person and create/open the project Learning_Practice. Wait for the default Third Person map to finish loading.",
+        "Create a Third Person project called Learning_Practice, or open it if you’ve already made it. Wait for the map to load.",
         "Press Play once. Move the character, then press Esc. If this does not work, fix the project/map before continuing.",
         "Use Add (+) → Shapes → Cube and place three cubes. Do not resize them by dragging.",
         "In the Outliner rename them exactly: Cube_Centre, Cube_Left, Cube_Right.",
         "Select Cube_Centre → Details → Transform and enter Location X 0, Y 0, Z 50. Repeat with Cube_Left at 0,-200,50 and Cube_Right at 0,200,50.",
         "Select Cube_Right and set Rotation Z/Yaw to 45°. Leave X and Y rotation at 0°.",
-        "Click each Outliner name and prove the matching cube highlights. Press F once for each selected Actor and confirm the camera frames the matching cube.",
-        "Content Drawer → create folder Learning. Use File → Save All. Do not continue with unsaved changes."
+        "Click a cube’s name in the Outliner and press F to frame it in the Viewport. Repeat for the other two cubes.",
+        "Create a folder called Learning in Content. Choose File → Save All."
       ],
       "prescriptivePass": "3.31",
       "recipeVisuals": [
@@ -884,7 +958,7 @@ window.UE5_COURSE_DATA = {
         },
         {
           "src": "https://d1iv7db44yhgxn.cloudfront.net/documentation/images/67a54191-1b18-4e82-abb2-4f8ff258ee55/add_new_component_list.png",
-          "caption": "Epic’s Add Component menu. Students should recognise this list when adding cameras, meshes, collision shapes and reusable behaviour.",
+          "caption": "Use Add Component to give an Actor a camera, a mesh, a collision shape or another behaviour.",
           "sourceUrl": "https://dev.epicgames.com/documentation/en-us/unreal-engine/components-window-in-unreal-engine",
           "sourceTitle": "Epic Games — Unreal Engine 5.8 Documentation",
           "slot": "practice",
@@ -1124,7 +1198,7 @@ window.UE5_COURSE_DATA = {
       "bookRef": "Chapter 1: Creating a Blueprint Class",
       "explanation": {
         "what": "A Blueprint Class is a reusable definition for a type of object. When you drag that Blueprint into the level, you create an instance of the Class. The Class stores the shared design; each instance can still have its own position and, where appropriate, its own editable values.",
-        "why": "Without Classes, students often duplicate assets or build one-off logic in a level. Reusable Classes mean one improvement can update every instance, making projects faster to build and far easier to maintain.",
+        "why": "Imagine you’ve placed twelve doors in your level. If they all use the same Blueprint Class, you can change how they open in one place.",
         "mental": "Think of the Class as the recipe and an instance as one cake made from that recipe. You can make many cakes from the same recipe, and some details can be changed per cake without writing a new recipe.",
         "example": "One BP_Door Class could be used twenty times in a level. Each instance could have a different opening distance, colour or locked state while sharing the same core opening behaviour.",
         "use": "Use Blueprint Classes for reusable gameplay objects: pickups, doors, switches, enemies, hazards, moving platforms, checkpoints and interactive props."
@@ -2017,7 +2091,7 @@ window.UE5_COURSE_DATA = {
       "visual": {
         "type": "ue5-reference",
         "src": "https://d1iv7db44yhgxn.cloudfront.net/documentation/images/d891edb3-17af-428d-b3ce-53ed05ffc12d/myblueprintpane.png",
-        "caption": "Variables listed in the real My Blueprint panel. This is where students create, name and organise gameplay state.",
+        "caption": "In My Blueprint, expand Variables to find the values your Blueprint stores.",
         "sourceUrl": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-variables-in-unreal-engine",
         "sourceTitle": "Epic Games — Unreal Engine 5.8 Documentation",
         "authenticUI": true,
@@ -2243,7 +2317,7 @@ window.UE5_COURSE_DATA = {
       "docVisuals": [
         {
           "src": "https://d1iv7db44yhgxn.cloudfront.net/documentation/images/d891edb3-17af-428d-b3ce-53ed05ffc12d/myblueprintpane.png",
-          "caption": "Variables listed in the real My Blueprint panel. This is where students create, name and organise gameplay state.",
+          "caption": "In My Blueprint, expand Variables to find the values your Blueprint stores.",
           "sourceUrl": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-variables-in-unreal-engine",
           "sourceTitle": "Epic Games — Unreal Engine 5.8 Documentation",
           "slot": "intro",

@@ -38,6 +38,12 @@ async function test(browser,width){
   }
   await get('.lh-hero .primary').click();
   await get('#guided').waitFor();
+  const editorSteps=page.locator('.flow-guide-step');
+  assert.equal(await editorSteps.count(),8);
+  assert.match(await editorSteps.nth(3).locator('h3').innerText(),/name.*cube/i);
+  assert.match(await editorSteps.nth(4).innerText(),/Location/);
+  assert.match(await editorSteps.nth(5).locator('h3').innerText(),/Rotate Cube_Right by 45°/);
+  assert.match(await editorSteps.nth(6).locator('h3').innerText(),/Find a cube/);
   await page.locator('.flow-guide-step').nth(4).evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await get('#globalSearch').fill('actor');
   await get('#searchPanel a[href="#/glossary/Actor"]').click();

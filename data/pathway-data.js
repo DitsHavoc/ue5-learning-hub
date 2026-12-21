@@ -1,14 +1,14 @@
 window.UE5_PATHWAY_DATA = {
   version: '3.41.1',
   buildDate: '2026-08-31',
-  intro: 'Guided Paths are optional routes through learning that already exists in the Hub. They connect different areas around a real outcome without locking the rest of the site or duplicating completion credit.',
+  intro: 'Choose what you’d like to make. Each path suggests an order for the lessons and practical tasks. Anything you’ve finished already counts.',
   principles: [
     'Everything in the Hub remains freely browsable.',
-    'A path recommends an order; it does not lock the rest of the site.',
+    'You can leave a path and return to it later.',
     'Work you already completed counts automatically.',
-    'Choice steps adapt to the option you pick and include any missing foundation first.',
-    'Practical checkpoints can be required for a path without adding a second reward layer.',
-    'Completion is recorded against the real lesson, tutorial or build — never twice.'
+    'When you choose an option, you’ll see any earlier lesson you need first.',
+    'Some paths ask you to test your work before you move on.',
+    'Finishing a lesson here also marks it complete in its usual section.'
   ],
   paths: [
     {
@@ -16,11 +16,11 @@ window.UE5_PATHWAY_DATA = {
       icon: '◇',
       title: 'Build a Playable Level',
       kicker: 'SPACE • GUIDANCE • CHOICE • PACING',
-      summary: 'Study how real levels communicate, then greybox, test and improve a small level that works before the art pass.',
-      outcome: 'A tested three-room playable level with readable routes, a meaningful decision and deliberate pacing.',
+      summary: 'Look at how a game shows you where to go. Build a rough version of your own level with simple shapes and watch someone try it.',
+      outcome: 'A tested three-room level where players can find their way, choose between routes and feel the pace change.',
       audience: 'Good for level design, environment design and anyone building playable 3D spaces.',
       steps: [
-        {type:'theory', id:'player-agency', why:'Start with the reason space matters: it gives players decisions.'},
+        {type:'theory', id:'player-agency', why:'Where can the player go, and what makes one route worth taking?'},
         {type:'theory', id:'affordances-signifiers', why:'Learn how shapes and signals tell players what can be used.'},
         {type:'choice', title:'Study one professional level-design source', icon:'◉', description:'Open Level Design Foundations and complete one professional source task. Pick the source that interests you; the point is to see how shipped games solve the same problems.', options:[
           {type:'designSource', module:'world-design', index:0},
@@ -30,12 +30,12 @@ window.UE5_PATHWAY_DATA = {
         {type:'checkpoint', id:'playable-level-field-research', title:'Do one Level Design field-research mission', icon:'⌖', area:'Designer Studio • Field Research', href:'#/design/world-design', description:'Choose Map From Memory or Screenshot Autopsy in Level Design Foundations. Collect the evidence it asks for, then mark this pathway checkpoint complete.', actionLabel:'Field research complete'},
         {type:'tutorial', id:'greybox-room', why:'Build with simple geometry before decoration hides design problems.'},
         {type:'tutorial', id:'player-scale', why:'Make the space believable and usable at player scale.'},
-        {type:'theory', id:'guidance-sightlines', why:'Understand landmarks, visibility and route hierarchy.'},
+        {type:'theory', id:'guidance-sightlines', why:'Check which route stands out and what the player can see from each turn.'},
         {type:'tutorial', id:'route-readability', why:'Prove the route can be read without giant arrows.'},
         {type:'theory', id:'meaningful-choice', why:'A fork is only interesting when the options create different consequences.'},
         {type:'tutorial', id:'decision-point-test', why:'Build and test one clear decision point.'},
         {type:'theory', id:'pacing-tension-flow', why:'Use contrast between spaces to control rhythm and tension.'},
-        {type:'tutorial', id:'spatial-pacing', why:'Apply pacing through compression, release, visibility and movement.'},
+        {type:'tutorial', id:'spatial-pacing', why:'Try a narrow passage followed by an open space. Does the player slow down or speed up?'},
         {type:'designBuild', id:'world-design', why:'Combine the principles in the Three-Room Journey Studio Build. Its final phases already require a silent playtest and evidence-based revision.'}
       ]
     },
@@ -44,8 +44,8 @@ window.UE5_PATHWAY_DATA = {
       icon: '⚙',
       title: 'Create a Gameplay Mechanic',
       kicker: 'SYSTEMS • BLUEPRINTS • FEEDBACK • TESTING',
-      summary: 'Move from a design idea into a small working Unreal mechanic, add readable feedback, then test whether another player actually understands it.',
-      outcome: 'A small playable mechanic with clear rules, working Blueprint logic, deliberate feedback and one evidence-based revision after playtesting.',
+      summary: 'Build one mechanic in Unreal. Give the player a sign that it worked, then watch someone try it without help.',
+      outcome: 'A working Blueprint mechanic with clear rules and feedback, plus one change you made after watching someone play.',
       audience: 'Good for gameplay designers, Blueprint programmers and students who learn best by making a mechanic.',
       steps: [
         {type:'theory', id:'what-is-game-design', why:'Separate the actual rule/system from theme and feature lists.'},
@@ -76,8 +76,8 @@ window.UE5_PATHWAY_DATA = {
       icon: '🎲',
       title: 'Digital Game → Tabletop',
       kicker: 'ANALYSE • TRANSLATE • PROTOTYPE • TEST',
-      summary: 'Take a videogame the whole team genuinely knows and translate its important decisions and experience into physical rules and components.',
-      outcome: 'A playable tabletop prototype that preserves selected parts of the original game experience, has been tested by real players and has visibly changed because of that test.',
+      summary: 'Choose a video game your team knows well. Which decisions could players make at a table using cards, pieces or dice?',
+      outcome: 'A playable tabletop version of part of the game. Show what you kept, what you changed after testing and why.',
       audience: 'Built for the Digital → Tabletop project, but useful for anyone studying adaptation, abstraction and prototyping.',
       steps: [
         {type:'theory', id:'what-is-game-design', why:'Describe the game through behaviour and systems rather than characters and art.'},

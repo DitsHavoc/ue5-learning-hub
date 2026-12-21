@@ -1187,7 +1187,7 @@
       'The controlled object is an explicit reference.',
       'A Function has one clear reusable job.',
       'An Array or Enum solves a genuine organisation/state problem.',
-      'The student can justify the choices.'
+      'Can you explain why you chose those nodes?'
     ],
     studentRecipe: [
       'Plan variables first.',
@@ -1470,7 +1470,7 @@
     kicker: 'STATE • TYPES • DECISIONS • REFERENCES • STRUCTURE',
     summary: 'Refresh the programming basics by building tiny Blueprint proofs. Choose data from meaning, understand runtime state and ownership, turn data into decisions, communicate between Actors, debug from evidence and organise systems without copy-paste logic.',
     outcome: 'A small access-control Blueprint system plus evidence that you can choose and explain variable types, state/ownership, execution flow, comparisons, references, Functions, collections and named states — then adapt the system when the brief changes.',
-    audience: 'Built for Level 4 Games students revisiting Blueprint fundamentals, but useful for anyone who can follow nodes and now needs to understand why they are choosing them.',
+    audience: 'If you can follow a Blueprint but aren’t sure which nodes to choose on your own, start here.',
     steps: [
       {
         type: 'checkpoint',

@@ -12,7 +12,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "12–15 min",
       "title": "Read the Mesh",
       "kicker": "VERTICES • EDGES • FACES • TOPOLOGY",
-      "intro": "Learn to look at a mesh and read what is actually there before you start adding cuts. Vertices, edges and polygons are not three different topics — they are three ways of changing the same surface.",
+      "intro": "Pick one corner of a mesh. What moves when you select a vertex, an edge or a polygon? Try each selection and watch the faces around it.",
       "bigIdea": "Do not ask “how many polygons should this have?” Ask “what does this geometry change for the player?”",
       "sections": [
         {
@@ -140,7 +140,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "10–12 min",
       "title": "Work in 3D Space",
       "kicker": "WORLD • LOCAL • ORTHOGRAPHIC • PERSPECTIVE",
-      "intro": "Max gives you several ways to look at and move the same object. Choosing the right view and coordinate system is what stops accurate modelling turning into guesswork.",
+      "intro": "Line up two objects in one view, then look from the side. If they’re further apart than you thought, check the view and coordinate system you’re using.",
       "bigIdea": "Use the view that answers the question: orthographic for measurement and alignment, perspective for judgement, Local when the object’s own orientation matters.",
       "sections": [
         {
@@ -259,7 +259,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "12–15 min",
       "title": "Spend Geometry Wisely",
       "kicker": "SILHOUETTE • CURVES • SUPPORT • REPETITION",
-      "intro": "More geometry is not automatically more professional. A good game modeller puts polygons where they change the visible result and stops when they do not.",
+      "intro": "Look at the outline of the model from the player’s usual distance. Where would an extra edge change the shape? Where could you remove one?",
       "bigIdea": "Spend geometry on silhouette, curves, visible hard edges and deformation. Reuse repeated detail instead of rebuilding it.",
       "sections": [
         {
@@ -383,7 +383,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "10–12 min",
       "title": "Transforms & Pivots",
       "kicker": "MOVE • ROTATE • SCALE • ORIGIN • SNAPPING",
-      "intro": "A mesh can look great and still be horrible to use. Scale, rotation, dimensions and pivot placement decide whether the asset behaves sensibly in Max and Unreal.",
+      "intro": "A door that spins around its centre has a pivot problem. Check the pivot, dimensions, scale and rotation in Max before you take your model into Unreal.",
       "bigIdea": "The pivot is part of the asset design. Put it where the object needs to rotate, snap or be placed — not wherever Max happened to leave it.",
       "sections": [
         {
@@ -503,7 +503,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "14–18 min",
       "title": "UVs & PBR Materials",
       "kicker": "SEAMS • ISLANDS • TEXEL DENSITY • MATERIAL CHANNELS",
-      "intro": "The model gives you shape; UVs and materials give that shape a readable surface. The important skill is knowing how a 3D surface becomes texture space and how modern game materials split surface properties.",
+      "intro": "Think of a label wrapped around a bottle. UVs tell the software where the label goes on the model. Materials control how the surface looks under light.",
       "bigIdea": "Unwrap for predictable texture placement, use a checker to prove the unwrap, then build the material from physical properties rather than painting every lighting effect into the colour.",
       "sections": [
         {
@@ -628,7 +628,7 @@ window.UE5_MODELING_FOUNDATIONS = {
       "duration": "12–15 min",
       "title": "Make It Game Ready",
       "kicker": "PURPOSE • COLLISION • LOD • EXPORT",
-      "intro": "A model is not game-ready because it looks nice in Max. It is game-ready when its geometry, scale, pivot, materials, collision and engine behaviour fit the job it was built to do.",
+      "intro": "Try your asset in Unreal where a player will see it. Check the shape, scale, pivot and materials. Walk into it to see whether the collision matches the model.",
       "bigIdea": "Asset purpose comes first. A background prop, modular wall, breakable object and hero interaction should not all be built, collided or optimised the same way.",
       "sections": [
         {

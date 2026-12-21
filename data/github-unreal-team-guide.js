@@ -23,7 +23,7 @@
     unrealNextLabel: '⚡ Open the Power Jam Programmer guide →',
     duration: '35–50 min setup • then 2–5 min each handover',
     difficulty: 'Complete Beginner',
-    summary: 'Set up one private GitHub repository for an Unreal project, invite a teammate, clone the project onto both PCs, prove changes move both ways, then use a safe pull–work–commit–push routine without creating binary-asset conflicts.',
+    summary: 'Share an Unreal project in a private GitHub repository. Invite your teammate and clone it on both PCs. Take turns sending a change and checking it arrives. Agree who edits each asset before you both start work.',
     uses: ['GitHub Desktop', 'Git LFS', 'Unreal Project', 'Commit', 'Push / Pull', 'Team Ownership'],
     referenceLesson: null,
     prescriptive: true,
@@ -38,7 +38,7 @@
           'Pull brings your teammate’s committed work from GitHub onto your PC.',
           'For this first jam, close Unreal before pulling changes.'
         ],
-        see: 'Both students can explain the difference between a local Unreal project and the shared GitHub repository.',
+        see: 'Can you both point to your local project folder and find the shared repository on GitHub?',
         why: 'Most beginner Git confusion comes from imagining Google Docs-style live editing. Git instead synchronises separate local copies.',
         check: 'Ask your partner: “If I change a Blueprint on my PC, can you see it instantly?” The correct answer is no — not until it is saved, committed, pushed and pulled.',
         visual: [{
@@ -59,9 +59,9 @@
           'Do not enable an Unreal Git plugin for this beginner workflow.',
           'Keep GitHub Desktop and Unreal as two separate tools: GitHub Desktop moves versions; Unreal makes the game.'
         ],
-        see: 'Both students can open GitHub Desktop and Unreal independently.',
+        see: 'Open GitHub Desktop and Unreal on each PC.',
         why: 'Keeping source control outside Unreal removes an extra layer of UI and troubleshooting while the team learns the basic workflow.',
-        check: 'Both students can show GitHub Desktop signed in and name the Unreal version they are using.',
+        check: 'Check you’re both signed into GitHub Desktop and using the same version of Unreal.',
         troubleshoot: ['If GitHub Desktop is not installed, stop here. Do not start making separate copies of the Unreal project by USB or email.']
       },
       {
@@ -240,7 +240,7 @@
         ],
         see: 'Student B can open the same Third Person project locally on their own PC.',
         why: 'This is the point where the team genuinely has two local copies of one shared project history.',
-        check: 'Both students can open the project and see the same starter map/content.',
+        check: 'Compare both screens. Can you see the same starter map and assets?',
         visual: [{
           src: 'assets/github-team-guide/05_clone_repository_dialog.png',
           caption: 'Hub teaching diagram — Student B clones the existing team repository rather than creating another Unreal project.',
@@ -296,9 +296,9 @@
           'The Programmer may open Jam_Main to test; they do not save changes to the Designer’s map.',
           'ONE UNREAL ASSET = ONE OWNER AT A TIME.'
         ],
-        see: 'Both students can name exactly which files they are responsible for.',
+        see: 'Can you each name the files you’ll edit?',
         why: '.uasset and .umap files are binary. Git cannot reliably combine two different edits to the same Unreal asset in the way it can merge ordinary text.',
-        check: 'Ask “Who owns Jam_Main?” and “Who owns BP_PowerDoor?” Both students should answer immediately.',
+        check: 'Ask “Who owns Jam_Main?” and “Who owns BP_PowerDoor?” Check you both give the same answers.',
         visual: [{
           src: 'assets/github-team-guide/09_daily_team_workflow.png',
           caption: 'Hub teaching diagram — the workflow and the critical ownership rule for Unreal binary assets.',

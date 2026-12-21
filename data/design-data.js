@@ -117,7 +117,7 @@ window.UE5_DESIGN_DATA = {
           },
           {
             "title": "Phase 5 — Silent playtest",
-            "where": "Play → hand keyboard/controller to another student → you do not speak",
+            "where": "Press Play and hand the controls to another student. Watch where they go without giving hints.",
             "do": "Watch one full run. Record: first pause, first wrong turn, first place they look for help. Do not explain your intention.",
             "check": "You have three observed behaviours, not “they said it was good”.",
             "troubleshoot": [
@@ -1123,7 +1123,7 @@ window.UE5_DESIGN_DATA = {
         "Is darkness creating tension or merely hiding navigation?",
         "Does fog control information distance deliberately?",
         "Are emissive surfaces helping the composition or flooding GI?",
-        "Does the mood survive on the hardware students will actually use?"
+        "Try the scene on a college PC. Can you still see the lighting changes that create the mood?"
       ],
       "engineNote": "UE5.8 adds a Medium Lumen quality tier aimed at lower-end PCs/handhelds. Current Epic guidance emphasises scalability budgets rather than assuming one high-end lighting setup fits every target.",
       "engineUrl": "https://dev.epicgames.com/documentation/unreal-engine/lumen-performance-guide-for-unreal-engine",
@@ -2315,7 +2315,7 @@ window.UE5_DESIGN_DATA = {
       "build": {
         "title": "Studio Build: Final Environment Pass",
         "duration": "60–90 min",
-        "brief": "Take an existing student environment and improve it through a deliberate critique → fix → test → present cycle.",
+        "brief": "Open an environment you’ve already made. Ask someone to try it, fix one problem they find and show the same view before and after.",
         "phases": [
           "Capture a BEFORE shot and write the three biggest problems.",
           "Do a readability pass: route, focal point, collision, visual noise.",
@@ -7045,7 +7045,7 @@ window.UE5_DESIGN_DATA = {
       "designModule": "materials",
       "duration": "20 min",
       "difficulty": "Intermediate",
-      "summary": "Build a six-layer translucent overdraw test, view it in Shader Complexity, then reduce the overlap so students can see why stacked transparency becomes expensive.",
+      "summary": "Overlap six translucent layers and switch to Shader Complexity. Move the layers apart and compare the colours. Where is the GPU doing more work?",
       "uses": [
         "Translucency",
         "Overdraw",

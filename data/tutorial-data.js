@@ -6,7 +6,7 @@ window.UE5_TUTORIAL_DATA = {
       "id": "movement",
       "title": "Movement & Input",
       "icon": "↗",
-      "description": "Movement mechanics and player input you can drop into prototypes quickly."
+      "description": "Set up player controls and try out new ways to move."
     },
     {
       "id": "interaction",
@@ -30,7 +30,7 @@ window.UE5_TUTORIAL_DATA = {
       "id": "ui",
       "title": "HUD & UI",
       "icon": "▤",
-      "description": "Small UMG recipes for showing useful gameplay information."
+      "description": "Use UMG to show the player information such as health or score."
     },
     {
       "id": "world",
@@ -42,7 +42,7 @@ window.UE5_TUTORIAL_DATA = {
       "id": "ai",
       "title": "AI",
       "icon": "◉",
-      "description": "Small enemy behaviours that build toward proper AI systems."
+      "description": "Give an enemy a patrol route or make it chase the player."
     },
     {
       "id": "data",
@@ -54,7 +54,7 @@ window.UE5_TUTORIAL_DATA = {
       "id": "polish",
       "title": "Polish & Atmosphere",
       "icon": "✧",
-      "description": "Sound, VFX, camera feedback and atmosphere that make prototypes feel intentional."
+      "description": "Show the player what just happened with sound, visual effects and camera movement."
     }
   ],
   "tutorials": [
@@ -257,7 +257,7 @@ window.UE5_TUTORIAL_DATA = {
           "do": "Switch to Class Defaults so you are editing default movement settings.",
           "why": "Jump Max Count is a class-level setting rather than a runtime node chain.",
           "see": "The Details panel now shows Character default properties.",
-          "check": "You are no longer looking at a specific component detail panel."
+          "check": "Check that Details shows the Actor’s settings. If it still shows a component, select the Actor again."
         },
         {
           "title": "Set Jump Max Count to 2",

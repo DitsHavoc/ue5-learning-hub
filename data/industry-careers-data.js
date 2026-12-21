@@ -8,7 +8,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'industry', order: 1, icon: '⌘', title: 'The Industry', slides: '5–39', time: '45–70 min across live delivery',
       question: 'What does the games industry actually look like?',
-      short: 'Follow a real game through the ecosystem, investigate co-development and map the UK clusters where studios grow.',
+      short: 'Pick a game and check its credits. Which studios shared the work? Find out where UK studios are based and why some towns have several.',
       checkpoint: 'Save one credits investigation and one UK cluster finding. The scenario check can be taken before or after; both are needed to complete the chapter.',
       keyIdeas: [
         'A modern game is usually produced by a network of organisations rather than one isolated studio.',
@@ -229,7 +229,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'people', order: 2, icon: '◉', title: 'The People Who Make Games', slides: '40–81', time: '60–90 min across role delivery',
       question: 'What do people actually do inside a development team?',
-      short: 'Explore roles through the problems they solve, the people they collaborate with and the evidence employers expect.',
+      short: 'Pick a job. What problems would you solve, who would you work with and what would an employer want to see?',
       checkpoint: 'Rate at least three roles as DEFINITELY / MAYBE / NOT FOR ME. The scenario check can be taken before or after; both are needed to complete the chapter.',
       keyIdeas: [
         'A job title only becomes useful when you understand responsibility, collaborators, decisions and daily problems.',
@@ -258,7 +258,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'you', order: 3, icon: '◎', title: 'You as a Games Developer', slides: '82–99', time: '35–55 min',
       question: 'What kind of developer are you becoming?',
-      short: 'Separate hard skills from soft skills, test your assumptions against evidence and explore the kinds of problems you genuinely enjoy.',
+      short: 'Compare your technical skills with how you work with others. Find an example of each in a project you’ve enjoyed.',
       checkpoint: 'Complete the work-style reflection, hard/soft skills audit and one piece of peer feedback.',
       keyIdeas: [
         'Hard skills show what you can make or do; soft skills show how you work with people, problems and responsibility.',
@@ -285,7 +285,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'routes', order: 4, icon: '↝', title: 'Careers Are Not Straight Lines', slides: '100–120', time: '40–60 min',
       question: 'How do people actually get into games?',
-      short: 'Predict what happens next in real career stories, then examine the transferable skills that made unusual routes possible.',
+      short: 'Pause at a turning point in someone’s career. Predict their next move, then find out which skills helped them change direction.',
       checkpoint: 'Reveal at least three career stories and save one lesson you can apply to your own route.',
       keyIdeas: [
         'Junior → Mid → Senior → Lead is only one possible route. Careers also move sideways between disciplines, companies and employment types.',
@@ -318,7 +318,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'reality', order: 5, icon: '⌖', title: 'Reality Check', slides: '121–136', time: '45–70 min',
       question: 'Does your idea of yourself match what employers actually want?',
-      short: 'Choose a specific role, compare real employers and vacancies, then turn repeated requirements into a Green / Amber / Red evidence matrix.',
+      short: 'Compare job adverts for the same role. Mark each repeated requirement green, amber or red according to the evidence you have.',
       checkpoint: 'Choose a target role, save three vacancy snapshots and identify one RED requirement that matters.',
       keyIdeas: [
         '“Games Designer”, “Artist” and “Programmer” are too broad for useful career research. Specificity exposes real requirements.',
@@ -347,7 +347,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'prove', order: 6, icon: '◆', title: 'Prove It', slides: '137–157', time: '35–55 min planning + practical build',
       question: 'What evidence can you create next?',
-      short: 'Turn a real employability gap into one focused, finishable portfolio challenge with clear evidence of process and ownership.',
+      short: 'Choose one skill a job advert asks for that you can’t show yet. Plan a small portfolio piece and record which parts you made.',
       checkpoint: 'Choose a targeted portfolio challenge and record exactly which employer requirement it is designed to prove.',
       keyIdeas: [
         'A portfolio is selected evidence, not an archive of everything you have ever made.',
@@ -375,7 +375,7 @@ window.UE5_INDUSTRY_CAREERS_DATA = {
     {
       id: 'plan', order: 7, icon: '★', title: 'My Career Plan', slides: '158–182', time: '35–55 min',
       question: 'What happens next?',
-      short: 'Turn the research, self-audit, vacancies and portfolio challenge into a defensible Level 4 career position and a measurable 6 / 12 / 24-month plan.',
+      short: 'Use your research, job adverts and portfolio work to explain which role suits you. Set goals you can check in 6, 12 and 24 months.',
       checkpoint: 'Save your 6, 12 and 24-month goals and generate your Assignment 1 career summary.',
       keyIdeas: [
         'A useful action plan creates evidence, deadlines and observable outcomes rather than vague intentions.',

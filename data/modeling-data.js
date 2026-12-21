@@ -1,7 +1,7 @@
 window.UE5_MODELING_DATA = {
   "version": "3.38.2",
   "updated": "29 Aug 2026",
-  "philosophy": "Reference first. Plan the object. Block the big forms. Add only geometry that earns its place. Inspect constantly. Make it game ready. Get another human to critique it.",
+  "philosophy": "Start with reference images and block out the main shapes. Check the model from several angles before you add detail. Test it in the engine and ask someone else for feedback.",
   "lessons": [
     {
       "id": "max-orientation",
@@ -271,7 +271,7 @@ window.UE5_MODELING_DATA = {
           "do": "Create three differently sized Boxes. Turn on an appropriate Object Snap and place the corner of one box exactly onto a corner of the box below it. Repeat for the third box. Turn snapping off when finished.",
           "see": "The boxes touch exactly at the intended points rather than hovering or intersecting.",
           "check": "Inspect the join closely in Front and Top views. There should be no tiny gap.",
-          "why": "Snapping teaches precision without asking students to guess coordinates every time.",
+          "why": "Snapping lets you line up the pieces without typing a position for each one.",
           "stuck": [
             "If everything keeps snapping to unwanted points, turn Snaps off, then enable only the snap type you actually need."
           ],
@@ -469,7 +469,7 @@ window.UE5_MODELING_DATA = {
           "do": "Select a single face. Confirm it is the only highlighted face. Move it a small distance outward, then undo.",
           "see": "The face and connected side edges move; the rest of the object remains connected.",
           "check": "Undo and check that the original box is restored with no gap or detached face.",
-          "why": "Polygon editing changes the surrounding topology too. Students need to see that a face is part of a connected surface, not a sticker.",
+          "why": "Move one polygon and watch the faces around it. They share vertices, so changing one face can stretch its neighbours.",
           "stuck": [],
           "warning": "",
           "visual": ""
@@ -2218,7 +2218,7 @@ window.UE5_MODELING_DATA = {
             "Check proportion in Perspective, Front and Side. Fix dimensions now.",
             "Save as Crate_01_Blockout.max."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Primary forms",
@@ -2230,7 +2230,7 @@ window.UE5_MODELING_DATA = {
             "Extrude the inset centre once to make a recess; exit the operation.",
             "Repeat on one side panel only after the first recess passes the wireframe check."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Edge control",
@@ -2242,7 +2242,7 @@ window.UE5_MODELING_DATA = {
             "Toggle Edged Faces off and inspect shading under a grazing light.",
             "Save as Crate_04_Chamfer.max before any further cleanup."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "UV",
@@ -2254,7 +2254,7 @@ window.UE5_MODELING_DATA = {
             "Fix stretching first, then match shell scale, then pack with padding.",
             "Save UV layout and checker screenshots before texturing."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Game ready",
@@ -2266,7 +2266,7 @@ window.UE5_MODELING_DATA = {
             "Import as a Static Mesh in UE5 and open the Static Mesh Editor.",
             "Place three copies. If scale/pivot/UV is wrong, fix Max source and re-export."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Full guidance",
@@ -2416,7 +2416,7 @@ window.UE5_MODELING_DATA = {
             "Choose the lowest count that gives an acceptable round silhouette.",
             "Delete the comparison cylinders and keep the chosen working cylinder."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Profile",
@@ -2427,7 +2427,7 @@ window.UE5_MODELING_DATA = {
             "Use controlled polygon/edge transforms to shape the profile.",
             "Check the side orthographic view after each major change."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Edge finish",
@@ -2438,7 +2438,7 @@ window.UE5_MODELING_DATA = {
             "Apply a small chamfer and compare 1 versus 2 segments on a duplicate.",
             "Keep the lower-cost version if the difference is invisible at intended distance."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "UV/export",
@@ -2449,7 +2449,7 @@ window.UE5_MODELING_DATA = {
             "Checker-test the cylinder body for stretching and density.",
             "Export to UE5 and compare scale beside the crate."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Guided with familiar tools",
@@ -2782,7 +2782,7 @@ window.UE5_MODELING_DATA = {
             "Draw or mark 2–3 large regions in reference before cutting anything.",
             "Use those big regions as the only first-pass inset/extrude shapes."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Depth hierarchy",
@@ -2793,7 +2793,7 @@ window.UE5_MODELING_DATA = {
             "After each operation, inspect the side angle and Edged Faces.",
             "Undo any tiny surface detail that does not improve readability at game distance."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Symmetry / variation",
@@ -2804,7 +2804,7 @@ window.UE5_MODELING_DATA = {
             "Add one deliberate asymmetric detail only after the mirrored base works.",
             "Apply restrained chamfer and verify flat surfaces still shade flat."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Guided checkpoints",
@@ -2948,7 +2948,7 @@ window.UE5_MODELING_DATA = {
             "Check the opening height/width against a known player reference.",
             "Name frame and moving component before detail."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Symmetrical modelling",
@@ -2959,7 +2959,7 @@ window.UE5_MODELING_DATA = {
             "Add Symmetry and confirm the seam is clean.",
             "Keep moving slab separate from static frame so animation logic remains simple."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Pivot test",
@@ -2970,7 +2970,7 @@ window.UE5_MODELING_DATA = {
             "Move pivot to hinge/slide reference point, then turn Affect Pivot Only off.",
             "Test one clean movement/rotation in Max and undo it."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "UE5 test",
@@ -2981,7 +2981,7 @@ window.UE5_MODELING_DATA = {
             "Import to UE5 and place at correct scale.",
             "Test the moving part in an empty level before adding fancy materials/effects."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Reduced prompts",
@@ -3070,7 +3070,7 @@ window.UE5_MODELING_DATA = {
             "Create the straight source piece with a sensible radial segment count.",
             "Do not change diameter between kit pieces."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Three pieces",
@@ -3081,7 +3081,7 @@ window.UE5_MODELING_DATA = {
             "Keep connection ends aligned to the same grid and diameter.",
             "Set pivots where pieces can be rotated/snapped predictably."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Assembly test",
@@ -3092,7 +3092,7 @@ window.UE5_MODELING_DATA = {
             "Build a very different layout B from the same pieces.",
             "If a connection only works after random scaling, fix the source kit dimensions."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Reduced prompts",
@@ -3184,7 +3184,7 @@ window.UE5_MODELING_DATA = {
             "Block out wall, corner, doorway wall, floor and ceiling to exact shared dimensions.",
             "Do not add trim/detail until the pieces assemble cleanly."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Build five core pieces",
@@ -3195,7 +3195,7 @@ window.UE5_MODELING_DATA = {
             "Set pivots to useful grid corners/base locations.",
             "Name every piece with a consistent SM_ prefix and size/role."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Max assembly test",
@@ -3206,7 +3206,7 @@ window.UE5_MODELING_DATA = {
             "Zoom into all joins; fix gaps at source rather than by scaling instances.",
             "Create a second layout to prove reusability."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "UE5 assembly test",
@@ -3217,7 +3217,7 @@ window.UE5_MODELING_DATA = {
             "Enable/use project grid snapping and build two UE5 layouts.",
             "If a piece needs a unique scale correction, return to Max and repair the source."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Production brief",
@@ -3309,7 +3309,7 @@ window.UE5_MODELING_DATA = {
             "Annotate reference into primitives, repeated parts and silhouette-critical features.",
             "List which learned tools are likely appropriate before opening Max."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Blockout approval",
@@ -3320,7 +3320,7 @@ window.UE5_MODELING_DATA = {
             "Compare front/side/perspective silhouette against reference.",
             "Do not begin secondary detail until proportions are approved."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Independent modelling",
@@ -3332,7 +3332,7 @@ window.UE5_MODELING_DATA = {
             "Perform a topology/shading check before UVs.",
             "Explain one modelling decision you changed after inspection."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         },
         {
           "name": "Pipeline proof",
@@ -3344,7 +3344,7 @@ window.UE5_MODELING_DATA = {
             "Export and verify in UE5 at intended scale/camera distance.",
             "Capture final wireframe, UV and engine proof."
           ],
-          "stop": "Do not start the next phase until this phase looks correct in both shaded and edged/wireframe views."
+          "stop": "Check the shape in shaded view, then switch on Edged Faces or Wireframe to inspect the edges. Fix any problems before moving on."
         }
       ],
       "support": "Independent outcome brief",

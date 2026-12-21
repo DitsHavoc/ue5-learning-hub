@@ -17,7 +17,7 @@ window.UE5_MINI_PROJECT_DATA = {
       "title": "Balloon Popper",
       "icon": "◉",
       "level": "Beginner",
-      "description": "Create a playable mouse-controlled target game: prepare a balloon, react to clicks, grow and pop, then tune the rules.",
+      "description": "Make a balloon grow each time you click it. Decide how many clicks it takes to pop.",
       "skills": [
         "Actors",
         "Materials",
@@ -220,7 +220,7 @@ window.UE5_MINI_PROJECT_DATA = {
       "title": "Loops & Spawning",
       "icon": "↻",
       "level": "Beginner → Intermediate",
-      "description": "Learn to replace repeated nodes with a controlled Blueprint For Loop, then spawn a clear pattern of actors.",
+      "description": "Use a For Loop to spawn a pattern of Actors. Change the loop and see how the pattern changes.",
       "skills": [
         "GameMode",
         "SpawnActor",
@@ -355,7 +355,7 @@ window.UE5_MINI_PROJECT_DATA = {
       "title": "Bowling Mini-Game",
       "icon": "⚑",
       "level": "Intermediate",
-      "description": "Build a simple physics bowling game with a lane, pins, ball, Enhanced Input, and player control.",
+      "description": "Build a lane, set up the pins and use Enhanced Input to aim and bowl a physics ball.",
       "skills": [
         "Physics",
         "Enhanced Input",
@@ -576,7 +576,7 @@ window.UE5_MINI_PROJECT_DATA = {
       "title": "Clicker Game & UMG",
       "icon": "▤",
       "level": "Beginner → Intermediate",
-      "description": "Make a complete button-driven clicker: design a UMG widget, show it in game and keep the score synchronised.",
+      "description": "Make a button in UMG and show it in the game. Each click should add one to the score on screen.",
       "skills": [
         "Widget Blueprint",
         "Button events",

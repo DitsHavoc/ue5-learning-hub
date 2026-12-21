@@ -22,9 +22,9 @@ window.UE5_PROJECT_DATA = {
     "Custom theme"
   ],
   "rules": [
-    "Every student builds the same technical spine but can change theme, art and presentation.",
+    "Build the same core mechanics as the rest of the class. Choose your own theme, art and presentation.",
     "A mechanic is not complete until it works inside the student's main game map.",
-    "Students should reuse Blueprint Classes rather than duplicate one-off versions.",
+    "If several objects work the same way, make one Blueprint Class and place instances of it in the level.",
     "Each milestone ends with a playable checkpoint build.",
     "The final game needs a beginning, objective, complication and conclusion."
   ],

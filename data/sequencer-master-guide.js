@@ -21,7 +21,7 @@
   "unrealNextLabel": "Apply Cinematics in Unreal Designer →",
   "duration": "75–100 min",
   "difficulty": "Beginner → Intermediate",
-  "summary": "Create a UE5.8 Level Sequence, animate an Actor, add Cine Cameras and Camera Cuts, keyframe a purposeful camera move, control lens/focus, then export the finished sequence with Movie Render Queue.",
+  "summary": "Animate an Actor in a UE5.8 Level Sequence. Add Cine Cameras and use Camera Cuts to switch between shots. Keyframe a camera move, adjust the lens and focus, then export with Movie Render Queue.",
   "uses": [
     "Sequencer",
     "Level Sequence",

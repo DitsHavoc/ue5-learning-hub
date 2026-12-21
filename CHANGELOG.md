@@ -1,3 +1,11 @@
+## v4.0.1 · Student wording and practical checks · 21 December 2026
+
+- Rewrote the Minesweeper overview, nine stage introductions, task headings and tests. Each of the 73 tasks now stores its visible actions alongside its checks. The original stage IDs, task order and browser progress keys stay the same.
+- Added examples to the Level 4 research task and clearer prompts across the seven project routes. The lesson still takes 100 minutes and asks for at least six annotated examples, three linked decisions and one Teams submission.
+- Revised shared Blueprint help, programming mission summaries, path descriptions, mini-project introductions and selected explanations across Unreal, design, modelling, revision and careers.
+- The first editor lesson now uses explicit notes for each of its eight steps so similar cube names cannot change which instructions appear. Other lessons keep their existing fallback.
+- Browser checks cover the learner journey, navigation, mini-projects and the editor steps. The site tests do not run Unreal Engine.
+
 ## v4.0.0 · Learner navigation and practical work · 21 December 2026
 
 - Home opens the first activity or resumes work. Paths uses existing local progress to find the next activity. Learn remains available for browsing.

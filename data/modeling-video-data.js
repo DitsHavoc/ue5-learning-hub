@@ -5,7 +5,7 @@ window.UE5_MODELING_VIDEOS = {
   folderUrl: 'https://drive.google.com/drive/folders/1MyV_-iYs79ClRzrRk-X1agZL57_Oh91Q',
   groups: [
     {id:'start', title:'Start in Max', kicker:'GET COMFORTABLE • BUILD WITH PRIMITIVES', note:'Learn the interface, basic primitives, parameters and the everyday tools before Editable Poly enters the room.'},
-    {id:'edit-poly', title:'Editable Poly Core', kicker:'VERTICES • EDGES • POLYGONS', note:'Three focused videos for the sub-object modes students will use constantly.'},
+    {id:'edit-poly', title:'Editable Poly Core', kicker:'VERTICES • EDGES • POLYGONS', note:'Watch how the same mesh changes when you edit vertices, edges or polygons.'},
     {id:'modifiers', title:'Modifiers & Repetition', kicker:'BEND • TAPER • NOISE • ARRAY', note:'Use repeatable, non-destructive tools instead of hand-editing the same thing again and again.'},
     {id:'mini-builds', title:'Mini Builds & Materials', kicker:'MAKE SOMETHING • THEN FINISH IT', note:'Apply the tools in small objects before the larger guided assets ask for more judgement.'}
   ],
