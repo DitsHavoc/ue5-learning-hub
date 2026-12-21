@@ -1,8 +1,8 @@
-# UE5 Learning Hub · v4.0.1
+# UE5 Learning Hub · v4.1.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
-The site is static. Serve this folder as the web root. The release keeps the existing lesson and completion keys. Shared learner styles load last in `learner.css`.
+The site is static. Serve this folder as the web root. The release keeps the existing lesson and completion keys. The shared interface loads `studio.css` after `learner.css`. Saved pages and the seven most recent links are local to this browser. Resetting local progress also clears those links. See [sample image credits](assets/samples/README.md).
 
 ### Checks before release
 
@@ -11,6 +11,7 @@ Run both content checks with Node. The browser checks need Playwright Core and a
 ```sh
 node scripts/validate-content-placement.cjs
 node scripts/test-content-placement.cjs
+node scripts/test-studio.cjs
 node scripts/test-learner-flow.cjs
 node scripts/test-path-navigation.cjs
 node scripts/test-mini-projects.cjs

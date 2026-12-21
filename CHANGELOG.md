@@ -1,3 +1,9 @@
+## v4.1.0 · Navigation and Unreal sample projects · 21 December 2026
+
+- Start or resume on Home, open frequent tasks from shortcuts and explore subjects through Unreal sample images. The five core sections keep their existing URLs.
+- Added mobile bottom navigation, a step picker for guided walks, a back-to-top button and a Saved menu with recent pages. Existing completion keys are unchanged.
+- Added browser tests for the new controls and page widths from 320 to 1440 pixels.
+
 ## v4.0.1 · Student wording and practical checks · 21 December 2026
 
 - Rewrote the Minesweeper overview, nine stage introductions, task headings and tests. Each of the 73 tasks now stores its visible actions alongside its checks. The original stage IDs, task order and browser progress keys stay the same.

@@ -21,7 +21,7 @@ const STUDY = window.UE5_STUDY_DATA;
 const BACKEND = window.UE5_BACKEND;
 const SKILL_MISSIONS = window.UE5_SKILL_MISSIONS || {missions:[]};
 const CPP_SKILL_MISSIONS = window.UE5_CPP_SKILL_MISSIONS || {missions:[],planned:[]};
-const HUB_VERSION = '4.0.1';
+const HUB_VERSION = '4.1.0';
 const MINI = window.UE5_MINI_PROJECT_DATA || {projects:[]};
 const MINI_NOTES = window.UE5_MINI_PROJECT_NOTES || {};
 const MINI_UPGRADES = window.UE5_MINI_UPGRADE_DATA || {projects:[]};
@@ -2050,7 +2050,7 @@ function pathsHubPage(){
     ['Game design theory','Study player choices and test them in a prototype.',theory&&{href:'#/theory/'+theory.id,title:theory.title},'#/theory'],
     ['Industry & careers','Explore a job and identify the work to show in your portfolio.',career&&{href:'#/industry-careers/'+career.id,title:career.title},'#/industry-careers']
   ];
-  return `<header class="lh-head"><span class="eyebrow">Paths</span><h1>What would you like to practise?</h1><p>Pick one subject. Each link opens your next activity on this browser. New to Unreal? Start with Unreal essentials.</p></header>
+  return `<header class="lh-head"><span class="eyebrow">Paths</span><h1>Learning paths</h1><p>Pick one subject. Each link opens your next activity on this browser. New to Unreal? Start with Unreal essentials.</p></header>
     <div class="lh-grid">${paths.map(([name,desc,next,all],i)=>`<article class="lh-card"><span class="lh-number">0${i+1}</span><h2>${name}</h2><p>${desc}</p>
       ${next?`<a class="lh-next" href="${esc(next.href)}">${esc(next.title)} →</a>`:'<b>Sequence finished</b>'}
       <a class="lh-secondary" href="${all}">Browse ${name}</a></article>`).join('')}</div>
@@ -2059,7 +2059,7 @@ function pathsHubPage(){
 }
 function learnHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">📚 LEARN • UNDERSTAND THE SUBJECT</span><h1>Which subject do you need help with?</h1><p>Browse a topic here, or use Paths to pick up the next activity.</p></div><a class="button ghost" href="#/paths">Need a full path? →</a></section>
+    <section class="ux-hub-hero"><div><span class="eyebrow">📚 LEARN • UNDERSTAND THE SUBJECT</span><h1>Explore subjects</h1><p>Browse a topic here, or use Paths to pick up the next activity.</p></div><a class="button ghost" href="#/paths">Need a full path? →</a></section>
     <div class="ux-route-grid ux-subject-grid">
       ${uxRouteCard({href:'#/programming',icon:'⌘',kicker:'ENGINE + BLUEPRINTS',title:'Unreal Learning',text:'Building Blocks, core system lessons, Master Guides and practical Unreal applications.',meta:[`${DATA.lessons.length} core lessons`,`${BLOCKS.blocks.filter(b=>b.tier==='core').length} core Building Blocks`],cta:'Learn Unreal →',tone:'unreal'})}
       ${uxRouteCard({href:'#/theory',icon:'◈',kicker:'PLAYERS + SYSTEMS',title:'Game Design Theory',text:'Core loops, agency, meaningful choice, balance, pacing, level readability, prototyping and playtesting.',meta:[`${THEORY.lessons.length} lessons`,'Real game case studies'],cta:'Learn game design →',tone:'theory'})}
@@ -2073,15 +2073,15 @@ function learnHubPage(){
 }
 function buildHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>Make a mechanic or start a project</h1><p>Choose a quick tutorial for one feature or a mini-project for a small playable game.</p></div></section>
+    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>Build a game</h1><p>Choose a quick tutorial for one feature or a mini-project for a small playable game.</p></div></section>
     <div class="ux-route-grid ux-build-grid lh-pair">
-      ${uxRouteCard({href:'#/tutorials',icon:'🛠',kicker:'FASTEST ROUTE',title:'Quick Tutorials',text:'Search by outcome — door, HUD, AI, fog, checkpoint, landscape, Sequencer and more — then follow the exact practical steps.',meta:[`${(TOOLS.families||[]).length} recipe families`,`${TOOLS.tutorials.filter(t=>!t.libraryHidden).length} builds`],cta:'Find a tutorial →',tone:'build'})}
+      ${uxRouteCard({href:'#/tutorials',icon:'🛠',kicker:'FASTEST ROUTE',title:'Quick Tutorials',text:'Find a guide for the feature you need, from doors and checkpoints to fog and lighting.',meta:[`${(TOOLS.families||[]).length} recipe families`,`${TOOLS.tutorials.filter(t=>!t.libraryHidden).length} builds`],cta:'Find a tutorial →',tone:'build'})}
       ${uxRouteCard({href:'#/mini-projects',icon:'◉',kicker:'PROJECT-LED PRACTICE',title:'Mini-Projects',text:'Follow four full builds — Balloon Popper, Loops & Spawning, Bowling and Clicker — with staged walkthroughs and local progress.',meta:['4 projects','16 guided stages'],cta:'Choose a mini-project →',tone:'build'})}
     </div><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/unreal-designer',icon:'⚙',kicker:'THEORY → ENGINE',title:'Unreal Designer',text:'Turn design ideas into playable Unreal work with focused engine tasks, testing and evidence.',meta:[`${UNREAL_DESIGNER.tracks.length} live tracks`,'Build → test → prove'],cta:'Apply design in Unreal →',tone:'design'})}
       ${uxRouteCard({href:'#/challenges',icon:'🔥',kicker:'INDEPENDENT PRACTICE',title:'Challenge Board',text:'Combine familiar tools to solve a new problem on your own.',meta:['Unreal • design • 3D','Practice, not first explanation'],cta:'Take a challenge →',tone:'challenge'})}
       ${uxRouteCard({href:'#/level4',icon:'◆',kicker:'BIGGER OUTCOME',title:'Level 4 Specialist Projects',text:'Choose one substantial specialist task and work through a staged production route toward portfolio evidence.',meta:['Art • audio • cinematic • code','Choose one'],cta:'Choose specialist project →',tone:'level4'})}
-      ${uxRouteCard({href:'#/resources',icon:'🧰',kicker:'ASSETS + REFERENCE',title:'Resource Library',text:'Find useful assets, sound, textures, level explorers and professional reference without random-tab hunting.',meta:[`${DESIGN.resources.length} curated resources`,'Licences/context labelled'],cta:'Find resources →',tone:'resource'})}
+      ${uxRouteCard({href:'#/resources',icon:'🧰',kicker:'ASSETS + REFERENCE',title:'Resource Library',text:'Find assets, sounds, textures and examples from published games.',meta:[`${DESIGN.resources.length} curated resources`,'Licences/context labelled'],cta:'Find resources →',tone:'resource'})}
     </div>
     <details class="lh-fold"><summary>Longer Unreal workflows</summary><div class="lh-list">${unrealMasterGuides().map(g=>`<a href="#/tutorial/${g.id}">${esc(g.title)} →</a>`).join('')}</div></details>
   </div>`;
@@ -2404,7 +2404,7 @@ function studyHubPage(){
   return `<div class="ux-hub-shell">
     <section class="ux-hub-hero"><div><span class="eyebrow">Study</span><h1>Homework or revision?</h1><p>Open a task to see what to bring back, or practise with a quiz.</p></div></section>
     <div class="ux-route-grid ux-study-grid lh-pair">
-      ${uxRouteCard({href:'#/homework',icon:'⌂',kicker:'SET WORK / HOME',title:'Homework',text:'Systems Detective missions, research/watch tasks and college-PC follow-ups with clear stages and Teams-ready copy.',meta:['Home-friendly routes','Bring-back evidence'],cta:'Open Homework →',tone:'homework'})}
+      ${uxRouteCard({href:'#/homework',icon:'⌂',kicker:'SET WORK / HOME',title:'Homework',text:'Find a task you can do at home or on a college PC and copy the link for Teams.',meta:['Home-friendly routes','Bring-back evidence'],cta:'Open Homework →',tone:'homework'})}
       ${uxRouteCard({href:'#/revision',icon:'↻',kicker:'TEST RECALL',title:'Revision Quizzes',text:'Focused or mixed checks across Unreal, design, industry and 3D. Use them after learning the idea.',meta:['Find weak areas','Jump back to learning'],cta:'Start revision →',tone:'revision'})}
     </div><h2>Look something up</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/blocks',icon:'🧱',kicker:'EXPLAIN ONE TERM',title:'Building Blocks',text:'Short explanations for Unreal terms such as Interfaces, Structs, NavMesh, AnimBP and more.',meta:['3–8 minute explanations','Return to your build'],cta:'Explain a term →',tone:'blocks'})}
@@ -2430,33 +2430,26 @@ function dashboard(){
   const coreDone=last?.href.startsWith('#/lesson/')&&state.completed.includes(last.href.split('/')[2]);
   const work=coreDone?null:last,fresh=!last&&!completedLessons().length;
   const target=work||next||{href:'#/build',title:'Choose your next build'};
-  const areas=[
-    ['paths','Paths','Follow a subject in order.'],
-    ['learn','Learn','Browse lessons and examples.'],
-    ['build','Build','Make a game or fix a mechanic.'],
-    ['study','Study','Find homework, revision and help.'],
-    ['level4','Level 4','Work on a specialist brief.']
+  const {icon,quick}=Studio;
+  const showcases=[
+    ['lyra1','Lyra','Blueprints & gameplay','programming'],
+    ['city1','City Sample','Level design','design/world-design'],
+    ['valley1','Valley of the Ancient','Cinematics','tutorial/sequencer-master-guide']
   ];
-  return `<section class="lh-hero"><div><span class="eyebrow">${fresh?'Your first Unreal lesson':work?'Last opened on this browser':'Up next'}</span>
+  return `<section class="lh-hero st-hero"><div class="st-intro">
+    <span class="st-kicker">${fresh?'Unreal foundations':work?'Continue learning':'Up next'}</span>
     <h1>${fresh?'Build your first test level':esc(target.title)}</h1>
-    <p>${fresh?'Open a Third Person project, place three cubes and press Play to test the layout. Allow about 25 minutes.':'Keep your project files and evidence in the location your teacher has specified. Submit assessed work through Teams.'}</p>
-    <div class="lh-actions"><a class="button primary" href="${esc(target.href)}">${fresh?'Start lesson 1':work?'Resume activity':'Open next activity'} →</a>
-    ${fresh?'<a href="#/paths">Choose another path</a>':placeButton(target.href,target.title)}</div></div>
-    <svg viewBox="0 0 350 250" aria-hidden="true" fill="none">
-      <defs>
-        <pattern id="lh-grid" width="48" height="26" patternUnits="userSpaceOnUse"><path d="M0 13 24 0 48 13 24 26Z" stroke="#75c8ea" opacity=".32"/></pattern>
-        <g id="lh-box" stroke-linejoin="round"><path d="M0 0 48 26 48 82 0 56Z" fill="#266692"/><path d="M48 26 96 0 96 56 48 82Z" fill="#153856"/><path d="M0 0 48 -26 96 0 48 26Z" fill="#579bc6"/></g>
-      </defs>
-      <path fill="url(#lh-grid)" d="M0 130 176 35 350 130 176 240Z"/>
-      <g stroke="#a9e6ff"><use href="#lh-box" x="120" y="35"/><use href="#lh-box" x="48" y="100"/><use href="#lh-box" x="192" y="113"/></g>
-      <path d="M187 111 240 82 293 111V172L240 201 187 172Z M187 111 240 140 293 111M240 140V201" stroke="#ffc369" stroke-width="2"/>
-      <path d="M240 113V31m0 82 68 37m-68-37-66 36" stroke="#fff" stroke-dasharray="4 4"/>
-      <circle cx="240" cy="113" r="4" fill="white"/>
-    </svg></section>
-    <p class="lh-note">Progress stays in this browser. A copied link opens the activity on another PC. It won’t transfer ticks or project files.</p>
-    <section class="lh-head"><h2>Explore the Hub</h2></section>
-    <div class="lh-areas">${areas.map(([id,label,text],i)=>`<a class="lh-card" href="#/${id}"><span class="lh-number">0${i+1} ↗</span><h2>${label}</h2><p>${text}</p></a>`).join('')}</div>
-    <nav class="lh-links" aria-label="Shortcuts"><a href="#/tutorials">Quick tutorials</a><a href="#/mini-projects">Mini-projects</a><a href="#/homework">Homework</a><a href="#/revision">Revision quizzes</a><a href="cheatsheet.html">Keyboard shortcuts</a></nav>`;
+    <p>${fresh?'Place three cubes in a Third Person level, then press Play to test your layout.':'Pick up where you left off on this browser. Keep your project files and evidence saved separately.'}</p>
+    ${fresh?'<div class="st-duration">'+icon('time')+'25 min <span>·</span> Beginner <span>·</span> Lesson 1</div>':''}
+    <div class="lh-actions"><a class="button primary" href="${esc(target.href)}">${fresh?'Start lesson':work?'Resume activity':'Open next activity'} ${icon('arrow')}</a>
+    ${fresh?'<a href="#/paths">Browse paths</a>':placeButton(target.href,target.title)}</div>
+    </div><a class="st-credit" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/electric-dreams-environment-in-unreal-engine" target="_blank" rel="noopener">Electric Dreams · Epic Games ${icon('link')}</a></section>
+    <section class="st-group"><h2>Quick access</h2>
+    <div class="st-quick">${quick.map(([url,id,title])=>`<a href="#/${url}">${icon(id)}<span>${title}</span>${icon('arrow')}</a>`).join('')}</div></section>
+    <section class="st-group"><div class="st-heading"><h2>Explore subjects</h2><a href="#/learn">All subjects ${icon('arrow')}</a></div>
+    <div class="st-features">${showcases.map(([src,game,label,url])=>`<a href="#/${url}"><img src="assets/samples/${src}.webp" alt="" /><span>${game} · Epic Games</span><strong>${label}${icon('arrow')}</strong></a>`).join('')}</div></section>
+    <p class="lh-note">Progress and saved pages stay in this browser. A copied link opens the activity on another PC without transferring ticks or files.</p>`;
+
 }
 function decodePart(s){
   try{return decodeURIComponent(s)}catch{return ''}
@@ -4325,7 +4318,7 @@ function level4SpecialistHub(){
   const data=window.LEVEL4_SPECIALIST_PROJECTS;
   if(!data)return `<div class="empty">Level 4 project data could not load.</div>`;
   return `<div class="level4-shell">
-    <section class="level4-hero"><div class="level4-kicker">${esc(data.intro.kicker)}</div><h1>Choose one portfolio project</h1><p>Still deciding? Start with research. If you already know your specialism, choose a brief below.</p></section>
+    <section class="level4-hero"><div class="level4-kicker">${esc(data.intro.kicker)}</div><h1>Specialist projects</h1><p>Still deciding? Start with research. If you already know your specialism, choose a brief below.</p></section>
     <section class="level4-section"><div class="level4-section-head"><div><h2>Research before you build</h2><p>In this 100-minute lesson, you’ll study one feature in a game and use what you find to plan your own work.</p></div></div><div class="level4-game-ref-grid"><a href="#/level4/research"><strong>Game Development Research — Play, Analyse, Plan</strong><span>Choose one or two specialisms, annotate at least six examples and sketch or describe your idea.</span><em>Open the research task →</em></a></div></section>
     <section class="level4-choice-grid">${data.projects.map(p=>`<a class="level4-choice" href="${p.href||`#/level4/${p.id}`}"><div class="icon">${p.icon}</div><h2>${esc(p.title)}</h2><div class="role">${esc(p.role)} · ${esc(p.time)}</div><p>${esc(p.strap)}</p><div class="go">Open pathway →</div></a>`).join('')}</section>
   </div>`;
@@ -4544,6 +4537,7 @@ function route(options={}){
   app.focus({preventScroll:true});
   updateMenu(false);
   prepareLearnerView(app,parts,currentHash);
+  Studio.refresh(app,parts,currentHash);
 
   
   if(parts[0]==='lesson'&&BACKEND.user)loadComments(parts[1]);
@@ -5984,14 +5978,16 @@ function setupSearch(){
   });
 }
 
+for(const id of ['#st-close-menu','#st-shade'])$(id).onclick=()=>{updateMenu(false);$('#menuButton').focus()};
+$('#sidebar').addEventListener('click',e=>{if(e.target.closest('a')?.hash===location.hash)updateMenu(false)});
 $('#menuButton').addEventListener('click',()=>updateMenu(!$('#sidebar').classList.contains('open')));
 window.addEventListener('resize',()=>{if(!$('#menuButton').offsetWidth||!$('#sidebar').classList.contains('open'))updateMenu(false)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#sidebar').classList.contains('open')){updateMenu(false);$('#menuButton').focus()}
 });
 $('#resetProgress').addEventListener('click',()=>{
-  if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes and your resume link on this browser? This cannot be undone.'))return;
-  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
+  if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes, saved pages, recent pages and your resume link on this browser? This cannot be undone.'))return;
+  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
   history.replaceState({},'','#/');
   location.reload();
 });

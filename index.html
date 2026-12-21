@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="skill-missions.css?v=3.60.0">
   <link rel="stylesheet" href="ux-overhaul.css?v=3.61.0">
   <link rel="stylesheet" href="learner.css?v=4.0.0">
+  <link rel="stylesheet" href="studio.css?v=4.1.0">
 </head>
 <body>
   <div id="bootError" class="boot-error" hidden>
@@ -33,18 +34,24 @@
     <span>Refresh the page. If this remains visible, check the uploaded data and JavaScript files.</span>
   </div>
 
+  <a href="#app" class="st-skip">Skip to content</a>
+  <dialog id="st-dialog" aria-labelledby="st-title"></dialog>
+
+  <nav id="st-dock" aria-label="Main sections"></nav>
+  <button type="button" id="st-up" aria-label="Back to top" hidden></button>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
+      <button type="button" id="st-close-menu" aria-label="Close menu">×</button>
       <a class="brand" href="#/">
-        <span class="brand-orbit"><span>U</span></span>
-        <span class="brand-copy"><strong>UE5</strong><small>Learning Hub</small></span>
+        <svg class="st-logo" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path fill="#53efd2" d="M20 0 39 10 20 21 1 10Z"/><path fill="#23bda9" d="M1 14 18 24v19L1 33Z"/><path fill="#85f9d8" d="m39 14-17 10v19l17-10Z"/></svg>
+        <span class="brand-copy"><strong>UE5 <i>Hub</i></strong><small>Learning Hub</small></span>
       </a>
 
       <nav class="nav ux-nav" id="mainNav">
         <a href="#/" data-route="home" class="ux-nav-home">⌂ <span>Home</span></a>
         <a href="#/classes" data-route="classes" id="classesNav" class="classes-nav" hidden>🏫 <span id="classesNavLabel">Classes</span><small id="classesNavSub">Students • codes • progress</small></a>
 
-        <div class="nav-heading">Choose what you need</div>
+        <div class="nav-heading">Workspace</div>
         <a href="#/paths" data-route="paths" class="ux-nav-primary">🧭 <span>Paths</span><small>Follow a clear route</small></a>
         <a href="#/learn" data-route="learn" class="ux-nav-primary">📚 <span>Learn</span><small>Understand a subject</small></a>
         <a href="#/build" data-route="build" class="ux-nav-primary">🛠 <span>Build</span><small>Tutorials • challenges • apply</small></a>
@@ -70,18 +77,18 @@
         <a href="#/requests" data-route="requests" class="project-nav" style="display:none" aria-hidden="true">✦ <span>Feature Requests</span></a>
         <a href="#/teacher" data-route="teacher" id="teacherNav" hidden style="display:none" aria-hidden="true">▣ <span>Teacher</span></a>
       </nav>
-    </aside>
+    </aside><div id="st-shade"></div>
 
     <div class="page">
       <header class="topbar">
         <button class="icon-button mobile-only" id="menuButton" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰</button>
         <div class="global-search">
           <span>⌕</span>
-          <input id="globalSearch" aria-label="Search the Learning Hub" aria-controls="searchPanel" type="search" placeholder="Search a tutorial, path, system, term or task…">
+          <input id="globalSearch" aria-label="Search the Learning Hub" aria-controls="searchPanel" type="search" placeholder="Search the Hub">
           <kbd>/</kbd>
           <div class="search-panel" id="searchPanel" hidden></div>
         </div>
-        <div class="top-status">
+        <button type="button" id="st-library" aria-haspopup="dialog" aria-label="Saved and recent pages"></button><div class="top-status">
           <span>Core lessons <b id="topDone">0</b>/20</span>
         </div>
         <button class="notification-button" id="notificationButton" data-action="open-progress" title="Notifications" style="display:none" aria-hidden="true">🔔 <b id="notificationCount" hidden>0</b></button>
@@ -93,7 +100,7 @@
       <main id="app" tabindex="-1"></main>
 
       <footer>
-        <span>Learn Unreal → understand game design → build worlds & assets → practise skills → stay current with the games industry</span><small class="epic-disclaimer">Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</small><small class="epic-disclaimer">Selected game screenshots are used as visual references for educational analysis and remain copyright of their respective owners. UE5 Learning Hub is unofficial and is not endorsed by the referenced game publishers.</small>
+        <span>UE5 Learning Hub · Games Development</span><small class="epic-disclaimer">Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</small><small class="epic-disclaimer">Selected game screenshots are used as visual references for educational analysis and remain copyright of their respective owners. UE5 Learning Hub is unofficial and is not endorsed by the referenced game publishers.</small>
         <button id="resetProgress" class="link-button">Reset local progress</button>
       </footer>
     </div>
@@ -160,7 +167,8 @@
   <script src="data/mini-projects-upgrades-data.js?v=4.0.1"></script>
   <script src="data/mini-projects-upgrade-help.js?v=4.0.1"></script>
   <script src="data/minesweeper-guide-data.js?v=4.0.1"></script>
-  <script src="app.js?v=4.0.1"></script>
+  <script src="studio.js?v=4.1.0"></script>
+  <script src="app.js?v=4.1.0"></script>
   <script src="roster-controls.js?v=3.61.2"></script>
   <script src="journey-cleanup.js?v=4.0.0"></script>
   <script src="signup-feedback.js?v=4.0.0"></script>
