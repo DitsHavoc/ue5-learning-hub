@@ -1,3 +1,8 @@
+## v4.10.0 · Install on phones · 22 December 2026
+
+- Added Home buttons for Android and iPhone. Android can use the browser install prompt when available. The manual steps include Chrome and Safari. Desktop instructions include a QR code.
+- Standalone mode hides the buttons. Browser tests cover both help dialogs, simulated install decisions, QR display and standalone mode. Physical device installation remains unverified.
+
 ## v4.9.0 · Blueprint Library access · 22 December 2026
 
 - Moved the shared Blueprint Library link out of More & reference to sit directly below Home. Added Library to the mobile dock, including the standalone cheat sheet and Blueprint Checks. The five learning areas and existing library URLs are unchanged.

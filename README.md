@@ -1,8 +1,12 @@
-# UE5 Learning Hub · v4.9.0
+# UE5 Learning Hub · v4.10.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
 The site is static. Serve this folder as the web root. The release keeps the existing lesson and completion keys. The shared interface loads `studio.css` after `learner.css`. Saved pages and the seven most recent links are local to this browser. Resetting local progress also clears those links. See [sample image credits](assets/samples/README.md).
+
+### Phone installation
+
+Home offers Android and iPhone web app installation under Blueprint Library. Android uses an available browser prompt or provides Chrome instructions. iPhone opens Safari instructions. Desktop users can scan the QR code for https://ue5-learning-hub.onrender.com/ and should regenerate it if the domain changes. The Hub still needs internet access. Browser storage is local.
 
 ### Blueprint Library
 
@@ -26,6 +30,7 @@ Run both content checks with Node. The browser checks need Playwright Core and a
 node scripts/validate-content-placement.cjs
 node scripts/test-content-placement.cjs
 node scripts/test-studio.cjs
+node scripts/test-install.cjs
 node scripts/test-walkthrough.cjs
 node scripts/test-practice.cjs
 node scripts/build-function-library.cjs --check

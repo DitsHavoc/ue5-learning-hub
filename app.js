@@ -2451,6 +2451,7 @@ function dashboard(){
     ${fresh?'<a href="#/paths">Browse paths</a>':placeButton(target.href,target.title)}</div>
     </div><a class="st-credit" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/electric-dreams-environment-in-unreal-engine" target="_blank" rel="noopener">Electric Dreams · Epic Games ${icon('link')}</a></section>
     ${blueprintLaunch()}
+    ${HubInstall.home()}
     <section class="st-group"><h2>Quick access</h2>
     <div class="st-quick">${quick.map(([url,id,title])=>`<a href="#/${url}">${icon(id)}<span>${title}</span>${icon('arrow')}</a>`).join('')}</div></section>
     <section class="st-group"><div class="st-heading"><h2>Explore subjects</h2><a href="#/learn">All subjects ${icon('arrow')}</a></div>
