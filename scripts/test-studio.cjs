@@ -23,13 +23,36 @@ async function test(browser,width){
   await page.goto(origin+'#/');
   await get('.st-hero').waitFor();
   await checkWidth();
-  const refs=['#/news','#/resources','#/snippets','#/glossary','cheatsheet.html','blueprint-checks.html'];
+  const refs=['#/news','#/resources','#/glossary','cheatsheet.html','blueprint-checks.html'];
   for(const selector of ['.st-references','.st-reference-grid']){
     const links=get(selector+' a:visible');
     assert.deepEqual(await links.evaluateAll(items=>items.map(a=>a.getAttribute('href'))),refs);
     assert.equal(await get('details '+selector).count(),0);
   }
   assert(await get('.st-features img').evaluateAll(a=>a.length===3&&a.every(i=>i.naturalWidth>0)));
+  assert.equal(await get('#mainNav .ux-nav-home + a[href="#/snippets"]').count(),1);
+  assert.equal(await get('#mainNav a[href="#/snippets"]').count(),1);
+  assert.equal(await get('#st-dock a').count(),7);
+  assert(await get('.st-hero + .st-blueprints').isVisible());
+  await get('.st-bp-routes a[href="#/snippets/functions"]').click();
+  await get('#bl .bl-native').waitFor({state:'attached'});
+  assert.equal(await get('#st-dock a[aria-current]').getAttribute('href'),'#/snippets');
+  assert.equal(await get('#mainNav a.active').getAttribute('href'),'#/snippets');
+  assert(await get('.bl-tabs b').first().evaluate(e=>e.offsetHeight<33));
+  await checkWidth();
+  if(width<=760){
+    assert(await get('#st-dock a').evaluateAll(items=>items.every(a=>a.clientWidth>=44&&a.scrollWidth<=a.clientWidth+1)));
+    await get('#st-dock a[href="#/snippets"]').click();
+  }else await get('#mainNav .snippet-nav').click();
+  await get('#app[data-screen="snippets"] #bl-results').waitFor();
+  await get('#bl-results a[href="#/snippets/hub/line-trace-gun"]').click();
+  await get('#bl-graph').waitFor();
+  assert.equal(await get('#st-dock a[aria-current]').getAttribute('href'),'#/snippets');
+  await page.goto(origin+'#/build');
+  await get('.st-bp-routes a[href="#/snippets"]').click();
+  await get('#bl-results').waitFor();
+  await page.goto(origin+'#/');
+  await get('.st-hero').waitFor();
   if(width<=760){
     await get('#menuButton').click();
     await get('#st-close-menu').click();
@@ -67,7 +90,9 @@ async function test(browser,width){
     await page.goto(origin+file+'.html');
     await get('.standalone-nav a.active').waitFor({state:'attached'});
     assert.equal(await get('.standalone-nav a.active').getAttribute('href'),file+'.html');
-    assert.equal(await get('#st-dock a').count(),6);
+    assert.equal(await get('#st-dock a').count(),7);
+    assert.equal(await get('#st-dock a[href="index.html#/snippets"]').count(),1);
+    assert.equal(await get('.standalone-nav a[href="index.html#/snippets"]').count(),1);
     if(width<=820){
       await get('.standalone-menu').click();
       await get('#st-close-menu').click();

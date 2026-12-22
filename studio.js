@@ -3,7 +3,7 @@ const Studio = (() => {
  const paths={
  news:'M5 20h14V4H5zM9 8h6M9 12h6M9 16h3',
  resources:'M2 6h8l2 2h10v12H2zM2 11h20',
- snippets:'M8 8h12v13H8zM5 16H3V3h12v2',
+ snippets:'M2 3h8v6H2zM14 15h8v6h-8zM10 6h6a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h6',
  glossary:'M5 3h14v18H5a2 2 0 0 1 0-4h14M3 19V5a2 2 0 0 1 2-2M9 7h6M9 11h4',
  checks:'M5 4h14v16H5zM8 12l3 3 5-6',
  home:'M3 10 12 3l9 7v11h-6v-7H9v7H3z',
@@ -72,9 +72,9 @@ const Studio = (() => {
   show();(dialog.querySelector(toggle?'.st-toggle':'[data-drop]')||dialog.querySelector('[data-close]')).focus();
  };
  const dock=document.querySelector('#st-dock');
- dock.innerHTML=['home','paths','learn','build','study','level4'].map(id=>{
+ dock.innerHTML=['home','paths','learn','build','snippets','study','level4'].map(id=>{
   const a=nav.querySelector('[data-route="'+id+'"]');
-  return '<a href="'+a.hash+'">'+icon(id)+'<span>'+a.querySelector('span').textContent+'</span></a>';
+  return '<a href="'+a.hash+'"'+(id==='snippets'?' aria-label="Blueprint Library"':'')+'>'+icon(id)+'<span>'+(id==='snippets'?'Library':a.querySelector('span').textContent)+'</span></a>';
  }).join('');
  const top=document.querySelector('#st-up');
  top.innerHTML=icon('up');

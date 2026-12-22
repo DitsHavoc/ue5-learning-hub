@@ -2065,13 +2065,25 @@ function learnHubPage(){
 
   </div>`;
 }
+function blueprintLaunch(){
+  const {icon}=Studio;
+  return `<section class="st-blueprints" aria-label="Blueprint Library">
+    <div class="st-bp-title">${icon('snippets')}<div><h2><a href="#/snippets">Blueprint Library</a></h2>
+    <p>Preview, customise and copy into Unreal.</p></div></div>
+    <div class="st-bp-routes">
+      <a href="#/snippets"><span>Game mechanics</span><b>${window.HUB_MECHANICS.length}</b>${icon('arrow')}</a>
+      <a href="#/snippets/functions"><span>Functions</span><b>${window.HUB_FUNCTIONS.length}</b>${icon('arrow')}</a>
+    </div>
+  </section>`;
+}
 function buildHubPage(){
   return `<div class="ux-hub-shell">
-    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>Build a game</h1><p>Choose a quick tutorial for one feature or a mini-project for a small playable game.</p></div></section>
+    <section class="ux-hub-hero"><div><span class="eyebrow">🛠 BUILD • MAKE SOMETHING WORK</span><h1>Build a game</h1><p>Copy a Blueprint, follow a tutorial or make a small playable game.</p></div></section>
+    ${blueprintLaunch()}
     <div class="ux-route-grid ux-build-grid lh-pair">
       ${uxRouteCard({href:'#/tutorials',icon:'🛠',kicker:'FASTEST ROUTE',title:'Quick Tutorials',text:'Find a guide for the feature you need, from doors and checkpoints to fog and lighting.',meta:[`${(TOOLS.families||[]).length} recipe families`,`${TOOLS.tutorials.filter(t=>!t.libraryHidden).length} builds`],cta:'Find a tutorial →',tone:'build'})}
       ${uxRouteCard({href:'#/mini-projects',icon:'◉',kicker:'PROJECT-LED PRACTICE',title:'Mini-Projects',text:'Follow four full builds — Balloon Popper, Loops & Spawning, Bowling and Clicker — with staged walkthroughs and local progress.',meta:['4 projects','16 guided stages'],cta:'Choose a mini-project →',tone:'build'})}
-    </div><section class="ux-hub-secondary"><div><span class="eyebrow">COPY AND TEST</span><h2>Blueprint Library</h2><p>Preview a graph, change its inputs or share a class submission.</p></div><a class="button primary" href="#/snippets">Browse Blueprints →</a></section><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
+    </div><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/unreal-designer',icon:'⚙',kicker:'THEORY → ENGINE',title:'Unreal Designer',text:'Turn design ideas into playable Unreal work with focused engine tasks, testing and evidence.',meta:[`${UNREAL_DESIGNER.tracks.length} live tracks`,'Build → test → prove'],cta:'Apply design in Unreal →',tone:'design'})}
       ${uxRouteCard({href:'#/challenges',icon:'🔥',kicker:'INDEPENDENT PRACTICE',title:'Challenge Board',text:'Combine familiar tools to solve a new problem on your own.',meta:['Unreal • design • 3D','Practice, not first explanation'],cta:'Take a challenge →',tone:'challenge'})}
       ${uxRouteCard({href:'#/level4',icon:'◆',kicker:'BIGGER OUTCOME',title:'Level 4 Specialist Projects',text:'Choose one substantial specialist task and work through a staged production route toward portfolio evidence.',meta:['Art • audio • cinematic • code','Choose one'],cta:'Choose specialist project →',tone:'level4'})}
@@ -2438,6 +2450,7 @@ function dashboard(){
     <div class="lh-actions"><a class="button primary" href="${esc(target.href)}">${fresh?'Start lesson':work?'Resume activity':'Open next activity'} ${icon('arrow')}</a>
     ${fresh?'<a href="#/paths">Browse paths</a>':placeButton(target.href,target.title)}</div>
     </div><a class="st-credit" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/electric-dreams-environment-in-unreal-engine" target="_blank" rel="noopener">Electric Dreams · Epic Games ${icon('link')}</a></section>
+    ${blueprintLaunch()}
     <section class="st-group"><h2>Quick access</h2>
     <div class="st-quick">${quick.map(([url,id,title])=>`<a href="#/${url}">${icon(id)}<span>${title}</span>${icon('arrow')}</a>`).join('')}</div></section>
     <section class="st-group"><div class="st-heading"><h2>Explore subjects</h2><a href="#/learn">All subjects ${icon('arrow')}</a></div>
@@ -4552,7 +4565,7 @@ function activate(key){
     pathways:'paths',
     programming:'learn',theory:'learn','industry-careers':'learn',design:'learn',modeling:'learn',sculpt:'learn',
     tutorials:'build','unreal-designer':'build',challenges:'build',critique:'build',
-    blocks:'study',homework:'study',revision:'study',glossary:'study',snippets:'study'
+    blocks:'study',homework:'study',revision:'study',glossary:'study'
   };
   const target=hubMap[key]||key;
   const a=$(`[data-route="${target}"]`);

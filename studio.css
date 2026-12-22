@@ -194,7 +194,7 @@ body .standalone-main :is(section,article){border-radius:14px!important}
  body .global-search kbd,#st-library span{display:none!important}
  body .global-search #searchPanel{position:fixed!important;top:57px!important;right:8px!important;left:8px!important;width:auto!important;max-height:62dvh!important}
  body .topbar:has(#globalSearch:focus){backdrop-filter:none}
- #st-dock{position:fixed;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(6,1fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#111822fa;border-top:1px solid #344050;z-index:900}
+ #st-dock{position:fixed;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:#111822fa;border-top:1px solid #344050;z-index:900}
  #st-dock a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#afbed1;text-decoration:none;min-height:50px;font-size:11px;font-weight:600;border-radius:9px}
  #st-dock a[aria-current]{color:var(--st-key);background:#183533}
  #st-up{bottom:calc(76px + env(safe-area-inset-bottom));right:10px}
@@ -451,3 +451,36 @@ body #app .wt-done .flow-step-number{background:#214e49!important;color:#86f4d8!
 #app .wt-range output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;color:#82f5dd}
 #app .flow-guide-step .flow-where{padding:10px 13px!important;line-height:1.55;overflow-wrap:anywhere}
 #app .flow-where b{color:#85efd9;margin-right:6px}
+/* The library stays within reach while students move between learning areas. */
+body #mainNav a.snippet-nav:not([hidden]):not([aria-hidden=true]),body .standalone-nav a[href="index.html#/snippets"]{border:1px solid #30535e!important;background:#142731!important;color:#c6f7f0!important}
+body #mainNav a.snippet-nav:not([hidden]):is(.active,:hover),body .standalone-nav a[href="index.html#/snippets"]:hover{background:#194540!important;color:#8affea!important}
+#mainNav .snippet-nav .st-icon,.standalone-nav a[href="index.html#/snippets"] .st-icon{color:var(--st-key)}
+body #app .st-blueprints{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:20px 22px;margin:20px 0;border:1px solid #335563;border-radius:16px;background:linear-gradient(102deg,#122e35 8%,#142633cc 58%,#1c2541b8),radial-gradient(#65818e 1px,transparent 1.25px) 0 0/15px 15px,#101b28;container-type:inline-size}
+#app .st-bp-title{display:flex;align-items:center;gap:15px}
+body #app .st-bp-title>.st-icon{color:#65ebd5;width:48px!important;height:48px!important;padding:10px;border-radius:13px;background:#1b4449;flex:none}
+body #app .st-bp-title h2{font-size:22px!important;line-height:1.25!important;margin:0!important}
+body #app .st-bp-title p{font-size:14px!important;color:#bbd3de!important;margin:4px 0 0!important}
+body #app .st-blueprints a{color:#f6ffff!important;text-decoration:none}
+#app .st-bp-routes{display:flex;flex-wrap:wrap;gap:10px}
+body #app .st-bp-routes a{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;min-height:48px;background:#10282e;border:1px solid #43766e;border-radius:11px;font-size:15px;font-weight:650}
+#app .st-bp-routes b{color:#74efdb;font:700 13px/1.4 monospace}
+#app .st-bp-routes a:last-child{background:#20283e;border-color:#4d5680}
+#app .st-bp-routes a:last-child b{color:#b9c3ff}
+body #app .st-bp-routes a:hover{border-color:#80eeda;background:#213f49}
+body #app .st-bp-title a:hover{text-decoration:underline}
+body #app .st-blueprints a:focus-visible{outline:3px solid #ffd386;outline-offset:3px}
+@container(max-width:740px){
+ #app .st-bp-routes{width:100%;display:grid;grid-template-columns:1.2fr 1fr}
+ body #app .st-bp-routes a{padding:9px;gap:7px;font-size:14px}
+}
+@container(max-width:390px){
+ #app .st-bp-routes .st-icon{display:none!important}
+ body #app .st-bp-routes a{padding:7px 3px;gap:5px;font-size:13px;text-align:center}
+ body #app .st-bp-title h2{font-size:19px!important}
+ body #app .st-bp-title p{font-size:13px!important}
+ body #app .st-bp-title>.st-icon{width:38px!important;height:38px!important;padding:7px}
+}
+@media(max-width:760px){
+ body #app .st-blueprints{padding:15px;margin:16px 0;gap:12px}
+ #st-dock a{min-width:0;font-size:clamp(10px,2.75vw,12px);white-space:nowrap}
+}

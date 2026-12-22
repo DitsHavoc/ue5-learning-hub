@@ -93,3 +93,4 @@
 #bl .bl-node.entry strong,#bl .bl-node.return strong{background:#664796;color:#fff}
 #bl .bl-help summary{cursor:pointer;color:#97eadd}
 #bl-scroll,#bl-space,#bl-graph{transition:none!important;scroll-behavior:auto;overflow-anchor:none}
+#bl .bl-tabs b{flex:none;white-space:nowrap}

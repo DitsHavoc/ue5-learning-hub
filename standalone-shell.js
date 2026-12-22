@@ -8,7 +8,7 @@
   const pageGroup = page === 'checks' ? 'Study tools' : 'Reference';
 
   const groups = [
-    ['', [['home','Home','index.html#/']]],
+    ['', [['home','Home','index.html#/'],['snippets','Blueprint Library','index.html#/snippets']]],
     ['Workspace', [
       ['paths','Paths','index.html#/paths'],['learn','Learn','index.html#/learn'],
       ['build','Build','index.html#/build'],['study','Study','index.html#/study'],['level4','Level 4','index.html#/level4']
@@ -19,7 +19,7 @@
     ]],
     ['More &amp; reference', [
       ['news','News &amp; Industry','index.html#/news'],['resources','Resource Library','index.html#/resources'],
-      ['snippets','Blueprint Library','index.html#/snippets'],['glossary','Glossary','index.html#/glossary'],
+      ['glossary','Glossary','index.html#/glossary'],
       ['keyboard','UE5 Cheat Sheet','cheatsheet.html'],['checks','Blueprint Checks','blueprint-checks.html']
     ]],
     ['Study tools', [['learn','Building Blocks','index.html#/blocks'],['projects','Challenge Board','index.html#/challenges']]]
@@ -70,8 +70,10 @@
 
   const dock=document.createElement('nav');
   dock.id='st-dock';dock.setAttribute('aria-label','Main sections');
-  dock.innerHTML=groups.slice(0,2).flatMap(group=>group[1]).map(([code,label,href])=>
-    `<a href="${href}">${Studio.icon(code)}<span>${label}</span></a>`).join('');
+  const dockLinks=groups.slice(0,2).flatMap(group=>group[1]);
+  dockLinks.splice(4,0,...dockLinks.splice(1,1));
+  dock.innerHTML=dockLinks.map(([code,label,href])=>
+    `<a href="${href}" aria-label="${label}">${Studio.icon(code)}<span>${code==='snippets'?'Library':label}</span></a>`).join('');
   document.body.append(dock);
   const close=document.createElement('button');
   close.id='st-close-menu';close.textContent='×';close.setAttribute('aria-label','Close navigation');

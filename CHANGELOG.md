@@ -1,3 +1,9 @@
+## v4.9.0 · Blueprint Library access · 22 December 2026
+
+- Moved the shared Blueprint Library link out of More & reference to sit directly below Home. Added Library to the mobile dock, including the standalone cheat sheet and Blueprint Checks. The five learning areas and existing library URLs are unchanged.
+- Home and Build link directly to Game mechanics and Functions with live catalogue counts. The library stays highlighted on graph and function pages. Kept the start or resume activity first on Home.
+- Navigation checks cover 320, 390, 768, 1024 and 1440 px layouts, both library links, active state, dock sizing, standalone pages and reference links.
+
 ## v4.8.0 · Whole Blueprint functions · 22 December 2026
 
 - Each of the 24 functions in Blueprint Library now starts with Function Entry and ends at a Return Node. Students can jump to either end, see the entire graph and test the typed inputs.
