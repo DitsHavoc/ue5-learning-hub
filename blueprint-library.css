@@ -69,3 +69,10 @@
  #bl .bl-board .bl-actions .bl-btn{font-size:13px}
  #bl :is(input,select){padding:8px;font-size:14px}
 }
+#bl .bl-node.event strong{background:#9b3346}
+#bl .bl-setup{border:1px solid #325254;background:#10262d;padding:16px 20px;border-radius:14px;margin:16px 0}
+#bl .bl-setup h2{font-size:18px;margin:0 0 8px}
+#bl .bl-setup p{color:#d7e2ee;margin:6px 0 12px}
+#bl .bl-setup .bl-actions{gap:8px 24px;font-weight:650;font-size:14px}
+#bl>.bl-fields{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+.bl-companion{display:inline-flex;background:#143636;border:1px solid #30716e;color:#95ffeb;padding:10px 14px;border-radius:10px;margin:4px;text-decoration:none}

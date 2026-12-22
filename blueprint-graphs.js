@@ -39,6 +39,7 @@ const HubGraphs=(()=>{
   const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
   list.push({title,slug,description,inputs,rule,group,yes,no,kind,target,actor});
  }
+ list.unshift(...window.HUB_MECHANICS);
  const valueString=x=>typeof x==='boolean'?(x?'true':'false'):String(x);
  const fmt=x=>typeof x==='number'?String(+x.toFixed(5)):valueString(x);
  function build(item,values=item.inputs.map(f=>f.value)){
@@ -56,7 +57,7 @@ const HubGraphs=(()=>{
    const p={name,type,out,value,hidden,node:n,links:[]};n.pins.push(p);return p;
   }
   function link(from,to){
-   if(!from.out||to.out||from.type!==to.type)throw Error('Pin mismatch');
+   if(!from.out||to.out||(from.type!==to.type&&!(from.type.startsWith('@')&&to.type.startsWith('@'))))throw Error('Pin mismatch');
    from.links.push(to);to.links.push(from);
    to.node.depth=Math.max(to.node.depth,from.node.depth+1);
    edges.push([from,to]);
@@ -83,7 +84,217 @@ const HubGraphs=(()=>{
    pin(n,'Duration','float',false,3,true);
    pin(n,'Key','name',false,'None',true);
   }
-  if(item.actor){
+  if(item.full){
+   // A value is either a literal or an output pin. Every executable chain starts at an event.
+   const [a,b,c,d]=values,id=item.slug,actor='Actor',math='KismetMathLibrary',game='GameplayStatics',sys='KismetSystemLibrary';
+   const object=type=>'@'+type;
+   function input(n,name,type,v,hidden=false){
+    const p=pin(n,name,type,false,undefined,hidden);
+    if(v?.node){
+     if(v.type!==type&&!(v.type.startsWith('@')&&type.startsWith('@')))throw Error(id+' '+name+' has wrong type');
+     link(v,p);
+    }else p.value=v;
+    return p;
+   }
+   const out=(n,type,name='ReturnValue',hidden=false)=>pin(n,name,type,true,undefined,hidden);
+   const world=n=>input(n,'WorldContextObject','@Object',undefined,true);
+   function special(label,cls,property){
+    const n=node(label,null,null,false);
+    n.cls='K2Node_'+cls;n.id=n.cls+'_'+(nodes.length-1);n.property=property;
+    return n;
+   }
+   function event(name,label,owner=actor){
+    const n=special(label,'Event','EventReference=(MemberParent="/Script/CoreUObject.Class\'/Script/Engine.'+owner+'\'",MemberName="'+name+'")\r\n   bOverrideFunction=True');
+    tail=out(n,'exec','then');return n;
+   }
+   function key(name){
+    const n=special(name,'InputKey','InputKey='+name+'\r\n   bConsumeInput=False');
+    tail=out(n,'exec','Pressed');tail.label='Pressed';out(n,'exec','Released',true);out(n,'Key','Key',true);
+   }
+   function branch(test){
+    const n=impure('Branch',null,null);
+    input(n,'Condition','b',test);out(n,'exec','else');
+   }
+   function fn(name,owner,type,params=[],label=name){
+    const n=node(label,name,owner);
+    for(const args of params)input(n,...args);
+    return out(n,type);
+   }
+   function calc(name,x,y,ret='n',type='n',label=name){
+    return fn(name,math,ret,[['A',type,x],['B',type,y]],label);
+   }
+   const plus=(x,y)=>calc('Add_VectorVector',x,y,'Vector','Vector','Add vectors');
+   const times=(x,y)=>fn('Multiply_VectorFloat',math,'Vector',[['A','Vector',x],['B','n',y]],'Scale vector');
+   const direction=(x,y)=>fn('GetDirectionUnitVector',math,'Vector',[['From','Vector',x],['To','Vector',y]],'Direction');
+   const dbl=x=>fn('Conv_FloatToDouble',math,'n',[['InFloat','float',x]],'To double');
+   const valid=x=>branch(fn('IsValid',sys,'b',[['Object','@Object',x]],'Is valid'));
+   const loc=x=>fn('K2_GetActorLocation',actor,'Vector',x?[['self','@Actor',x]]:[],'Actor location');
+   const facing=x=>fn('K2_GetActorRotation',actor,'Rotator',x?[['self','@Actor',x]]:[],'Actor rotation');
+   const forward=()=>fn('GetActorForwardVector',actor,'Vector',[],'Forward vector');
+   const self=()=>{const p=out(special("Self","Self",""),"@Actor","self");p.self=true;return p};
+   function player(type='Character'){
+    return fn('GetPlayer'+type,game,object(type==='CameraManager'?'PlayerCameraManager':type==='Controller'?'PlayerController':type),
+     [['WorldContextObject','@Object',undefined,true],['PlayerIndex','int',0]],'Player '+type);
+   }
+   function variable(v){
+    const [name,kind]=item.variable,type={Integer:'int',Float:'n',Boolean:'b'}[kind],get=v===undefined;
+    const n=special((get?'Get ':'Set ')+name,get?'VariableGet':'VariableSet','VariableReference=(MemberName="'+name+'",bSelfContext=True)');
+    input(n,'self','@Object',undefined,true).self=true;
+    if(get){n.pure=true;return out(n,type,name)}
+    input(n,'execute','exec',tail);tail=out(n,'exec','then');input(n,name,type,v);
+    return out(n,type,'Output_Get');
+   }
+   function wait(seconds){
+    if(seconds<0)throw Error('Use a positive delay.');
+    const n=impure('Delay','Delay');world(n);input(n,'Duration','float',seconds);input(n,'LatentInfo','LatentActionInfo',undefined,true);
+   }
+   function collision(v){input(impure('Set collision','SetActorEnableCollision',actor),'bNewActorEnableCollision','b',v)}
+   function hide(v){input(impure('Set hidden','SetActorHiddenInGame',actor),'bNewHidden','b',v)}
+   function destroy(){impure('Destroy actor','K2_DestroyActor',actor)}
+   function move(delta,sweep=false){
+    const n=impure('World offset','K2_AddActorWorldOffset',actor);
+    input(n,'DeltaLocation','Vector',delta);input(n,'bSweep','b',sweep);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false,true);
+   }
+   function launch(v,target){
+    const n=impure('Launch Character','LaunchCharacter','Character');
+    if(target)input(n,'self','@Character',target);
+    input(n,'LaunchVelocity','Vector',v);input(n,'bXYOverride','b',true);input(n,'bZOverride','b',true);
+   }
+   function teleport(v,target){
+    const rot=facing(target),n=impure('Teleport','K2_TeleportTo',actor);
+    if(target)input(n,'self','@Actor',target);
+    input(n,'DestLocation','Vector',v);input(n,'DestRotation','Rotator',rot);out(n,'b');
+   }
+   function overlap(end=false){
+    const n=event(end?'ReceiveActorEndOverlap':'ReceiveActorBeginOverlap',end?'End overlap':'Begin overlap');
+    const other=out(n,'@Actor','OtherActor'),p=player();
+    branch(calc('EqualEqual_ObjectObject',other,p,'b','@Object','Is Player 0?'));return p;
+   }
+   function damaged(){
+    const n=event('ReceiveAnyDamage','Any damage');
+    const damage=out(n,'float','Damage');
+    out(n,'@DamageType','DamageType',true);out(n,'@Controller','InstigatedBy',true);
+    return [damage,out(n,'@Actor','DamageCauser')];
+   }
+   function damage(target,amount){
+    const pc=player('Controller'),source=self(),n=impure('Apply damage','ApplyDamage',game);
+    input(n,'DamagedActor','@Actor',target);input(n,'BaseDamage','float',amount);
+    input(n,'EventInstigator','@Controller',pc);input(n,'DamageCauser','@Actor',source);
+    input(n,'DamageTypeClass','class',undefined,true);out(n,'float');
+   }
+   function blast(origin,radius,amount){
+    const pc=player('Controller'),source=self(),n=impure('Radial damage','ApplyRadialDamage',game);
+    world(n);input(n,'BaseDamage','float',amount);input(n,'Origin','Vector',origin).ref=true;
+    input(n,'DamageRadius','float',radius);input(n,'DamageTypeClass','class',undefined,true);
+    input(n,'IgnoreActors','actors',undefined,true);input(n,'DamageCauser','@Actor',source);
+    input(n,'InstigatedByController','@Controller',pc);input(n,'bDoFullDamage','b',true);
+    input(n,'DamagePreventionChannel','ECollisionChannel','ECC_Visibility',true);out(n,'b');
+   }
+   function trace(){
+    const melee=id==='melee';
+    let start,dir;
+    if(melee){start=loc();dir=forward()}
+    else{
+     const camera=player('CameraManager');
+     const atCamera=[['self','@PlayerCameraManager',camera]];
+     start=fn('GetCameraLocation','PlayerCameraManager','Vector',atCamera,'Camera location');
+     const rot=fn('GetCameraRotation','PlayerCameraManager','Rotator',atCamera,'Camera rotation');
+     dir=fn('GetForwardVector',math,'Vector',[['InRot','Rotator',rot]],'Aim direction');
+    }
+    const end=plus(start,times(dir,a));
+    const n=impure(melee?'Sphere trace':'Line trace',melee?'SphereTraceSingle':'LineTraceSingle',sys);
+    world(n);input(n,'Start','Vector',start);input(n,'End','Vector',end);
+    if(melee)input(n,'Radius','float',b);
+    input(n,'TraceChannel','ETraceTypeQuery','TraceTypeQuery1');input(n,'bTraceComplex','b',false,true);
+    input(n,'ActorsToIgnore','actors',undefined,true);input(n,'DrawDebugType','EDrawDebugTrace','ForDuration');
+    const hit=out(n,'HitResult','OutHit');input(n,'bIgnoreSelf','b',true);
+    input(n,'TraceColor','LinearColor','(R=1,G=0,B=0,A=1)',true);
+    input(n,'TraceHitColor','LinearColor','(R=0,G=1,B=0,A=1)',true);input(n,'DrawTime','float',0.4,true);
+    branch(out(n,'b'));
+    const br=node('Break hit result','BreakHitResult',game);
+    input(br,'Hit','HitResult',hit).ref=true;
+    const fields={};
+    for(const [name,t] of Object.entries({bBlockingHit:'b',bInitialOverlap:'b',Time:'float',Distance:'float',Location:'Vector',ImpactPoint:'Vector',Normal:'Vector',ImpactNormal:'Vector',PhysMat:'@PhysicalMaterial',HitActor:'@Actor',HitComponent:'@PrimitiveComponent',HitBoneName:'name',BoneName:'name',HitItem:'int',ElementIndex:'int',FaceIndex:'int',TraceStart:'Vector',TraceEnd:'Vector'})){
+     fields[name]=out(br,t,name,true);
+    }
+    const use=name=>{fields[name].hidden=false;return fields[name]};
+    if(id==='physics-gun'){
+     const impulse=times(dir,b),push=impure('Apply impulse','AddImpulseAtLocation','PrimitiveComponent');
+     input(push,'self','@PrimitiveComponent',use('HitComponent'));input(push,'Impulse','Vector',impulse);
+     input(push,'Location','Vector',use('ImpactPoint'));input(push,'BoneName','name',use('HitBoneName'));
+    }else if(id==='grapple')launch(times(direction(loc(),use('ImpactPoint')),b));
+    else if(id==='blast')blast(use('ImpactPoint'),b,c);
+    else if(id==='blink')teleport(plus(use('ImpactPoint'),times(use('ImpactNormal'),b)));
+    else damage(use('HitActor'),melee?c:b);
+   }
+   const vec=(...v)=>v.join(',');
+   const tick=()=>out(event('ReceiveTick','Event Tick'),'float','DeltaSeconds');
+   function guard(){
+    branch(fn('Not_PreBool',math,'b',[['A','b',variable()]],'Not busy'));variable(true);
+   }
+   if(id==='magazine-rifle'&&(!Number.isInteger(c)||c<1))throw Error('Use a positive whole magazine size.');
+   if(id==='shuttle'&&b<=0)throw Error('Period must be positive.');
+   if(id==='player-vitals'&&a<=0)throw Error('Reset health must be positive.');
+   switch(id){
+    case 'line-trace-gun':case 'physics-gun':case 'grapple':case 'melee':case 'blink':case 'blast':
+     key(({grapple:'RightMouseButton',melee:'F',blink:'Q',blast:'MiddleMouseButton'})[id]||'LeftMouseButton');trace();break;
+    case 'magazine-rifle':
+     key('LeftMouseButton');branch(calc('Greater_IntInt',variable(),0,'b','int','Has ammo?'));
+     variable(calc('Subtract_IntInt',variable(),1,'int','int','Spend round'));trace();
+     key('R');variable(c);break;
+    case 'damage-target':case 'player-vitals':{
+     const [amount]=damaged(),remaining=variable(calc('Subtract_DoubleDouble',variable(),dbl(amount),'n','n','Health − damage'));
+     branch(calc('LessEqual_DoubleDouble',remaining,id==='damage-target'?a:0,'b','n','Health depleted?'));
+     if(id==='damage-target')destroy();else{variable(a);teleport(vec(b,c,d))}break;
+    }
+    case 'air-dash':key('E');branch(variable());variable(false);launch(times(forward(),a));wait(b);variable(true);break;
+    case 'slam':key('V');variable(true);launch(vec(0,0,-a));
+     out(event('OnLanded','Landed','Character'),'HitResult','Hit',true).ref=true;
+     branch(variable());variable(false);blast(loc(),b,c);break;
+    case 'jump-pad':launch(vec(a,b,c),overlap());break;
+    case 'slide-door':overlap();move(vec(0,0,a));overlap(true);move(vec(0,0,-a));break;
+    case 'lift':case 'shoot-door':
+     if(id==='lift')overlap();else damaged();
+     guard();move(vec(0,0,a));wait(b);move(vec(0,0,-a));variable(false);break;
+    case 'crumble':overlap();wait(a);collision(false);hide(true);wait(b);hide(false);collision(true);break;
+    case 'return-portal':teleport(vec(a,b,c),overlap());break;
+    case 'spikes':{const p=overlap();launch(vec(0,0,b),p);damage(p,a);break}
+    case 'barrel':damaged();collision(false);blast(loc(),a,b);destroy();break;
+    case 'mine':overlap();collision(false);wait(a);blast(loc(),b,c);destroy();break;
+    case 'hit-recoil':{
+     const [,source]=damaged();valid(source);launch(plus(times(direction(loc(source),loc()),a),vec(0,0,b)));break;
+    }
+    case 'shuttle':{
+     tick();
+     const clock=name=>fn(name,game,'n',[['WorldContextObject','@Object',undefined,true]]);
+     const t=clock('GetTimeSeconds'),previous=calc('Subtract_DoubleDouble',t,clock('GetWorldDeltaSeconds'),'n','n','Previous time');
+     const wave=v=>fn('DegSin',math,'n',[['A','n',calc('Multiply_DoubleDouble',v,360/b,'n','n','Phase')]],'Sine (degrees)');
+     const delta=calc('Subtract_DoubleDouble',wave(t),wave(previous),'n','n','Frame difference');
+     move(times(vec(a,0,0),delta));break;
+    }
+    case 'sentry':case 'chaser':{
+     const dt=tick(),p=player();valid(p);
+     const dist=dbl(fn('GetDistanceTo',actor,'float',[['OtherActor','@Actor',p]],'Distance to player'));
+     const chase=id==='chaser';
+     branch(calc(chase?'Greater_DoubleDouble':'Less_DoubleDouble',dist,chase?b:a,'b','n',chase?'Outside stop range?':'Inside range?'));
+     const from=loc(),to=loc(p);
+     if(chase)move(times(direction(from,to),calc('Multiply_DoubleDouble',dbl(dt),a,'n','n','Frame travel')),true);
+     else{
+      const rot=fn('FindLookAtRotation',math,'Rotator',[['Start','Vector',from],['Target','Vector',to]],'Look at player');
+      const n=impure('Face player','K2_SetActorRotation',actor);input(n,'NewRotation','Rotator',rot);input(n,'bTeleportPhysics','b',false);out(n,'b');
+     }
+     break;
+    }
+    default:throw Error(id);
+   }
+   entry=nodes[0].label;
+   const starts=nodes.filter(n=>['K2Node_InputKey','K2Node_Event'].includes(n.cls));
+   result=starts.map(start=>{
+    const actions=[];
+    for(let n=start;n;n=n.pins.find(p=>p.out&&p.type==='exec'&&p.links.length)?.links[0].node)actions.push(n.label);
+    return actions.join(' → ');
+   }).join('  •  ');
+  }else if(item.actor){
    const [a,b,c]=values;
    function delay(sec){
     if(sec<0)throw Error('Delay must be zero or more seconds.');
@@ -166,13 +377,20 @@ const HubGraphs=(()=>{
   const classRef=name=>obj('/Script/Engine.'+name,'Class');
   function pinText(p){
    const t=p.type,struct=['Vector','Rotator','LinearColor','LatentActionInfo','HitResult'].includes(t);
-   const cat=struct?'struct':({n:'real',b:'bool',float:'real'})[t]||t;
+   const cat=t.startsWith('@')||t==='actors'?'object':t.startsWith('E')?'byte':t==='Key'?'struct':struct?'struct':({n:'real',b:'bool',float:'real'})[t]||t;
    const props=['PinId='+ids.get(p),'PinName='+quote(p.name)];
    if(p.out)props.push('Direction="EGPD_Output"');
    props.push('PinType.PinCategory='+quote(cat));
    if(cat==='real')props.push('PinType.PinSubCategory='+quote(t==='n'?'double':'float'));
    if(struct)props.push('PinType.PinSubCategoryObject='+obj((['LatentActionInfo','HitResult'].includes(t)?'/Script/Engine.':'/Script/CoreUObject.')+t,'ScriptStruct'));
    if(t==='object')props.push('PinType.PinSubCategoryObject='+obj('/Script/CoreUObject.Object','Class'));
+   if(p.self)props.push('PinType.PinSubCategory="self"');
+   else if(t.startsWith('@'))props.push('PinType.PinSubCategoryObject='+obj((t==='@Object'?'/Script/CoreUObject.':t==='@PhysicalMaterial'?'/Script/PhysicsCore.':'/Script/Engine.')+t.slice(1),'Class'));
+   if(t==='Key')props.push('PinType.PinSubCategoryObject='+obj('/Script/InputCore.Key','ScriptStruct'));
+   if(t==='actors')props.push('PinType.PinSubCategoryObject='+classRef('Actor'),'PinType.ContainerType=Array','PinType.bIsReference=True','PinType.bIsConst=True','bDefaultValueIsIgnored=True');
+   if(t==='class')props.push('PinType.PinSubCategoryObject='+classRef('DamageType'));
+   if(t.startsWith('E'))props.push('PinType.PinSubCategoryObject='+obj('/Script/Engine.'+t,'Enum'));
+   if(p.ref)props.push('PinType.bIsReference=True','PinType.bIsConst=True');
    if(p.value!==undefined)props.push('DefaultValue='+quote(valueString(p.value)));
    if(p.hidden)props.push('bHidden=True');
    if(p.links.length)props.push('LinkedTo=('+p.links.map(q=>q.node.id+' '+ids.get(q)+',').join('')+')');
@@ -180,13 +398,15 @@ const HubGraphs=(()=>{
   }
   return graph.nodes.map(n=>{
    const rows=['Begin Object Class=/Script/BlueprintGraph.'+n.cls+' Name="'+n.id+'"'];
+   if(n.property)rows.push('   '+n.property);
    if(n.name){
-    const self=['Actor','Character'].includes(n.owner);
+    const explicit=n.pins.some(p=>p.name==='self');
+    const self=!explicit&&['Actor','Character'].includes(n.owner);
     if(n.pure)rows.push('   bDefaultsToPureFunc=True');
     rows.push('   FunctionReference=('+(self?'bSelfContext=True':'MemberParent='+classRef(n.owner))+',MemberName="'+n.name+'")');
     const type=self?'PinType.PinSubCategory="self"':'PinType.PinSubCategoryObject='+classRef(n.owner)+',DefaultObject="/Script/Engine.Default__'+n.owner+'"';
-    rows.push('   NodePosX='+n.x,'   NodePosY='+n.y,'   NodeGuid='+guid(),
-     '   CustomProperties Pin (PinId='+guid()+',PinName="self",PinType.PinCategory="object",'+type+',bHidden=True,)');
+    rows.push('   NodePosX='+n.x,'   NodePosY='+n.y,'   NodeGuid='+guid());
+    if(!explicit)rows.push('   CustomProperties Pin (PinId='+guid()+',PinName="self",PinType.PinCategory="object",'+type+',bHidden=True,)');
    }else rows.push('   NodePosX='+n.x,'   NodePosY='+n.y,'   NodeGuid='+guid());
    return [...rows,...n.pins.map(pinText),'End Object'].join('\r\n');
   }).join('\r\n')+'\r\n';

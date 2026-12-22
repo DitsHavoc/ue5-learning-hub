@@ -22,15 +22,28 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/snippets');
   await get('#snippetSearch').waitFor();
-  assert.match(await get('#bl-count').innerText(),/of 169$/);
+  assert.match(await get('#bl-count').innerText(),/of 24$/);
   const counts=await page.evaluate(()=>{
     const {list,build,clipboard}=HubGraphs;
     const groups={},slugs=new Set();
     for(const item of list){
       const g=build(item),text=clipboard(g);
-      groups[item.group]=(groups[item.group]||0)+1;
+      if(!item.full)groups[item.group]=(groups[item.group]||0)+1;
       slugs.add(item.slug);
       const check=ok=>{if(!ok)throw Error(item.slug)};
+      if(item.full){
+        const roots=g.nodes.filter(n=>['K2Node_InputKey','K2Node_Event'].includes(n.cls));
+        check(roots.length&&g.nodes.length>=5&&!text.includes('PrintString'));
+        const reached=new Set(roots);
+        for(const n of reached)for(const p of n.pins)if(p.type==='exec'&&p.out)for(const q of p.links)reached.add(q.node);
+        for(const n of g.nodes){
+          if(n.pins.some(p=>p.type==='exec'))check(reached.has(n));
+          else check(n.pins.some(p=>p.out&&p.links.length));
+          if(n.cls.startsWith('K2Node_Variable'))check(n.property.includes('"'+item.variable[0]+'"'));
+        }
+        check(list.some(t=>t.slug===item.related)&&UE5_TUTORIAL_DATA.tutorials.some(t=>t.id===item.guide));
+        check(!text.includes('Default__PlayerCameraManager'));
+      }
       check(g.entry&&g.result&&!/undefined|NaN|Infinity/.test(text));
       check(text.split('Begin Object Class=').length-1===g.nodes.length);
       check(text.split('End Object').length-1===g.nodes.length);
@@ -53,9 +66,76 @@ async function test(browser,width){
     }
     return [slugs.size,Object.values(groups),UE5_SNIPPET_DATA.snippets.length];
   });
-  assert.deepEqual(counts,[130,[15,20,20,15,15,15,15,15],39]);
+  assert.deepEqual(counts,[154,[15,20,20,15,15,15,15,15],39]);
+  // Follow generated execution and value links with a stubbed line trace. This does not run Unreal.
+  const shots=await page.evaluate(()=>{
+    const graph=slug=>HubGraphs.build(HubGraphs.list.find(t=>t.slug===slug));
+    const gun=graph('line-trace-gun'),rifle=graph('magazine-rifle'),target=graph('damage-target');
+    const state={Ammo:6,Health:100,traces:0,destroyed:false};
+    function run(g,event,hit,amount){
+      function read(p){
+        if(!p.out)return p.links.length?read(p.links[0]):p.value;
+        const n=p.node,field=name=>read(n.pins.find(q=>q.name===name));
+        if(n.cls==='K2Node_VariableGet')return state[p.name];
+        if(n.cls==='K2Node_VariableSet')return state[n.label.slice(4)];
+        if(n.cls==='K2Node_Event'&&p.name==='Damage')return amount;
+        switch(n.name){
+          case 'LineTraceSingle':return p.name==='OutHit'?{actor:hit}:!!hit;
+          case 'BreakHitResult':return field('Hit').actor;
+          case 'Conv_FloatToDouble':return field('InFloat');
+          case 'Greater_IntInt':return field('A')>field('B');
+          case 'LessEqual_DoubleDouble':return field('A')<=field('B');
+          case 'Subtract_IntInt':case 'Subtract_DoubleDouble':return field('A')-field('B');
+          default:throw Error(n.label);
+        }
+      }
+      let n=g.nodes.find(x=>x.label===event);
+      if(!n)throw Error(event);
+      while(n){
+        const node=n,input=name=>read(node.pins.find(p=>p.name===name));
+        if(n.cls==='K2Node_VariableSet'){
+          const name=n.label.slice(4);state[name]=input(name);
+        }
+        if(n.name==='LineTraceSingle')state.traces++;
+        if(n.name==='ApplyDamage')run(input('DamagedActor'),'Any damage',null,input('BaseDamage'));
+        if(n.name==='K2_DestroyActor')state.destroyed=true;
+        const next=n.cls==='K2Node_InputKey'?'Pressed':n.cls==='K2Node_IfThenElse'&&!input('Condition')?'else':'then';
+        n=n.pins.find(p=>p.name===next)?.links[0]?.node;
+      }
+    }
+    run(gun,'LeftMouseButton',null);
+    const miss=state.Health;
+    for(let i=0;i<3;i++)run(gun,'LeftMouseButton',target);
+    const third=[state.Health,state.destroyed];
+    run(gun,'LeftMouseButton',target);
+    for(let i=0;i<7;i++)run(rifle,'LeftMouseButton',null);
+    const empty=[state.Ammo,state.traces];
+    run(rifle,'R');run(rifle,'LeftMouseButton',null);
+    return [miss,third,state.destroyed,empty,state.Ammo,state.traces];
+  });
+  assert.deepEqual(shots,[100,[25,false],true,[0,11],5,12]);
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await fits();
+  await action('next').click();
+  assert.match(await get('#bl-count').innerText(),/13–24/);
+  await action('prev').click();
+  await get('#bl-results a[href="#/snippets/hub/line-trace-gun"]').click();
+  await get('.bl-setup').waitFor();
+  await fits();
+  await get('[data-field="1"]').fill('35');
+  await action('copy').click();
+  const gun=await page.evaluate(()=>window.copied);
+  assert.match(gun,/InputKey=LeftMouseButton/);
+  assert.match(gun,/PinName="BaseDamage".*DefaultValue="35"/);
+  assert.match(gun,/PinName="HitActor".*LinkedTo=/);
+  await get('.bl-setup a[href="#/tutorial/line-trace-gun"]').click();
+  await get('.bl-companion[href="#/snippets/hub/line-trace-gun"]').click();
+  await get('.bl-setup a[href="#/snippets/hub/damage-target"]').click();
+  await page.reload();
+  await get('.bl-setup').waitFor();
+  assert.match(await get('.bl-setup').innerText(),/Health · Float · default 100/);
+  await get('.bl-back').click();
+  await get('#bl-type').selectOption('parts');
   await get('#snippetSearch').fill('death check');
   const href='#/snippets/hub/death-check';
   await get('[data-save="'+href+'"]').click();
@@ -95,11 +175,21 @@ async function test(browser,width){
   assert.match(await get('#bl-count').innerText(),/of 39$/);
   await get('#bl-results a').first().click();
   await get('#bl a[href^="https://"]').first().waitFor();
+  await get('#globalSearch').fill('line trace gun');
+  await get('#searchPanel a[href="#/snippets/hub/line-trace-gun"]').waitFor();
   await get('#globalSearch').fill('death check');
   await get('#searchPanel a[href="'+href+'"]').waitFor();
+  for(const slug of await page.evaluate(()=>HUB_MECHANICS.map(x=>x.slug))){
+    await page.goto(origin+'#/snippets/hub/'+slug);
+    await page.waitForFunction(s=>document.querySelector('#bl h1')?.textContent===HUB_MECHANICS.find(x=>x.slug===s).title,slug);
+    await fits();
+    assert.ok(await action('copy').isEnabled(),slug);
+    assert.ok(await get('.bl-node.event').count(),slug);
+    assert.ok(await get('.bl-source textarea').inputValue(),slug);
+  }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS',width,'130 exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
+  console.log('PASS',width,'24 mechanics and 130 block exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});

@@ -1301,6 +1301,7 @@ function tutorialPage(id){
   <section class="tutorial-hero"><div><span class="eyebrow">${categoryIcon} ${esc(categoryLabel)} • ${esc(t.duration)} • ${esc(t.difficulty)}</span><h1>${t.icon} ${esc(t.title)}</h1><p>${t.id==='sprint'?'Hold Caps Lock to run. Release it to walk again. Use your Third Person character and its Enhanced Input mapping context.':esc(t.summary)}</p><div class="lh-actions"><button class="button primary" data-action="scroll" data-target="tutorial-start">Start building ↓</button><button class="button ghost" data-action="scroll" data-target="tutorial-proof">${done?'✓ Complete · review checks':'Check my work'}</button></div></div></section>
   <article class="tutorial-detail">
     ${unrealGuide?`<section class="content-card tutorial-result"><span class="eyebrow">${esc(t.unrealIntroEyebrow||'01 • THE ENGINE WORKFLOW')}</span><h2>${esc(unrealIntroTitle)}</h2><div class="callout good">${esc(unrealCallout)}</div></section>`:''}
+    ${BlueprintLibrary.items.filter(x=>x.full&&x.guide===t.id).map(x=>`<a class="bl-companion" href="${BlueprintLibrary.url(x)}">Copy graph · ${esc(x.title)} →</a>`).join('')}
     ${[tutorialBuildingBlocks(t),tutorialSnippetBridge(t)].filter(Boolean).map(html=>`<details class="lh-fold"><summary>${html.includes("snippet")?"Optional Blueprint reference":"Terms and supporting examples"}</summary>${html}</details>`).join("")}
     <section id="tutorial-start" class="content-card practical-first-card"><span class="eyebrow">02 • ${unrealGuide?'FOLLOW THE WORKFLOW':designMode?'DO THE CONTROLLED EXERCISE':'BUILD IT'}</span><h2>${t.studentRecipe?.length?'Start at Step 1':unrealGuide?'Start at Stage 1 and work straight down':designMode?'Follow every step in order':'Follow the practical steps'}</h2>${t.studentRecipe?.length?renderSingleClearGuide(t.starterValues,t.studentRecipe,t.steps||[],{title:'Build the working version',intro:'',recipeVisuals:t.recipeVisuals||null}):`<div class="tutorial-step-list">${t.steps.map((s,i)=>renderTutorialStep(s,i,designMode)).join('')}</div>`}</section>
   ${tutorialReferenceVisuals(t)}
@@ -5881,7 +5882,7 @@ function buildGlobalSearchIndex(){
     ['Guided Paths','Optional outcome-based routes through Theory, Unreal, Designer Studio and 3D without locking the rest of the Hub','#/pathways','↠'],
     ['Unreal Learning','Core lessons, learning paths and practical Unreal Engine progression','#/programming','◇'],
     ['Unreal C++ Programmer Path','Standalone Level 4 C++ route: fresh L4CppTraining project, Visual Studio setup, native gameplay classes, functions, inventory and components','#/cpp-path','C++'],
-    ['Blueprint Library','Official Epic paste assists and reusable Blueprint graph helpers','#/snippets','⚡'],
+    ['Blueprint Library','Game mechanics, building blocks and official Epic references','#/snippets','⚡'],
     ['Quick Tutorials','Recipe families and practical UE5 build outcomes','#/tutorials','🛠'],
     ['Game Design Theory','Core loops, MDA, agency, choices, balance, pacing, accessibility, prototyping, playtesting and adaptation','#/theory','◈'],
     ['Industry & Careers','Level 4 games industry roles, hard and soft skills, career evidence, vacancies and portfolio planning','#/industry-careers','◎'],

@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v4.5.0
+# UE5 Learning Hub · v4.6.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -6,7 +6,9 @@ The site is static. Serve this folder as the web root. The release keeps the exi
 
 ### Blueprint Library
 
-Open `#/snippets` to search 130 original examples and 39 Epic references. Edit inputs in the browser and use Copy for Unreal. For a first UE5.8 smoke test, open `#/snippets/hub/death-check`, paste into a test Actor Event Graph, connect BeginPlay to Branch, compile, place the actor and play. Expect Dead at 0 and Still alive with a positive value. Repeat with a numeric calculation, a Character launch and an Actor delay before using in class. Browser checks cannot verify Unreal import or compilation.
+Open `#/snippets` for 24 game mechanics. Show also offers 130 building blocks, 39 Epic references and favourites. Students who can open a Character or Actor Event Graph can use each companion alongside its existing Quick Tutorial. Select the mechanic, check its destination and variables, adjust values and choose Copy for Unreal. The export contains the event and nodes. Components, project settings and variable declarations stay in the editor.
+
+For the first UE5.8 check use a disposable single-player project. Paste `#/snippets/hub/line-trace-gun` into the possessed Character. Create a separate Actor with a BlockAll Cube and a Float named Health. Compile, set Health to 100 and paste `#/snippets/hub/damage-target`. Compile both and place the target. Click away from the cube, then hit it four times. Confirm that misses have no effect and the fourth 25-damage hit removes it. Repeat with the magazine rifle in place of the gun and test R after six shots. Record the editor version and any paste or compiler errors. Browser tests simulate the decision paths and cannot verify UE import or compilation.
 
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 

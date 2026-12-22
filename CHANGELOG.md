@@ -1,3 +1,9 @@
+## v4.6.0 · Game mechanics · 22 December 2026
+
+- Blueprint Library opens on 24 event-driven graphs. The 130 fragments are under Building blocks. Existing routes, favourites, student file exchange and Epic sources remain available.
+- Each clipboard companion in `data/blueprint-mechanics.js` links to an existing Quick Tutorial and back. Students check the destination Blueprint, required components and exact variable defaults before copying. Each graph has a practical test and a related graph to try next.
+- Desktop and mobile QA covers all 24 pages, event reachability, reciprocal links, copy and share, search and guide navigation. Simulated firing checks misses, damage, destruction, spending ammo and reloading. Actual UE5.8 paste, compile and gameplay checks remain pending.
+
 ## v4.5.0 · Blueprint Library · 22 December 2026
 
 - Expanded the existing Paste Assists route into a searchable library with 130 original examples in eight categories. All 39 Epic references retain their individual routes and links to the original snippets.
