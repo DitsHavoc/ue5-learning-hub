@@ -18,7 +18,7 @@ const BlueprintLibrary=(()=>{
  const native='<details class="bl-native"><summary>C++ project? Get all '+window.HUB_FUNCTIONS.length+' functions</summary><p>Save the header in Source/YourModule beside your project’s C++ classes. Keep the filename. Close the editor, rebuild your Development Editor target and reopen the project. Search Blueprint actions for UE5 Hub. This requires a C++ toolchain and has not been built in UE5.8.</p><a class="bl-btn" href="HubGameplayFunctions.h?v=5.1.0" download="HubGameplayFunctions.h">Download HubGameplayFunctions.h</a></details>';
  const packs=[...new Set(items.map(x=>x.pack).filter(Boolean))];
  function catalogue(functions){
-  const tabs='<nav class="bl-tabs" aria-label="Blueprint libraries"><a href="'+base+'" '+(!functions?'aria-current="page"':'')+'>Game mechanics <b>'+window.HUB_MECHANICS.length+'</b></a><a href="'+fnBase+'" '+(functions?'aria-current="page"':'')+'>Functions <b>'+window.HUB_FUNCTIONS.length+'</b></a><a href="#/snippets/doctor">Blueprint Doctor ↗</a></nav>';
+  const tabs='<nav class="bl-tabs" aria-label="Blueprint libraries"><a href="'+base+'" '+(!functions?'aria-current="page"':'')+'>Game mechanics <b>'+window.HUB_MECHANICS.length+'</b></a><a href="'+fnBase+'" '+(functions?'aria-current="page"':'')+'>Functions <b>'+window.HUB_FUNCTIONS.length+'</b></a><a href="#/snippets/ask">Ask Copilot ↗</a><a href="#/snippets/doctor">Blueprint Doctor ↗</a></nav>';
   const heading=functions?'Functions Library':'Blueprint Library';
   const intro=functions?'Each pure function includes its Entry, calculation and Return Node. Try the inputs, then copy the whole function into My Blueprint.':'Pick a mechanic, check the setup and copy its Event Graph. The Functions tab has reusable calculations and checks.';
   const modes=functions?'<option value="Function">All functions</option><option value="new">Latest additions</option><option>Float</option><option>Boolean</option><option>Favourites</option>':'<option value="Mechanic">Game mechanics</option><option value="new">Latest additions</option><optgroup label="Packs">'+opts(packs)+'</optgroup><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option>';
@@ -42,6 +42,7 @@ const BlueprintLibrary=(()=>{
   const [_,section,id]=parts;
   let html;
   if(!section||section==='functions')html=catalogue(section==='functions');
+  else if(section==='ask')html=BlueprintAsk.html;
   else if(section==='doctor')html=BlueprintDoctor.render();
   else if(section==='share')html=sharePage();
   else if(section==='hub'){
@@ -334,6 +335,7 @@ const BlueprintLibrary=(()=>{
    star.textContent=current.has(id)?'★':'☆';star.setAttribute('aria-pressed',String(current.has(id)));
    notice(current.has(id)?'Added to library favourites on this browser.':'Removed from favourites.');
   });
+  if(parts[1]==='ask')return BlueprintAsk.bind(root,esc,copy);
   if(parts[1]==='doctor')return BlueprintDoctor.bind(root,diagram,copy,esc);
   if(root.querySelector('#snippetSearch'))bindCatalogue(root,epic,searchText,parts[1]==='functions');
   if(root.querySelector('#bl-graph'))bindDetails(root,items.find(x=>x.slug===parts[2]),parts[3],copy,notice);

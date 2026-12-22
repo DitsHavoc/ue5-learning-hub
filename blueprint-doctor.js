@@ -181,7 +181,7 @@ const BlueprintDoctor=(()=>{
  }
  const labels={error:'Structural conflict',check:'Check wiring',tip:'Suggestion',engine:'Check in Unreal'};
  function render(){
-  return '<a class="bl-back" href="#/snippets">← Blueprint Library</a><header class="page-head"><span class="eyebrow">Blueprint Library · Browser tool</span><h1>Blueprint Doctor</h1><p>Check the wiring, then use Blueprint Copilot to explain your graph and plan a test. AI questions work on supported devices.</p></header>'+
+  return '<a class="bl-back" href="#/snippets">← Blueprint Library</a><header class="page-head"><span class="eyebrow">Blueprint Library · Browser tool</span><h1>Blueprint Doctor</h1><p>Check the wiring, then use Blueprint Copilot to explain your graph and plan a test. Starting from scratch? <a href="#/snippets/ask">Ask how to build it →</a></p></header>'+
   '<section id="doctor"><div class="bl-board"><label for="dr-input">Select nodes in Unreal, press Ctrl + C and paste here</label><textarea spellcheck="false" autocomplete="off" id="dr-input" placeholder="Include the event and surrounding nodes for a more useful check."></textarea>'+
   '<div class="bl-actions"><button class="bl-btn bl-primary" id="dr-run">Check Blueprint</button><button class="bl-btn" id="dr-demo">Try broken gun</button><button class="bl-btn" id="dr-fixed">Try repaired wiring</button><button class="bl-btn" id="dr-clear">Clear</button></div>'+
   '<small>Local to this tab. No uploads or saved copies. Up to 160 nodes and 1 MB. Use a disposable project to test unfamiliar code.</small><div role="alert" id="dr-error"></div></div>'+

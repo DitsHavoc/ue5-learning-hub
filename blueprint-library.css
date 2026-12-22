@@ -150,3 +150,23 @@ body #app .st-bp-routes .dr-launch{background:#25304a;border-color:#596b9c}
 #bc-route ol{max-height:260px;overflow:auto;padding-left:24px}
 #bc-route li{padding:4px}
 #bc-hint{margin:12px 0 0}
+body #app .st-bp-routes .ba-launch{background:#16514e;border-color:#4ad2bc;color:white}
+@container(max-width:740px){#app .st-bp-routes .dr-launch{grid-column:auto}}
+@container(max-width:450px){#bl .bl-tabs a:last-child{flex-basis:120px}}
+#bl #ba-form{background:linear-gradient(130deg,#113537,#112035 80%);border-color:#39766d}
+#ba-form label,#ba-follow label{font-size:19px;font-weight:700;display:block}
+#bl :is(#ba-q,#ba-extra){background:#091825;color:white;font:inherit;font-size:17px;width:100%;border:1px solid #497581;min-height:78px;border-radius:10px;margin:10px 0;resize:vertical;padding:14px}
+#ba-samples,#ba-more{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0 18px;align-items:center}
+#bl :is(#ba-samples,#ba-more) button{background:#152c3d;color:#cdf6f0;padding:10px 14px;font:inherit;font-size:14px;border-radius:18px;border:1px solid #41616e;cursor:pointer}
+#bl :is(#ba-samples,#ba-more) button:hover{border-color:#8cf6df;background:#23474e}
+#bl :is(#ba-form,#ba-result) small{color:#b1c8da;display:block;margin-top:12px}
+#ba-result{scroll-margin-top:100px;outline:none;overflow-wrap:anywhere}
+#ba-result li::marker{color:#8bf3d9;font-weight:bold}
+#ba-result li p{margin:2px 0 14px}
+#ba-answer{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px}
+#bl :is(#ba-ai,#ba-stop)[hidden]{display:none}
+#bl #ba-generate[hidden]{display:none}
+#ba-ai{scroll-margin-top:100px}
+#ba-result .ba-wires{padding:12px 16px;margin-bottom:16px;border-radius:12px;background:#0b1b26;border:1px solid #335466}
+#ba-result .ba-wires summary{color:#8bf3d9;cursor:pointer;font-weight:bold}
+#ba-result .ba-wires li{padding:3px 0}

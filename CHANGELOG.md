@@ -1,3 +1,9 @@
+## v5.4.0 · Ask Copilot
+
+- Added a build prompt to the Blueprint Library, available from Home, global search and Doctor. Students can start with a goal, compare approaches and inspect a graph before copying it.
+- Local plans reuse the existing mechanics, functions and Quick Tutorial records. On supported browsers students can ask the on-device model about the matched steps and pin connections or request a tentative plan for an unmatched topic.
+- Mobile and desktop checks include twelve example prompts, clipboard parsing, model protocol fixtures and stale answer handling. Real AI responses and Unreal import are unverified.
+
 ## v5.3.0 · Blueprint Copilot action tracing
 
 - Added Trace an action inside Blueprint Doctor for learners debugging an event graph. Follow a route to an action, test a breakpoint, then choose It runs or It never runs for the next check.

@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.3.0
+# UE5 Learning Hub · v5.4.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -19,6 +19,12 @@ Both libraries offer **Show → Latest additions**. This release adds 60 mechani
 For the first UE5.8 check use a disposable single-player project. Paste `#/snippets/hub/line-trace-gun` into the possessed Character. Create a separate Actor with a BlockAll Cube and a Float named Health. Compile, set Health to 100 and paste `#/snippets/hub/damage-target`. Compile both and place the target. Click away from the cube, then hit it four times. Confirm that misses have no effect and the fourth 25-damage hit removes it. Repeat with the magazine rifle in place of the gun and test R after six shots. Record the editor version and any paste or compiler errors. Browser tests simulate the decision paths and cannot verify UE import or compilation.
 
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
+
+### Ask Copilot
+
+Open `#/snippets/ask` from Home or Blueprint Library. Beginners can describe a trigger and the outcome they want before they have any code. **Show me how** ranks existing mechanics, functions and Quick Tutorials by phrases and keywords. Try a gun that needs reloading. Check the Ammo default, inspect the execution and data connections, paste the graph in a test Character and try the seventh shot before reloading. A match is a starting point and may cover only part of a request.
+
+On supported devices **Build with AI** adds an optional local explanation and follow-ups. Browser setup may require a large download. Only existing catalogue graphs can be copied as Unreal code. Open Doctor to diagnose a graph. Run `node scripts/test-ask.cjs` with Playwright Core and CHROME_PATH to check prompt matching, navigation, clipboard and simulated AI interactions.
 
 ### Blueprint Doctor
 
