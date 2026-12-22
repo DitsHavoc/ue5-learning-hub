@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.2.0
+# UE5 Learning Hub · v5.3.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -22,9 +22,13 @@ Use `#/snippets/share` to package selected Unreal nodes with an alias and setup 
 
 ### Blueprint Doctor
 
-Blueprint Copilot appears after a check. Students who can copy a graph can inspect the leading finding, follow an event walkthrough or run a suggested play test. Similarity compares node classes and member names across mechanics and functions. It does not prove two graphs have the same wiring or purpose. Selected nodes link to Epic documentation. Check the documentation version against your project.
+Blueprint Copilot appears after a check. Students who can copy a graph can inspect the leading finding, follow an event walkthrough or run a suggested play test. Similarity compares node classes, member names and connected pin pairs across mechanics and functions. It does not prove two graphs have the same wiring or purpose. Selected nodes link to Epic documentation. Check the documentation version against your project.
 
-On compatible desktops the browser Prompt API can answer follow-ups. The browser may need a large local model download, which requires confirmation. Use college-approved devices. The Hub supplies a bounded graph summary, selected task, question and last exchange to the on-device model. It has no cloud AI endpoint or API key. AI output is plain text and cannot modify findings or the original paste. If unavailable, students still have the local checks and tests.
+Choose **Trace an action** and pick an action such as Apply Damage. Copilot works backwards to one possible entry, shows the branch outputs on that route and suggests a check based on whether the action ran at a breakpoint. The shortest visible route may be one of several. Missing events, macros, fixed conditions and project settings can prevent it from running. Copy the relevant event chain and test in Unreal.
+
+Copilot checks selected trace, damage, launch and variable patterns. It labels incomplete selections and limits the context for large graphs to an upstream subset. The AI sees the selected path when expanded or after a breakpoint result. A filter rejects explicit references such as “node #999” if the number is absent from the summary. It cannot validate every statement in a reply.
+
+On compatible desktops the browser Prompt API can answer follow-ups. The browser may need a large local model download, which requires confirmation. Use college-approved devices. The Hub supplies a bounded graph summary, selected task, question and up to three prior exchanges to the on-device model. It has no cloud AI endpoint or API key. AI output is plain text and cannot modify findings or the original paste. If unavailable, students still have the local checks and tests.
 
 Run `node scripts/test-copilot.cjs` with Playwright Core and CHROME_PATH. The model interface is simulated. On supported hardware, separately try both gun examples with “Why might this miss?” and check whether the answer cites the actual trace pins, avoids claiming runtime success and asks for missing evidence.
 

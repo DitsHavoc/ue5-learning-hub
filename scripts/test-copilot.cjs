@@ -35,6 +35,41 @@ async function test(browser,width){
    return list.length;
   });
   assert.equal(total,280);
+  await page.evaluate(()=>{
+   const {list,build,clipboard}=HubGraphs;
+   const check=(ok,name)=>{if(!ok)throw Error(name)};
+   function variant(slug,edit){
+    const graph=build(list.find(x=>x.slug===slug));
+    const pin=(member,name)=>graph.nodes.find(n=>n.name===member&&n.pins.some(p=>p.name===name)).pins.find(p=>p.name===name);
+    edit(pin,graph);
+    const parsed=BlueprintDoctor.parse(clipboard(graph));
+    check(!parsed.issues.length,'Unexpected parser findings '+slug);
+    return BlueprintCopilot.analyse(parsed).logic;
+   }
+   const gun='line-trace-gun';
+   const miss=variant(gun,pin=>{
+    const action=pin('ApplyDamage','execute'),path=pin(null,'else');
+    action.links[0].links=[];action.links=[path];path.links=[action];
+   });
+   check(miss.observations[0]?.title.includes('miss path'),'miss path');
+   check(miss.route(miss.targets.at(-1)).at(-1).via==='False','wrong branch');
+   for(const [slug,name,key,value,title] of [
+    [gun,'ApplyDamage','BaseDamage',0,'Base Damage'],
+    [gun,'Multiply_VectorFloat','B',0,'range'],
+    ['jump-pad','LaunchCharacter','LaunchVelocity','0,0,0','Launch vector']
+   ]){
+    const r=variant(slug,pin=>pin(name,key).value=value);
+    check(r.observations[0]?.title.includes(title),title);
+   }
+   const ammo=variant('magazine-rifle',()=>{});
+   const reload=ammo.route(ammo.targets.at(-1));
+   check(reload.length===1&&reload[0].node===19,'reloading follows R');
+   check(ammo.route(ammo.targets.find(t=>t.member==='ApplyDamage'))[0].node===0,'firing follows left mouse');
+   const big={nodes:Array.from({length:160},(_,i)=>[i+1,'Very long node name here'.repeat(4)]),wires:Array.from({length:159},(_,i)=>[i+1,'out',i+2,'in']),findings:[],wiringChecks:[],tests:[]};
+   const subset=BlueprintCopilot.focused(big,{target:155});
+   check(subset.incomplete&&subset.nodes.some(n=>n[0]===155)&&subset.nodes.length<=28,'large graph');
+  });
+
   await get('#dr-demo').click();
   assert.match(await get('#bc-guide').innerText(),/zero length/);
   assert.match(await get('#bc-guide a').first().innerText(),/Line trace gun/i);
@@ -55,6 +90,7 @@ async function test(browser,width){
     create:async()=>({
      prompt:async msg=>{
       probes.push(JSON.parse(msg));
+      if(window.bad)return 'Check node #999';
       if(window.fail)throw Error();
       if(window.delay)return new Promise(resolve=>window.finish=resolve);
       return '<img src=x> Try a wall';
@@ -63,6 +99,15 @@ async function test(browser,width){
    }});
   });
   await get('#dr-demo').click();
+  await get('#bc-path summary').click();
+  await get("#bc-target").selectOption("12");
+  assert.match(await get('#bc-route').innerText(),/Left Mouse Button/);
+  assert.match(await get('#bc-route').innerText(),/True/);
+  await get('[data-reached=false]').click();
+  assert.match(await get('#bc-hint').innerText(),/entry/);
+  await get('[data-reached=true]').click();
+  assert.match(await get('#bc-hint').innerText(),/AnyDamage/);
+  if(process.env.SNAP)await get('#bc-path').screenshot({path:'../trace'+width+'.jpg'});
   await get('#bc-question').fill('Why no damage?');
   if(process.env.SNAP)await get('#bp-coach').screenshot({path:'../coach'+width+'.jpg'});
   await get('#bc-ask').click();
@@ -70,6 +115,8 @@ async function test(browser,width){
   assert.equal(await get('#bc-answer img').count(),0);
   const a=await page.evaluate(()=>probes[0]);
   assert.equal(a.question,'Why no damage?');
+  assert.equal(a.focus.target,13);
+  assert.equal(a.focus.studentReportedReached,true);
   assert.equal(a.graph.nodes.length,13);
   assert.equal(a.graph.epicNotes.length,2);
   assert.equal(a.graph.findings[0][2],'Line trace has zero length');
@@ -86,11 +133,14 @@ async function test(browser,width){
   assert.match(await get('#bc-answer').innerText(),/No AI answer/);
   assert.deepEqual(await page.evaluate(()=>probes.at(-1).previous),[]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.evaluate(()=>window.bad=true);
+  await get('#bc-ask').click();
+  assert.match(await get('#bc-answer').innerText(),/withheld/);
   await page.evaluate(()=>window.mode='downloadable');
   await get('#dr-demo').click();
   page.once('dialog',d=>d.dismiss());
   await get('#bc-ask').click();
-  assert.equal(await page.evaluate(()=>probes.length),4);
+  assert.equal(await page.evaluate(()=>probes.length),5);
   await get('#globalSearch').fill('Blueprint Copilot');
   await get('#searchPanel a[href="#/snippets/doctor"]').first().waitFor();
   assert.deepEqual(errors,[]);

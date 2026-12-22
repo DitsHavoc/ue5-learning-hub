@@ -1,3 +1,9 @@
+## v5.3.0 · Blueprint Copilot action tracing
+
+- Added Trace an action inside Blueprint Doctor for learners debugging an event graph. Follow a route to an action, test a breakpoint, then choose It runs or It never runs for the next check.
+- Library matching includes wiring. Optional AI follow-ups use focused graph evidence, breakpoint observations and up to three prior exchanges. Explicit out-of-scope node numbers trigger a warning.
+- Added local checks for zero trace range, damage on a miss, mismatched traces, zero base damage, zero launch velocity and direct variable copies. Browser fixtures exercise faulty graphs, multiple inputs and large graph selection. No Unreal runtime or real-model verification.
+
 ## v5.2.0 · Blueprint Copilot preview · 22 December 2026
 
 - Added diagnosis, explanation and graph-specific tests to Blueprint Doctor. Students can follow node links, compare similar library examples and check selected Epic references.
