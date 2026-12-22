@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v4.6.0
+# UE5 Learning Hub · v4.7.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -6,11 +6,17 @@ The site is static. Serve this folder as the web root. The release keeps the exi
 
 ### Blueprint Library
 
-Open `#/snippets` for 24 game mechanics. Show also offers 130 building blocks, 39 Epic references and favourites. Students who can open a Character or Actor Event Graph can use each companion alongside its existing Quick Tutorial. Select the mechanic, check its destination and variables, adjust values and choose Copy for Unreal. The export contains the event and nodes. Components, project settings and variable declarations stay in the editor.
+Open `#/snippets` for 40 game mechanics. Show also offers 130 building blocks, 39 Epic references and favourites. Students who can open a Character or Actor Event Graph can use each companion alongside its existing Quick Tutorial. Select the mechanic, check its destination and variables, adjust values and choose Copy for Unreal. The export contains the event and nodes. Components, project settings and variable declarations stay in the editor.
 
 For the first UE5.8 check use a disposable single-player project. Paste `#/snippets/hub/line-trace-gun` into the possessed Character. Create a separate Actor with a BlockAll Cube and a Float named Health. Compile, set Health to 100 and paste `#/snippets/hub/damage-target`. Compile both and place the target. Click away from the cube, then hit it four times. Confirm that misses have no effect and the fourth 25-damage hit removes it. Repeat with the magazine rifle in place of the gun and test R after six shots. Record the editor version and any paste or compiler errors. Browser tests simulate the decision paths and cannot verify UE import or compilation.
 
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
+
+### Functions Library
+
+Open `#/snippets/functions` from Blueprint Library. Each pure function has typed inputs, a return value, editable examples and a second check. Copy body exports the calculation with named sample literals. Create the function in a Blueprint Function Library and replace the literals with entry pins. Wire the final value to Return. For a first check try Damage after armour with 80 damage, 100 armour and 40 penetration. Expect 50. Use the second case to check that excess penetration does not increase damage.
+
+For C++ projects the optional `HubGameplayFunctions.h` exposes the same 24 calculations to Blueprints. Place it in a project source module and rebuild the Editor target. Regenerate after editing `data/blueprint-functions.js` with `node scripts/build-function-library.cjs`. Engine import, reflection and compilation require UE5.8 verification.
 
 ### Checks before release
 
@@ -22,6 +28,7 @@ node scripts/test-content-placement.cjs
 node scripts/test-studio.cjs
 node scripts/test-walkthrough.cjs
 node scripts/test-practice.cjs
+node scripts/build-function-library.cjs --check
 node scripts/test-blueprint-library.cjs
 node scripts/test-learner-flow.cjs
 node scripts/test-path-navigation.cjs

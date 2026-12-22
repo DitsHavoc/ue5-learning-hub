@@ -76,3 +76,17 @@
 #bl .bl-setup .bl-actions{gap:8px 24px;font-weight:650;font-size:14px}
 #bl>.bl-fields{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
 .bl-companion{display:inline-flex;background:#143636;border:1px solid #30716e;color:#95ffeb;padding:10px 14px;border-radius:10px;margin:4px;text-decoration:none}
+#bl .bl-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;padding:5px;background:#101b27;border:1px solid #2e4054;border-radius:14px}
+#bl .bl-tabs a{flex:1 1 120px;display:flex;justify-content:center;align-items:center;gap:8px;border-radius:10px;min-height:48px;font-size:15px;text-align:center;font-weight:650;color:#cbdaea;padding:7px}
+#bl .bl-tabs a[aria-current]{background:#17413f;color:#89f9e0}
+#bl .bl-tabs a:hover{background:#23444d}
+#bl .bl-tabs b{font:600 13px monospace;padding:4px 6px;border-radius:6px;background:#08141c}
+#bl .bl-native{background:#151f2d;border-radius:12px;margin:12px 0;padding:14px 16px;overflow-wrap:anywhere}
+#bl .bl-native summary{cursor:pointer;color:#a7e8fe;font-weight:600}
+#bl .bl-native a{display:inline-block;max-width:100%;line-height:1.6}
+#bl .bl-signature{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#bl .bl-signature span{background:#152131;border:1px solid #325254;padding:6px 10px;border-radius:7px;font-size:14px}
+#bl .bl-signature span:last-child{color:#9ef7da;border-color:#43ae91}
+#bl .bl-signature small{color:#b0c4d7;margin-left:4px}
+#bl>.bl-output{font-size:18px}
+#bl .bl-related{margin-top:10px;font-size:14px;color:#c6d3e1}#bl .bl-related a{font-weight:650}

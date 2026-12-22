@@ -27,6 +27,8 @@ const HubGraphs=(()=>{
   if(a===b)throw Error('Choose two different input bounds.');
   return c+(d-c)*Math.min(1,Math.max(0,(x-a)/(b-a)));
  });
+ op('sqrt','Sqrt','Square root','A','nn',Math.sqrt);
+ op('pick','SelectFloat','Select','A B bPickA','nnbn',(a,b,useA)=>useA?a:b);
  const list=[];let group;
  for(const line of window.HUB_BLUEPRINTS.trim().split('\n')){
   if(line.startsWith('#')){group=line.slice(1);continue}
@@ -39,7 +41,7 @@ const HubGraphs=(()=>{
   const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
   list.push({title,slug,description,inputs,rule,group,yes,no,kind,target,actor});
  }
- list.unshift(...window.HUB_MECHANICS);
+ list.unshift(...window.HUB_MECHANICS,...window.HUB_FUNCTIONS);
  const valueString=x=>typeof x==='boolean'?(x?'true':'false'):String(x);
  const fmt=x=>typeof x==='number'?String(+x.toFixed(5)):valueString(x);
  function build(item,values=item.inputs.map(f=>f.value)){
@@ -109,7 +111,7 @@ const HubGraphs=(()=>{
    }
    function key(name){
     const n=special(name,'InputKey','InputKey='+name+'\r\n   bConsumeInput=False');
-    tail=out(n,'exec','Pressed');tail.label='Pressed';out(n,'exec','Released',true);out(n,'Key','Key',true);
+    tail=out(n,'exec','Pressed');tail.label='Pressed';const release=out(n,'exec','Released',true);out(n,'Key','Key',true);return release;
    }
    function branch(test){
     const n=impure('Branch',null,null);
@@ -137,7 +139,7 @@ const HubGraphs=(()=>{
      [['WorldContextObject','@Object',undefined,true],['PlayerIndex','int',0]],'Player '+type);
    }
    function variable(v){
-    const [name,kind]=item.variable,type={Integer:'int',Float:'n',Boolean:'b'}[kind],get=v===undefined;
+    const [name,kind]=item.variable,type={Integer:'int',Float:'n',Boolean:'b',Vector:'Vector'}[kind],get=v===undefined;
     const n=special((get?'Get ':'Set ')+name,get?'VariableGet':'VariableSet','VariableReference=(MemberName="'+name+'",bSelfContext=True)');
     input(n,'self','@Object',undefined,true).self=true;
     if(get){n.pure=true;return out(n,type,name)}
@@ -155,10 +157,10 @@ const HubGraphs=(()=>{
     const n=impure('World offset','K2_AddActorWorldOffset',actor);
     input(n,'DeltaLocation','Vector',delta);input(n,'bSweep','b',sweep);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false,true);
    }
-   function launch(v,target){
+   function launch(v,target,xy=true){
     const n=impure('Launch Character','LaunchCharacter','Character');
     if(target)input(n,'self','@Character',target);
-    input(n,'LaunchVelocity','Vector',v);input(n,'bXYOverride','b',true);input(n,'bZOverride','b',true);
+    input(n,'LaunchVelocity','Vector',v);input(n,'bXYOverride','b',xy);input(n,'bZOverride','b',true);
    }
    function teleport(v,target){
     const rot=facing(target),n=impure('Teleport','K2_TeleportTo',actor);
@@ -180,7 +182,7 @@ const HubGraphs=(()=>{
     const pc=player('Controller'),source=self(),n=impure('Apply damage','ApplyDamage',game);
     input(n,'DamagedActor','@Actor',target);input(n,'BaseDamage','float',amount);
     input(n,'EventInstigator','@Controller',pc);input(n,'DamageCauser','@Actor',source);
-    input(n,'DamageTypeClass','class',undefined,true);out(n,'float');
+    input(n,'DamageTypeClass','class',undefined,true);return out(n,'float');
    }
    function blast(origin,radius,amount){
     const pc=player('Controller'),source=self(),n=impure('Radial damage','ApplyRadialDamage',game);
@@ -190,10 +192,23 @@ const HubGraphs=(()=>{
     input(n,'InstigatedByController','@Controller',pc);input(n,'bDoFullDamage','b',true);
     input(n,'DamagePreventionChannel','ECollisionChannel','ECC_Visibility',true);out(n,'b');
    }
-   function trace(){
+   const asFloat=v=>fn('Conv_DoubleToFloat',math,'float',[['InDouble','n',v]],'To float');
+   const distance=p=>dbl(fn('GetDistanceTo',actor,'float',[['OtherActor','@Actor',p]],'Distance to player'));
+   const size=p=>fn('GetActorScale3D',actor,'Vector',p?[['self','@Actor',p]]:[],'Current scale');
+   function scale(v,p){
+    const n=impure('Set scale','SetActorScale3D',actor);
+    if(p)input(n,'self','@Actor',p);input(n,'NewScale3D','Vector',v);
+   }
+   function rotate(yaw){
+    const rot=fn('MakeRotator',math,'Rotator',[['Roll','float',0],['Pitch','float',0],['Yaw','float',yaw]],'Yaw rotation');
+    const n=impure('Rotate locally','K2_AddActorLocalRotation',actor);
+    input(n,'DeltaRotation','Rotator',rot);input(n,'bSweep','b',false);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false,true);
+   }
+   function trace(amount,victim){
     const melee=id==='melee';
     let start,dir;
-    if(melee){start=loc();dir=forward()}
+    if(victim)start=loc();
+    else if(melee){start=loc();dir=forward()}
     else{
      const camera=player('CameraManager');
      const atCamera=[['self','@PlayerCameraManager',camera]];
@@ -201,7 +216,7 @@ const HubGraphs=(()=>{
      const rot=fn('GetCameraRotation','PlayerCameraManager','Rotator',atCamera,'Camera rotation');
      dir=fn('GetForwardVector',math,'Vector',[['InRot','Rotator',rot]],'Aim direction');
     }
-    const end=plus(start,times(dir,a));
+    const end=victim?loc(victim):plus(start,times(dir,a));
     const n=impure(melee?'Sphere trace':'Line trace',melee?'SphereTraceSingle':'LineTraceSingle',sys);
     world(n);input(n,'Start','Vector',start);input(n,'End','Vector',end);
     if(melee)input(n,'Radius','float',b);
@@ -225,7 +240,15 @@ const HubGraphs=(()=>{
     }else if(id==='grapple')launch(times(direction(loc(),use('ImpactPoint')),b));
     else if(id==='blast')blast(use('ImpactPoint'),b,c);
     else if(id==='blink')teleport(plus(use('ImpactPoint'),times(use('ImpactNormal'),b)));
-    else damage(use('HitActor'),melee?c:b);
+    else{
+     const hitActor=use('HitActor');
+     if(victim)branch(calc('EqualEqual_ObjectObject',hitActor,victim,'b','@Object','Hit player?'));
+     const dealt=damage(hitActor,amount??(melee?c:b));
+     if(id==='siphon'){
+      const gain=calc('Multiply_DoubleDouble',dbl(dealt),c,'n','n','Drain');
+      variable(calc('FMin',calc('Add_DoubleDouble',variable(),gain,'n','n','Restore health'),d,'n','n','Health cap'));
+     }
+    }
    }
    const vec=(...v)=>v.join(',');
    const tick=()=>out(event('ReceiveTick','Event Tick'),'float','DeltaSeconds');
@@ -236,6 +259,81 @@ const HubGraphs=(()=>{
    if(id==='shuttle'&&b<=0)throw Error('Period must be positive.');
    if(id==='player-vitals'&&a<=0)throw Error('Reset health must be positive.');
    switch(id){
+    case 'charge-rifle':{
+     if(d<=0)throw Error('Use a positive charge time.');
+     const release=key('LeftMouseButton'),clock=()=>fn('GetTimeSeconds',game,'n',[['WorldContextObject','@Object',undefined,true]]);
+     variable(clock());tail=release;
+     const held=calc('Subtract_DoubleDouble',clock(),variable(),'n','n','Held time');
+     const power=fn('MapRangeClamped',math,'n',[['Value','n',held],['InRangeA','n',0],['InRangeB','n',d],['OutRangeA','n',b],['OutRangeB','n',c]],'Charge damage');
+     trace(asFloat(power));break;
+    }
+    case 'recall-anchor':
+     event('ReceiveBeginPlay','BeginPlay');variable(loc());key('Z');variable(loc());key('X');teleport(plus(variable(),vec(0,0,a)));break;
+    case 'auto-turret':{
+     if(c<=0)throw Error('Use a positive shot interval.');
+     tick();wait(c);const p=player();valid(p);
+     branch(calc('LessEqual_DoubleDouble',distance(p),a,'b','n','Within range?'));trace(b,p);break;
+    }
+    case 'slide':{
+     const crouch=on=>input(impure(on?'Crouch':'Stand up',on?'Crouch':'UnCrouch','Character'),'bClientSimulation','b',false,true);
+     key('C');guard();crouch(true);launch(times(forward(),a));wait(b);crouch(false);wait(c);variable(false);break;
+    }
+    case 'siphon':
+     if(c<0||c>1||d<=0)throw Error('Use a fraction from 0 to 1 and positive maximum health.');
+     key('LeftMouseButton');trace();break;
+    case 'jetpack':{
+     const release=key('J');variable(true);tail=release;variable(false);
+     tick();branch(variable());launch(vec(0,0,a),null,false);break;
+    }
+    case 'rotor':{
+     const dt=dbl(tick());rotate(asFloat(calc('Multiply_DoubleDouble',dt,a,'n','n','Turn this frame')));
+     damage(overlap(),b);break;
+    }
+    case 'focus-time':{
+     if(a<0.01||a>1)throw Error('Use a time scale between 0.01 and 1.');
+     const rate=v=>{const n=impure('Set time scale','SetGlobalTimeDilation',game);world(n);input(n,'TimeDilation','float',v)};
+     const release=key('B');variable(dbl(fn('GetGlobalTimeDilation',game,'float',[['WorldContextObject','@Object',undefined,true]])));
+     rate(a);tail=release;rate(asFloat(variable()));break;
+    }
+    case 'dash-strike':{
+     key('G');variable(true);launch(times(forward(),a));wait(b);variable(false);
+     const other=out(event('ReceiveActorBeginOverlap','Begin overlap'),'@Actor','OtherActor');
+     branch(variable());variable(false);damage(other,c);break;
+    }
+    case 'fuse-target':
+     damaged();guard();collision(false);scale(times(size(),d));wait(a);blast(loc(),b,c);destroy();break;
+    case 'shrink-zone':{
+     if(a<=0||a>1)throw Error('Use a scale above 0 and up to 1.');
+     const p=overlap();variable(size(p));scale(times(variable(),a),p);const leaving=overlap(true);scale(variable(),leaving);break;
+    }
+    case 'magnet':{
+     if(a<=c||c<0||b<=0)throw Error('Range must exceed collection distance. Use positive speed and non-negative collection distance.');
+     const dt=dbl(tick()),p=player();valid(p);
+     const dist=distance(p);
+     branch(calc('LessEqual_DoubleDouble',dist,a,'b','n','In range?'));
+     const step=calc('FMin',dist,calc('Multiply_DoubleDouble',dt,b,'n','n','Frame travel'),'n','n','Limit travel');
+     move(times(direction(loc(),loc(p)),step));
+     branch(calc('LessEqual_DoubleDouble',distance(p),c,'b','n','Collected?'));destroy();break;
+    }
+    case 'escape-clock':
+     event('ReceiveBeginPlay','BeginPlay');wait(a);branch(fn('Not_PreBool',math,'b',[['A','b',variable()]],'Still inside?'));
+     blast(loc(),b,c);destroy();overlap();variable(true);break;
+    case 'phase-wall':{
+     if(a<=0||b<=0)throw Error('Both phases need a positive duration.');
+     tick();const time=fn('GetTimeSeconds',game,'n',[['WorldContextObject','@Object',undefined,true]]);
+     const phase=calc('Percent_FloatFloat',time,a+b,'n','n','Cycle time');
+     const open=calc('GreaterEqual_DoubleDouble',phase,a,'b','n','Open?');
+     branch(calc('NotEqual_BoolBool',open,variable(),'b','b','State changed?'));variable(open);
+     hide(variable());collision(fn('Not_PreBool',math,'b',[['A','b',variable()]],'Solid?'));break;
+    }
+    case 'bouncer':{
+     const p=overlap();launch(plus(times(direction(loc(),loc(p)),a),vec(0,0,b)),p);break;
+    }
+    case 'shoot-switch':{
+     damaged();variable(fn('Not_PreBool',math,'b',[['A','b',variable()]],'Toggle'));
+     rotate(asFloat(fn('SelectFloat',math,'n',[['A','n',a],['B','n',-a],['bPickA','b',variable()]],'Pick rotation')));break;
+    }
+
     case 'line-trace-gun':case 'physics-gun':case 'grapple':case 'melee':case 'blink':case 'blast':
      key(({grapple:'RightMouseButton',melee:'F',blink:'Q',blast:'MiddleMouseButton'})[id]||'LeftMouseButton');trace();break;
     case 'magazine-rifle':
@@ -287,13 +385,14 @@ const HubGraphs=(()=>{
     }
     default:throw Error(id);
    }
+   for(const n of nodes)for(const p of n.pins)if(p.name==='Released'&&p.links.length){p.hidden=false;p.label='Released'}
    entry=nodes[0].label;
    const starts=nodes.filter(n=>['K2Node_InputKey','K2Node_Event'].includes(n.cls));
-   result=starts.map(start=>{
-    const actions=[];
-    for(let n=start;n;n=n.pins.find(p=>p.out&&p.type==='exec'&&p.links.length)?.links[0].node)actions.push(n.label);
+   result=starts.flatMap(start=>start.pins.filter(p=>p.out&&p.type==='exec'&&p.links.length).map(p=>{
+    const actions=[start.label+(p.label?' '+p.label:'')];
+    for(let n=p.links[0].node;n;n=n.pins.find(p=>p.out&&p.type==='exec'&&p.links.length)?.links[0].node)actions.push(n.label);
     return actions.join(' → ');
-   }).join('  •  ');
+   })).join('  •  ');
   }else if(item.actor){
    const [a,b,c]=values;
    function delay(sec){
@@ -337,6 +436,12 @@ const HubGraphs=(()=>{
    }
    result=nodes.map(n=>n.label).join(' → ');
   }else{
+   if(item.fn)for(const arg of args){
+    const n=node(arg.label,arg.type==='b'?'MakeLiteralBool':'MakeLiteralDouble','KismetSystemLibrary');
+    n.comment='Input '+arg.label;
+    pin(n,'Value',arg.type,false,arg.value);
+    arg.pin=pin(n,'ReturnValue',arg.type,true);
+   }
    const stack=[];
    for(const t of item.rule.split(' ')){
     if(/^[a-e]$/.test(t)){stack.push(args[t.charCodeAt(0)-97]);continue}
@@ -351,7 +456,11 @@ const HubGraphs=(()=>{
    }
    if(stack.length!==1)throw Error(item.title+' invalid expression');
    const x=stack[0];
-   if(x.type==='b'){
+   if(item.fn){
+    x.pin.node.comment='Return '+item.output;
+    x.pin.label=item.output;
+    entry=item.name;result=fmt(x.value);
+   }else if(x.type==='b'){
     const n=impure('Branch',null,null);
     feed(n,'Condition',x);const yes=tail,no=pin(n,'else','exec',true);
     print(item.yes,yes);print(item.no,no);result=x.value?item.yes:item.no;
@@ -366,7 +475,7 @@ const HubGraphs=(()=>{
    const layer=layers[n.depth]??=[];n.x=n.depth*368;n.y=layer.length*352;
    layer.push(n);
   }
-  return {nodes,edges,entry,result};
+  return {nodes,edges,entry,result,returnType:item.fn?nodes.at(-1).pins.at(-1).type:null};
  }
  const guid=()=>crypto.randomUUID().replaceAll('-','').toUpperCase();
  function clipboard(graph){
@@ -398,6 +507,7 @@ const HubGraphs=(()=>{
   }
   return graph.nodes.map(n=>{
    const rows=['Begin Object Class=/Script/BlueprintGraph.'+n.cls+' Name="'+n.id+'"'];
+   if(n.comment)rows.push('   NodeComment='+quote(n.comment),'   bCommentBubbleVisible=True');
    if(n.property)rows.push('   '+n.property);
    if(n.name){
     const explicit=n.pins.some(p=>p.name==='self');

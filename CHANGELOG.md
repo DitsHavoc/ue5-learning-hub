@@ -1,3 +1,9 @@
+## v4.7.0 · Blueprint mechanics and functions · 22 December 2026
+
+- Added 16 Event Graph companions to existing Quick Tutorials. The Blueprint Library now has 40 mechanics. Choose Latest additions for the new set. Existing routes and progress keys stay in place.
+- Added a Functions tab inside Blueprint Library for learners who can create a Blueprint function. Its 24 pure calculations and checks have editable inputs, typed returns, sample test cases, copyable bodies and optional native source. Related functions and mechanics link to each other with wiring suggestions.
+- The function definitions live in `data/blueprint-functions.js`. The same rules generate the header and clipboard graphs. Desktop and mobile browser QA checks both libraries, links, selection, sharing and graph structure. A standalone C++ harness checked the calculations using substitute math helpers. UE5.8 import, build and play tests remain pending.
+
 ## v4.6.0 · Game mechanics · 22 December 2026
 
 - Blueprint Library opens on 24 event-driven graphs. The 130 fragments are under Building blocks. Existing routes, favourites, student file exchange and Epic sources remain available.

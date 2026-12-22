@@ -22,15 +22,24 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/snippets');
   await get('#snippetSearch').waitFor();
-  assert.match(await get('#bl-count').innerText(),/of 24$/);
+  assert.match(await get('#bl-count').innerText(),/of 40$/);
   const counts=await page.evaluate(()=>{
     const {list,build,clipboard}=HubGraphs;
     const groups={},slugs=new Set();
     for(const item of list){
       const g=build(item),text=clipboard(g);
-      if(!item.full)groups[item.group]=(groups[item.group]||0)+1;
+      if(!item.full&&!item.fn)groups[item.group]=(groups[item.group]||0)+1;
       slugs.add(item.slug);
       const check=ok=>{if(!ok)throw Error(item.slug)};
+      if(item.fn){
+        if(item.use)check(list.some(t=>t.full&&t.slug===item.use[0]));
+        check(g.nodes.every(n=>n.pure)&&!text.includes('PrintString'));
+        check(g.returnType===(typeof item.expected==='boolean'?'b':'n'));
+        check(build(item,item.test).result===String(item.expected));
+        check(item.inputs.every(x=>text.includes('NodeComment="Input '+x.label+'"')));
+        check(text.includes('NodeComment="Return '+item.output+'"'));
+        check(g.nodes.every(n=>n.pins.filter(p=>p.out&&!p.links.length).length===(n===g.nodes.at(-1)?1:0)));
+      }
       if(item.full){
         const roots=g.nodes.filter(n=>['K2Node_InputKey','K2Node_Event'].includes(n.cls));
         check(roots.length&&g.nodes.length>=5&&!text.includes('PrintString'));
@@ -66,7 +75,7 @@ async function test(browser,width){
     }
     return [slugs.size,Object.values(groups),UE5_SNIPPET_DATA.snippets.length];
   });
-  assert.deepEqual(counts,[154,[15,20,20,15,15,15,15,15],39]);
+  assert.deepEqual(counts,[194,[15,20,20,15,15,15,15,15],39]);
   // Follow generated execution and value links with a stubbed line trace. This does not run Unreal.
   const shots=await page.evaluate(()=>{
     const graph=slug=>HubGraphs.build(HubGraphs.list.find(t=>t.slug===slug));
@@ -116,6 +125,28 @@ async function test(browser,width){
   assert.deepEqual(shots,[100,[25,false],true,[0,11],5,12]);
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await fits();
+  await get('#bl-type').selectOption('new');
+  assert.match(await get('#bl-count').innerText(),/of 16$/);
+  await get('.bl-tabs a[href="#/snippets/functions"]').click();
+  await get('.bl-native').waitFor({state:'attached'});
+  assert.match(await get('#bl-count').innerText(),/of 24$/);
+  await get('#bl-type').selectOption('Boolean');
+  await get('#snippetSearch').fill('can fire');
+  await get('#bl-results a[href="#/snippets/hub/fn-can-fire"]').click();
+  await get('.bl-signature').waitFor();
+  assert.equal(await get('.bl-output').innerText(),'CanShoot = true');
+  await action('case').click();
+  assert.equal(await get('.bl-output').innerText(),'CanShoot = false');
+  await action('copy').click();
+  assert.match(await page.evaluate(()=>window.copied),/NodeComment="Return CanShoot"/);
+  await action('link').click();
+  await page.goto(await page.evaluate(()=>window.copied));
+  await page.reload();
+  await get('.bl-signature').waitFor();
+  assert.equal(await get('.bl-output').innerText(),'CanShoot = false');
+  await get('.bl-back').click();
+  await get('.bl-tabs a[href="#/snippets"]').click();
+  await get('#bl-type option[value="new"]').waitFor({state:'attached'});
   await action('next').click();
   assert.match(await get('#bl-count').innerText(),/13–24/);
   await action('prev').click();
@@ -179,6 +210,15 @@ async function test(browser,width){
   await get('#searchPanel a[href="#/snippets/hub/line-trace-gun"]').waitFor();
   await get('#globalSearch').fill('death check');
   await get('#searchPanel a[href="'+href+'"]').waitFor();
+  await get('#globalSearch').fill('functions library');
+  await get('#searchPanel a[href="#/snippets/functions"]').waitFor();
+  for(const slug of await page.evaluate(()=>HUB_FUNCTIONS.map(x=>x.slug))){
+    await page.goto(origin+'#/snippets/hub/'+slug);
+    await page.waitForFunction(s=>document.querySelector('#bl h1')?.textContent===HUB_FUNCTIONS.find(x=>x.slug===s).title,slug);
+    await fits();
+    assert.ok(await action('copy').isEnabled(),slug);
+    assert.equal(await get('.bl-node.event').count(),0);
+  }
   for(const slug of await page.evaluate(()=>HUB_MECHANICS.map(x=>x.slug))){
     await page.goto(origin+'#/snippets/hub/'+slug);
     await page.waitForFunction(s=>document.querySelector('#bl h1')?.textContent===HUB_MECHANICS.find(x=>x.slug===s).title,slug);
@@ -189,7 +229,7 @@ async function test(browser,width){
   }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS',width,'24 mechanics and 130 block exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
+  console.log('PASS',width,'40 mechanics, 24 pure functions and 130 block exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});

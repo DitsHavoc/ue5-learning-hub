@@ -5,33 +5,41 @@ const BlueprintLibrary=(()=>{
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const button=(action,text,extra='')=>'<button type="button" class="bl-btn '+extra+'" data-bl="'+action+'">'+text+'</button>';
  const home='<a class="bl-back" href="#/snippets">← Blueprint Library</a>';
- const groups=[...new Set(list.filter(x=>!x.full).map(x=>x.group))];
+ const groups=[...new Set(list.filter(x=>!x.full&&!x.fn).map(x=>x.group))];
  const items=list.map(x=>{
   const g=build(x);
-  return {...x,count:g.nodes.length,level:g.nodes.length>5?'Intermediate':'Beginner',search:[x.group,x.title,x.description,x.kind,x.variable?.[0],x.target,x.yes,x.no,...x.inputs.map(f=>f.label),...g.nodes.map(n=>n.label)].join(' ')};
+  return {...x,outputType:g.returnType==='b'?'Boolean':'Float',count:g.nodes.length,level:g.nodes.length>5?'Intermediate':'Beginner',search:[x.group,x.title,x.description,x.kind,x.name,x.output,x.variable?.[0],x.target,x.yes,x.no,...x.inputs.map(f=>f.label),...g.nodes.map(n=>n.label)].join(' ')};
  });
  function saved(){try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a:[]}catch{return []}}
  const filter={q:'',type:'Mechanic',group:'',source:'',page:0};
  const opts=xs=>xs.map(x=>'<option>'+esc(x)+'</option>').join('');
- function catalogue(count){
-  return '<header class="page-head"><span class="eyebrow">Build · Reusable graphs</span><h1>Blueprint Library</h1><p>'+window.HUB_MECHANICS.length+' mechanics with events included. Choose a mechanic, check the setup and copy the graph into Unreal.</p></header>'+
-   '<div class="bl-tools"><label>Search the library<input type="search" id="snippetSearch" placeholder="Try gun, reload, health or door"></label>'+
+ const fnBase=base+'/functions';
+ const functionHome='<a class="bl-back" href="'+fnBase+'">← Functions Library</a>';
+ const native='<details class="bl-native"><summary>C++ project? Get all '+window.HUB_FUNCTIONS.length+' functions</summary><p>Save the header in Source/YourModule beside your project’s C++ classes. Keep the filename. Close the editor, rebuild your Development Editor target and reopen the project. Search Blueprint actions for UE5 Hub. This requires a C++ toolchain and has not been built in UE5.8.</p><a class="bl-btn" href="HubGameplayFunctions.h?v=4.7.0" download="HubGameplayFunctions.h">Download HubGameplayFunctions.h</a></details>';
+ function catalogue(functions){
+  const tabs='<nav class="bl-tabs" aria-label="Blueprint libraries"><a href="'+base+'" '+(!functions?'aria-current="page"':'')+'>Game mechanics <b>'+window.HUB_MECHANICS.length+'</b></a><a href="'+fnBase+'" '+(functions?'aria-current="page"':'')+'>Functions <b>'+window.HUB_FUNCTIONS.length+'</b></a></nav>';
+  const heading=functions?'Functions Library':'Blueprint Library';
+  const intro=functions?'Try the inputs, check the return value and copy the connected function body. Use it in several Blueprints by creating a Blueprint Function Library.':'Pick a mechanic, check the setup and copy its Event Graph. The Functions tab has reusable calculations and checks.';
+  const modes=functions?'<option value="Function">All functions</option><option>Float</option><option>Boolean</option><option>Favourites</option>':'<option value="Mechanic">Game mechanics</option><option value="new">Latest additions</option><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option>';
+  return '<header class="page-head"><span class="eyebrow">Build · Reusable graphs</span><h1>'+heading+'</h1><p>'+intro+'</p></header>'+tabs+
+   '<div class="bl-tools"><label>Search the library<input type="search" id="snippetSearch" placeholder="'+(functions?'Try armour, reload or XP':'Try gun, reload, health or door')+'"></label>'+
    '<label>Category<select id="bl-group"><option value="">All categories</option>'+opts(groups)+'</select></label>'+
-   '<label>Show<select id="bl-type"><option value="Mechanic">Game mechanics</option><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option></select></label>'+
+   '<label>Show<select id="bl-type">'+modes+'</select></label>'+
    button('clear','Clear filters')+'</div>'+
    '<div class="bl-bar"><strong id="bl-count" role="status"></strong><a href="#/snippets/share">Share a student graph ↗</a></div>'+
-   '<p class="bl-notice">First time here? Pair the <a href="#/snippets/hub/line-trace-gun">line trace gun</a> with the <a href="#/snippets/hub/damage-target">damage target</a>. Test in a spare project. UE5.8 import and compilation are unverified.</p>'+
+   (functions?native+'<p class="bl-notice">Blueprint-only project? Copy the body, then connect the named inputs and return pin in Unreal. UE5.8 import is unverified.</p>':
+   '<p class="bl-notice">First time here? Pair the <a href="#/snippets/hub/line-trace-gun">line trace gun</a> with the <a href="#/snippets/hub/damage-target">damage target</a>. Test in a spare project. UE5.8 import and compilation are unverified.</p>')+
    '<div id="bl-results"></div><div class="bl-bar" id="bl-pages"></div>';
  }
  const graphLink=x=>x.slug?url(x):base+'/'+encodeURIComponent(x.title);
  const fav=x=>'<button type="button" class="bl-star" data-save="'+esc(graphLink(x))+'" aria-label="Favourite '+esc(x.title)+'" aria-pressed="'+saved().includes(graphLink(x))+'">'+(saved().includes(graphLink(x))?'★':'☆')+'</button>';
  function card(x){
-  return '<article class="bl-item">'+fav(x)+'<a href="'+esc(graphLink(x))+'"><span class="bl-badge bl-'+(x.slug?x.kind:'epic')+'">'+esc(x.slug&&!x.full?'Block · '+x.kind:x.kind)+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(x.description)+'</p><small>'+esc(x.slug?x.count+' nodes · '+x.target+' · '+(x.full?(x.variable?x.variable[0]+' needed':'No variables'):x.level):'Epic Games · UE '+x.sourceVersion)+'</small><strong>'+esc(x.group)+' →</strong></a></article>';
+  return '<article class="bl-item">'+fav(x)+'<a href="'+esc(graphLink(x))+'"><span class="bl-badge bl-'+(x.slug?x.kind:'epic')+'">'+esc(x.slug&&!x.full&&!x.fn?'Block · '+x.kind:x.kind)+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(x.description)+'</p><small>'+esc(x.slug?x.count+' nodes · '+x.target+' · '+(x.fn?'Returns '+x.outputType:x.full?(x.variable?x.variable[0]+' needed':'No variables'):x.level):'Epic Games · UE '+x.sourceVersion)+'</small><strong>'+esc(x.group)+' →</strong></a></article>';
  }
  function render(parts,epic,epicCard){
   const [_,section,id]=parts;
   let html;
-  if(!section)html=catalogue(epic.snippets.length);
+  if(!section||section==='functions')html=catalogue(section==='functions');
   else if(section==='share')html=sharePage();
   else if(section==='hub'){
    const x=items.find(t=>t.slug===id);
@@ -43,12 +51,16 @@ const BlueprintLibrary=(()=>{
   }
   return '<div id="bl">'+(html||home+'<h1>Graph unavailable</h1><p>Check the shared link or search the library.</p>')+'<p id="bl-msg" role="status"></p><textarea id="bl-manual" hidden readonly aria-label="Select and copy manually"></textarea></div>';
  }
- function bindCatalogue(root,epic,searchText){
+ function bindCatalogue(root,epic,searchText,functions){
+  const defaultType=functions?'Function':'Mechanic';
+  if(filter.source!==defaultType)Object.assign(filter,{source:defaultType,type:defaultType,q:'',group:'',page:0});
   const q=root.querySelector('#snippetSearch'),group=root.querySelector('#bl-group'),type=root.querySelector('#bl-type');
   const cats={interaction:2,ui:4,world:5,combat:1,ai:3,flow:6,animation:0};
   const refs=epic.snippets.map(x=>({...x,kind:'Epic reference',description:x.what,group:groups[cats[x.category]??7],search:searchText(x)+' Epic Games'}));
-  const all=[...items,...refs];
-  const visible=x=>!filter.type||(filter.type==='parts'?x.slug&&!x.full:filter.type===x.kind);
+  const recent=items.filter(x=>x.full).slice(24);
+  const featured=[...items.slice(0,2),...recent.slice(0,6)];
+  const all=functions?items.filter(x=>x.fn):[...featured,...items.filter(x=>!featured.includes(x)),...refs];
+  const visible=x=>!filter.type||(filter.type==='new'?recent.includes(x):filter.type==='parts'?x.slug&&!x.full&&!x.fn:filter.type===x.kind||(functions&&x.outputType===filter.type));
   function apply(scroll=false){
    const tokens=filter.q.trim().toLowerCase().split(/\s+/),stars=saved();
    const available=groups.filter(g=>all.some(x=>x.group===g&&(filter.type==='Favourites'||visible(x))));
@@ -58,7 +70,7 @@ const BlueprintLibrary=(()=>{
    const pages=Math.ceil(results.length/12);
    filter.page=Math.max(0,Math.min(filter.page,pages-1));
    const start=filter.page*12;
-   root.querySelector('#bl-results').innerHTML=results.length?results.slice(start,start+12).map(card).join(''):'<p>No matching examples. Try Everything under Show or clear the filters.</p>';
+   root.querySelector('#bl-results').innerHTML=results.length?results.slice(start,start+12).map(card).join(''):'<p>No matching examples. Try clearing the filters or changing library tabs.</p>';
    root.querySelector('#bl-count').textContent=results.length?'Showing '+(start+1)+'–'+Math.min(start+12,results.length)+' of '+results.length:'0 examples';
    root.querySelector('#bl-pages').innerHTML=pages>1?(filter.page?button('prev','← Previous'):'<span></span>')+'<span>Page '+(filter.page+1)+' of '+pages+'</span>'+(filter.page+1<pages?button('next','Next →'):'<span></span>'):'';
    if(scroll){q.focus({preventScroll:true});q.scrollIntoView({behavior:'instant',block:'center'})}
@@ -68,28 +80,43 @@ const BlueprintLibrary=(()=>{
   root.addEventListener('click',e=>{
    const a=e.target.closest('button')?.dataset.bl;
    if(a==='prev'||a==='next'){filter.page+=a==='prev'?-1:1;apply(true)}
-   if(a==='clear'){Object.assign(filter,{q:'',group:'',type:'Mechanic',page:0});sync();q.focus()}
+   if(a==='clear'){Object.assign(filter,{q:'',group:'',type:defaultType,page:0});sync();q.focus()}
    if(e.target.closest('[data-save]')&&type.value==='Favourites')apply();
   });
   sync();
+ }
+ function companions(x){
+  const related=items.filter(t=>t.use?.[0]===x.slug);
+  if(!related.length)return '';
+  return '<div class="bl-related">Extend with '+related.map(t=>'<a href="'+url(t)+'">'+esc(t.title)+'</a>').join(' · ')+'</div>';
  }
  function instructions(x){
   const v=x.variable,other=items.find(t=>t.slug===x.related);
   return '<section class="bl-setup"><h2>Before you paste · '+x.target+' Event Graph</h2><p>'+esc(x.setup)+'</p>'+
    (v?'<p><strong>Create '+v[0]+' · '+v[1]+' · default '+v[2]+'</strong>. In My Blueprint, add the variable with this exact name and type. Compile, set its default and compile again.</p>':'<p><strong>No custom variables.</strong> Edit the values below before copying.</p>')+
-   '<div class="bl-actions"><a href="'+url(other)+'">Pair or try next · '+esc(other.title)+' →</a><a href="#/tutorial/'+x.guide+'">Related tutorial →</a></div></section>';
+   '<div class="bl-actions"><a href="'+url(other)+'">Pair or try next · '+esc(other.title)+' →</a><a href="#/tutorial/'+x.guide+'">Related tutorial →</a></div>'+companions(x)+'</section>';
+ }
+ function signature(x){
+  const inputs=x.inputs.map(f=>'<span>'+esc(f.label)+' <small>'+(typeof f.value==='boolean'?'Boolean':'Float')+'</small></span>').join('');
+  return '<section class="bl-setup"><h2>Create a pure function called <b id="bl-entry">'+esc(x.name)+'</b></h2><div class="bl-signature">'+inputs+'<span>→ '+esc(x.output)+' <small>'+x.outputType+'</small></span></div><p>Try the sample values below. Copy body includes the calculation and labelled sample nodes. You create the function and its pins in Unreal.</p></section>';
+ }
+ function functionSteps(x){
+  const use=x.use?items.find(t=>t.slug===x.use[0]):null;
+  const next=use?'<p><a href="'+url(use)+'">Try it in '+esc(use.title)+' →</a></p><p>'+esc(x.use[1])+'</p>':'';
+  return '<div class="bl-help"><section><h2>Make it reusable</h2><ol><li>In the Content Browser choose Add → Blueprints → Blueprint Function Library. Open it, add a function and name it '+esc(x.name)+'.</li><li>Select the entry node. Tick Pure in Details. Add the inputs and output shown above, then compile.</li><li>Paste the body between Entry and Return. Replace each labelled literal with its matching Entry pin. Reconnect every wire from that literal, then delete it.</li><li>Connect the final value marked Return '+esc(x.output)+' to the '+esc(x.output)+' pin on Return. Keep the entry-to-return execution connection. Compile and save.</li></ol></section>'+
+   '<section><h2>Check the result</h2><p>Call '+esc(x.name)+' in a different Blueprint. Try the values above, then this second case.</p><p>'+x.inputs.map((f,i)=>esc(f.label)+' = '+x.test[i]).join(' · ')+'</p><p><strong>Expected '+esc(x.output)+' = '+x.expected+'</strong></p>'+button('case','Load second case')+'<p>If the result never changes, check for a sample literal still connected to a calculation.</p>'+next+'</section></div>'+native;
  }
  function details(x){
   const input=(f,i)=>'<label>'+esc(f.label)+(typeof f.value==='boolean'?'<select data-field="'+i+'"><option>true</option><option>false</option></select>':'<input type="number" step="any" data-field="'+i+'">')+'</label>';
   const controls='<div class="bl-fields">'+x.inputs.map(input).join('')+button('reset','Reset inputs')+'</div>';
-  return home+'<header class="page-head"><span class="eyebrow">'+esc(x.group)+' · '+(x.full?x.kind:'Building block · '+x.kind)+' · '+x.level+'</span><h1>'+esc(x.title)+'</h1><p>'+esc(x.description)+'</p></header>'+
-   (x.full?instructions(x)+controls:'<p class="bl-notice">Building block only. Add an event and connect this fragment to your game logic.</p>')+
-   '<div class="bl-bar"><div class="bl-actions">'+button('copy','Copy for Unreal','bl-primary')+button('link','Copy share link')+button('download','Save .txt')+fav(x)+'</div><small>UE5.8 · Engine test pending</small></div>'+
-   '<section class="bl-board"><div class="bl-bar"><strong>'+x.count+' nodes · '+x.target+' Event Graph</strong><div class="bl-actions">'+button('minus','− Zoom')+button('fit','Fit')+button('plus','+ Zoom')+'</div></div>'+
+  return (x.fn?functionHome:home)+'<header class="page-head"><span class="eyebrow">'+esc(x.group)+' · '+(x.full||x.fn?x.kind:'Building block · '+x.kind)+' · '+x.level+'</span><h1>'+esc(x.title)+'</h1><p>'+esc(x.description)+'</p></header>'+
+   (x.fn?signature(x)+controls+'<div class="bl-output" aria-live="polite"></div>':x.full?instructions(x)+controls:'<p class="bl-notice">Building block only. Add an event and connect this fragment to your game logic.</p>')+
+   '<div class="bl-bar"><div class="bl-actions">'+button('copy',x.fn?'Copy body':'Copy for Unreal','bl-primary')+button('link','Copy share link')+button('download','Save .txt')+fav(x)+'</div><small>UE5.8 · Engine test pending</small></div>'+
+   '<section class="bl-board"><div class="bl-bar"><strong>'+x.count+' nodes · '+(x.fn?'Pure function body':x.target+' Event Graph')+'</strong><div class="bl-actions">'+button('minus','− Zoom')+button('fit','Fit')+button('plus','+ Zoom')+'</div></div>'+
    '<small>Scroll across the graph or choose Fit to see all nodes.</small>'+
    '<div id="bl-scroll" tabindex="0" aria-label="Scrollable Blueprint graph"><div id="bl-space"><div id="bl-graph"></div></div></div>'+
-   (x.full?'':controls)+'<div class="bl-output" aria-live="polite"></div></section>'+
-   (x.full?'<div class="bl-help"><section><h2>Paste and play</h2><ol><li>Use a test copy. Remove any unused duplicate event stubs first. Keep existing connected logic safe.</li><li>Choose Copy for Unreal. Click empty space in the '+x.target+' Event Graph and press Ctrl + V. The <b id="bl-entry"></b> event is included.</li><li>Compile, '+(x.target==='Actor'?'place the Actor in the level, ':'')+'then press Play.</li></ol></section>'+
+   (x.fn?'':(x.full?'':controls)+'<div class="bl-output" aria-live="polite"></div>')+'</section>'+
+   (x.fn?functionSteps(x):x.full?'<div class="bl-help"><section><h2>Paste and play</h2><ol><li>Use a test copy. Remove any unused duplicate event stubs first. Keep existing connected logic safe.</li><li>Choose Copy for Unreal. Click empty space in the '+x.target+' Event Graph and press Ctrl + V. The <b id="bl-entry"></b> event is included.</li><li>Compile, '+(x.target==='Actor'?'place the Actor in the level, ':'')+'then press Play.</li></ol></section>'+
    '<section><h2>Test it</h2><p>'+esc(x.test)+'</p><p>If it fails, check Compiler Results for missing variables or duplicate events. '+(x.target==='Character'?'Check possession and conflicting input bindings.':'Check the collision preset and event settings.')+'</p></section></div>':
    '<div class="bl-help"><section><h2>Set up in Unreal</h2><ol><li>Open a test '+x.target+' Blueprint and switch to its Event Graph. Use a copy of your project.</li>'+
    '<li>Choose Copy for Unreal, click empty graph space and press Ctrl + V. Connect your event’s white execution wire to <b id="bl-entry"></b>.</li>'+
@@ -138,7 +165,7 @@ const BlueprintLibrary=(()=>{
     const first=!size;size=diagram(graph,root);
     scale(first?Math.max(.78,Math.min(1,scroll.clientWidth/size.w)):zoom);
     share=location.href.split('#')[0]+url(x)+'/'+values.join(',');
-    out.textContent=(x.full?'Graph flow · ':x.actor?'Action order · ':'Expected print · ')+graph.result;
+    out.textContent=(x.fn?x.output+' = ':x.full?'Graph flow · ':x.actor?'Action order · ':'Expected print · ')+graph.result;
     buttons.forEach(b=>b.disabled=false);
    }catch(err){
     out.textContent=err.message;source.value='';root.querySelector('#bl-graph').replaceChildren();
@@ -156,10 +183,11 @@ const BlueprintLibrary=(()=>{
   fields.forEach(f=>f.oninput=update);
   root.addEventListener('click',e=>{
    const a=e.target.closest('button')?.dataset.bl;
-   if(a==='copy')copy(source.value,'Nodes copied. Paste into the '+x.target+' Event Graph.');
+   if(a==='copy')copy(source.value,x.fn?'Body copied. Paste inside '+x.name+' and connect its inputs and return.':'Nodes copied. Paste into the '+x.target+' Event Graph.');
    if(a==='link')copy(share,'Share link copied with these input values.');
    if(a==='download')download(x.slug+'.txt',source.value);
    if(a==='reset')reset();
+   if(a==='case'){fields.forEach((f,i)=>f.value=x.test[i]);update();out.scrollIntoView({block:'center'})}
    if(size&&['fit','minus','plus'].includes(a))scale(a==='fit'?scroll.clientWidth/size.w:zoom*(a==='plus'?1.25:.8));
   });
  }
@@ -229,7 +257,7 @@ const BlueprintLibrary=(()=>{
    star.textContent=current.has(id)?'★':'☆';star.setAttribute('aria-pressed',String(current.has(id)));
    notice(current.has(id)?'Added to library favourites on this browser.':'Removed from favourites.');
   });
-  if(root.querySelector('#snippetSearch'))bindCatalogue(root,epic,searchText);
+  if(root.querySelector('#snippetSearch'))bindCatalogue(root,epic,searchText,parts[1]==='functions');
   if(root.querySelector('#bl-graph'))bindDetails(root,items.find(x=>x.slug===parts[2]),parts[3],copy,notice);
   if(root.querySelector('#bl-text'))bindShare(root,copy,notice);
  }
