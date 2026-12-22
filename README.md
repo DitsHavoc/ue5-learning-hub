@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.5.0
+# UE5 Learning Hub · v5.6.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -21,6 +21,10 @@ For the first UE5.8 check use a disposable single-player project. Paste `#/snipp
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 
 ### Ask Copilot
+
+Use **Refine this build** on a supported answer. For example, ask for a zombie that follows, attacks and drops coins. Try “hunt by sound instead”, then “remove coins”. Check the revised stages and use Undo to restore earlier choices. Local editing recognises specific phrases for enemy behaviour, rewards, HUD, doors and checkpoints. Up to ten previous versions stay in this view. Copy the plan before leaving or changing the original question.
+
+For the line trace gun and reload rifle, try “12 rounds”, “40 damage” or “range 50 m”. Check the applied values above the answer. The clipboard export and customisation link use those settings. Create Ammo with the displayed default in the Character before pasting a reload rifle. Test the magazine limit, reload, and watch the damage input. These rules work without a model. Run `node scripts/test-refine.cjs` with Playwright Core and CHROME_PATH to verify local edits and exported pin values.
 
 Use the Node dictionary & Unreal knowledge base in Ask Copilot to look up a concept while building. Try “What does Apply Damage do?” or “Explain NavMesh”. Existing building blocks supply 47 concept guides. Node notes live with them in `data/building-block-data.js`. The node index reads a representative pin layout for each of 100 calls, events and node types from the graph catalogue. Some optional pins are hidden, and the dictionary is limited to the examples.
 

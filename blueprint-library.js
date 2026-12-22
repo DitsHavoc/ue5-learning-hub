@@ -171,6 +171,10 @@ const BlueprintLibrary=(()=>{
    try{
     values=fields.map(f=>f.tagName==='SELECT'?f.value==='true':f.valueAsNumber);
     const graph=build(x,values);source.value=clipboard(graph);
+    if(x.slug==='magazine-rifle'||x.slug==='line-trace-gun'){
+     if(x.slug==='magazine-rifle')root.querySelector('.bl-setup strong').textContent='Create Ammo · Integer · default '+values[2];
+     root.querySelector('.bl-help section:nth-child(2) p').textContent=BlueprintAsk.rifleTest(x.slug,values);
+    }
     root.querySelector('#bl-entry').textContent=graph.entry;
     const first=!size;size=diagram(graph,root);
     scale(first?(x.fn?Math.min(1,scroll.clientWidth/size.w,500/size.h):Math.max(.78,Math.min(1,scroll.clientWidth/size.w))):zoom);

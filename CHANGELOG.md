@@ -1,3 +1,9 @@
+## v5.6.0 · Refine this build
+
+- Added local follow-up edits and undo to supported Ask Copilot plans. Changing enemy senses updates the attack instructions. Removing coin drops keeps the enemy death logic.
+- Added natural-language values for two rifle graphs, including magazine capacity, range and base damage. The customisation view and tests reflect the selected values.
+- Desktop and mobile checks cover changing a plan, undo, invalid requests, exported Blueprint pins and passing custom settings into the library. UE5.8 compilation and gameplay remain unverified.
+
 ## v5.5.0 · Ask Copilot knowledge base and mechanics planner
 
 - Added searchable just-in-time help for 100 library node types and calls alongside 47 existing building blocks, with example pins and links back to source activities.

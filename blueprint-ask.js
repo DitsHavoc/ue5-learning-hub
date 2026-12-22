@@ -54,6 +54,35 @@ const BlueprintAsk=(()=>{
    return {...r,score,matched};
   }).filter(r=>r&&r.score>=4).sort((a,b)=>b.score-a.score);
  }
+ const rifle=r=>['line-trace-gun','magazine-rifle'].includes(r?.id)&&r.x.full;
+ function tune(r,text){
+  if(!rifle(r))return;
+  const q=text.toLowerCase().replace(/(\d)[- ]+(round|shot|bullet)/g,'$1 $2');
+  const number='(-?\\d+(?:\\.\\d+)?)';
+  function read(names){
+   const prefix=q.match(new RegExp('(?:^|\\s)'+number+'\\s*(?:'+names+')\\b'));
+   const suffix=q.match(new RegExp('\\b(?:'+names+')\\s*(?:(?:to|of|is|=|at|size|:|should be)\\s*)*'+number+'\\b'));
+   const raw=prefix?.[1]??suffix?.[1];
+   return raw===undefined?undefined:Number(raw);
+  }
+  const mag=read('rounds?|bullets?|shots?|magazine|mag size|clip size|ammo'),damage=read('damage|dmg'),distance=read('metres?|meters?|m');
+  const range=distance===undefined?read('range|cm'):distance*100;
+  const unlimited=/\b(no|remove|without|disable) (?:the )?(?:reload\w*|magazine|ammo)\b|\b(infinite|unlimited) ammo\b/.test(q);
+  const reload=!unlimited&&/\b(reload\w*|magazine)\b/.test(q);
+  if(unlimited&&mag!==undefined)return {invalid:true};
+  if([mag,damage,range].every(v=>v===undefined)&&!(unlimited&&r.id==='magazine-rifle'||reload&&r.id==='line-trace-gun'))return;
+  if(mag!==undefined&&(!Number.isInteger(mag)||mag<1||mag>999)||damage!==undefined&&!(damage>0&&damage<=100000)||range!==undefined&&!(range>0&&range<=1000000))return {invalid:true};
+  const id=unlimited?'line-trace-gun':mag!==undefined||reload?'magazine-rifle':r.id,base=catalogue().find(y=>y.id===id&&y.x.full);
+  const values=[range??r.x.inputs[0].value,damage??r.x.inputs[1].value];
+  if(id==='magazine-rifle')values.push(mag??r.x.inputs[2]?.value??base.x.inputs[2].value);
+  const x={...base.x,inputs:base.x.inputs.map((f,i)=>({...f,value:values[i]})),test:rifleTest(id,values)};
+  if(x.variable)x.variable=[x.variable[0],x.variable[1],values[2]];
+  return {...base,x,custom:true,href:base.href+'/'+values.join(',')};
+ }
+ function rifleTest(id,values){
+  const [range,damage,size]=values;
+  return (id==='magazine-rifle'?'Fire '+size+' shots into empty space. The next click should do nothing. Press R to reload. ':'')+'Aim at a target within '+range+' cm. Check that one hit sends '+damage+' base damage.';
+ }
  function plan(r){
   const x=r.x;
   if(r.kind==='Tutorial')return x.steps.slice(0,5).map(s=>[s.title,[s.where,s.do,...(s.doList||[]),s.check&&'Check — '+s.check].filter(Boolean).join(' · ')]);
@@ -108,11 +137,11 @@ const BlueprintAsk=(()=>{
  function bind(root,esc,copy){
   const el=id=>root.querySelector('#ba-'+id),q=el('q'),result=el('result');
   BlueprintMentor.bind(root,esc);
-  let steps=[],reference,question='',choices=[],current,history=[],controller,state;
+  let undo=[],feedback='',steps=[],reference,question='',choices=[],current,history=[],controller,state;
   const options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
   function stop(){controller?.abort();controller=null;el('send').disabled=false;el('stop').hidden=true}
   function clear(){
-   steps=[];reference=null;stop();question='';history=[];choices=[];current=null;
+   undo=[];feedback='';steps=[];reference=null;stop();question='';history=[];choices=[];current=null;
    result.replaceChildren();el('ai').hidden=true;el('extra').value='';el('answer').textContent='';
   }
   function ai(){
@@ -142,7 +171,7 @@ const BlueprintAsk=(()=>{
      '<ol>'+plan(r).map(([k,v])=>'<li><strong>'+esc(k)+'</strong><p>'+esc(v)+'</p></li>').join('')+'</ol>'+
      connections(x,esc)+'<div class="bl-actions">'+(code?'<button class="bl-btn bl-primary" id="ba-copy">Copy '+(x.fn?'function':'graph')+' for Unreal</button>':'')+
      '<a class="bl-btn" href="'+r.href+'">'+(code?'Open and customise':'Open full tutorial')+' →</a></div>'+
-     (code?'<small>Default values · Test in a spare project. UE5.8 import and gameplay are unverified.</small>':'')+
+     (code?'<small>'+(r.custom?'Custom values':'Default values')+' · Test in a spare project. UE5.8 import and gameplay are unverified.</small>':'')+
      (related?'<p>'+esc(add[1])+' <a href="'+related.href+'">'+esc(related.x.title)+' →</a></p>':'')+'</article>'+
      (choices.length>1?'<div id="ba-more"><strong>Other approaches</strong>'+choices.map((y,i)=>i===index?'':'<button data-choice="'+i+'">'+esc(y.x.title)+' · '+y.kind+'</button>').join('')+'</div>':'');
     if(code)el('copy').onclick=()=>copy(HubGraphs.clipboard(HubGraphs.build(x)),'Copied for Unreal.');
@@ -154,6 +183,48 @@ const BlueprintAsk=(()=>{
     button.onclick=()=>copy([question,...steps.map((s,i)=>(i+1)+'. '+s.title+'\n'+s.how+'\nTest — '+s.test+'\n'+location.origin+location.pathname+'#/tutorial/'+s.guide)].join('\n\n'),'Build plan copied.');
     result.querySelector('.bm-plan ol').before(button);
    }
+   const canTune=!steps.length&&rifle(r),baseSteps=steps.length?steps:!reference&&!canTune?BlueprintMentor.compose(question,true):[];
+   if(canTune||baseSteps.length){
+    const examples=canTune?['12 rounds','40 damage','Range 50 m',r.id==='magazine-rifle'?'Remove reload':'Add reload']:baseSteps.some(s=>['hear','sight','attack','chase','death'].includes(s.id))?
+     [baseSteps.some(s=>s.id==='hear')?'Use sight instead':'Hunt by sound instead',baseSteps.some(s=>s.id==='drop')?'Remove coins':'Add coin drops',baseSteps.some(s=>s.id==='attack')?'Remove attacks':'Add attacks']:
+     baseSteps.some(s=>s.id==='respawn')?['Add saving','Add respawn']:baseSteps.some(s=>['door','key','interact'].includes(s.id))?['Add a key','Add press E','Add sliding']:['Add a health bar','Add a medkit','Add score'];
+    const form=document.createElement('form');
+    form.id='ba-refine';form.className='bl-board';
+    form.innerHTML='<label for="ba-edit">Refine this build</label><div><input id="ba-edit" maxlength="180" required autocomplete="off" placeholder="'+examples[0]+'"><button class="bl-btn bl-primary">Update</button></div>'+
+     '<div class="ba-changes">'+examples.map(t=>'<button type="button">'+t+'</button>').join('')+(undo.length?'<button type="button" id="ba-undo">Undo</button>':'')+'</div><small role="status"></small>';
+    result.prepend(form);
+    const note=form.querySelector('small'),edit=el('edit');
+    note.textContent=feedback||'Local edits · Changes last until you start another build or leave this page.';
+    const snapshot={steps,choices,index,question,feedback};
+    form.onsubmit=e=>{
+     e.preventDefault();
+     const text=edit.value.trim();
+     if(canTune){
+      const next=tune(r,text);
+      if(!next||next.invalid){
+       note.textContent='Use 1–999 whole rounds, positive damage up to 100000 or a range up to 10000 m. Nothing changed.';return;
+      }
+      choices=[next];feedback=next.x.inputs.map(f=>f.label+' = '+f.value).join(' · ');
+      question=next.x.title+' · '+feedback;
+     }else{
+      const next=BlueprintMentor.revise(baseSteps,text);
+      if(!next){note.textContent='No change. Try one specific edit, like the suggestions above.';return}
+      const delta=(a,b)=>a.filter(s=>!b.some(t=>t.id===s.id)).map(s=>s.title).join(', ');
+      const plus=delta(next,baseSteps),minus=delta(baseSteps,next);
+      feedback=[plus&&'Added '+plus,minus&&'Removed '+minus].filter(Boolean).join(' · ');
+      steps=next;choices=[];question='Revised build — '+steps.map(s=>s.title).join(' → ');
+     }
+     undo.push(snapshot);if(undo.length>10)undo.shift();display(0);
+    };
+    form.onclick=e=>{
+     if(e.target.id==='ba-undo'){
+      const prior=undo.pop();
+      steps=prior.steps;choices=prior.choices;question=prior.question;feedback=prior.feedback;display(prior.index);
+     }else if(e.target.matches('.ba-changes button')){
+      edit.value=e.target.textContent;form.requestSubmit();
+     }
+    };
+   }
    result.focus({preventScroll:true});result.scrollIntoView({block:'start'});
   }
   el('form').onsubmit=e=>{
@@ -163,6 +234,11 @@ const BlueprintAsk=(()=>{
    steps=reference?[]:BlueprintMentor.compose(question);
    choices=reference?[]:search(question).slice(0,4);
    if(steps.length)choices=choices.filter(c=>c.x.full&&['line-trace-gun','magazine-rifle','damage-target','player-vitals'].includes(c.id)&&steps.some(s=>s.guide===c.x.guide));
+   if(!steps.length&&rifle(choices[0])){
+    const tuned=tune(choices[0],question);
+    if(tuned?.invalid)feedback='Requested values outside the supported range. Showing library defaults.';
+    else if(tuned){choices[0]=tuned;feedback='Applied '+tuned.x.inputs.map(f=>f.label+' = '+f.value).join(' · ')}
+   }
    display(0);
    if(e.submitter===el('generate')&&!el('ai').hidden){
     el('follow').requestSubmit();el('ai').scrollIntoView({block:'start'});
@@ -199,5 +275,5 @@ const BlueprintAsk=(()=>{
    finally{session?.destroy();if(req===controller)stop()}
   };
  }
- return {html,bind,search};
+ return {html,bind,search,rifleTest};
 })();

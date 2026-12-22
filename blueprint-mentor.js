@@ -81,22 +81,22 @@ const BlueprintMentor=(()=>{
   lives:['lives-respawn','Respawn the player','Use the stored checkpoint transform when available, otherwise the player start. Reset health for the new life.','Die before and after a checkpoint and compare spawn locations.'],
   save:['save-checkpoint','Persist the checkpoint','Save the checkpoint information to a slot. Load it before choosing a spawn position, handling a missing save.','Restart Play and check the saved location.']
  };
- function compose(question){
+ function compose(question,includeSimple=false){
   const q=norm(question),ids=[];
   const has=re=>re.test(q);
   const enemy=has(/\b(zombies?|enem(?:y|ies)|monsters?|guards?|npc|ai|bots?)\b/);
   const drop=has(/\b(drops?|dropping|loot|spawn[\w]*)\b/)&&has(/\b(coins?|gold|money|loot)\b/);
   const chase=enemy&&has(/\b(chas\w*|follow\w*|pursu\w*|hunt\w*)\b/);
-  const attack=enemy&&has(/\b(attacks?|attacking|hits? me|damages? me|hurts? me|bites?)\b/);
+  const attack=enemy&&!has(/\b(no|without|never|don t|doesn t) (?:any )?attack\w*\b/)&&has(/\b(attacks?|attacking|hits? me|damages? me|hurts? me|bites?)\b/);
   const gun=has(/\b(gun|rifle|shoot\w*|hitscan)\b/)&&!has(/projectile|rocket/);
   const bar=has(/\b(health ?bar|hp bar)\b/);
   const coins=has(/\b(coins?|gold|money|collectables?)\b/);
   const add=(flag,...names)=>{if(flag)ids.push(...names)};
-  const hearing=enemy&&has(/sound|noise|hear\w*/);
+  const hearing=enemy&&has(/\b(sound\w*|noise\w*|hear|hears|hearing)\b/);
   const torch=enemy&&has(/torch|flashlight/)&&has(/flee|retreat|run away|scare/);
   add(hearing,'hear','investigate');
-  const visualChase=chase&&(!hearing||has(/sight|see\w*|follow\w*/));
-  add(visualChase||attack,'sight');add(visualChase,'chase');
+  const visualChase=chase&&(!hearing||has(/\b(sight|sees?|vision)\b/)&&!has(/instead of sight|without sight|sound only/));
+  add(visualChase||attack&&!hearing,'sight');add(visualChase,'chase');
   add(attack,'attack','hurt');add(torch,'light','retreat');
   add(gun&&has(/reload|magazine/)&&enemy,'ammo');add(gun&&enemy&&!attack,'weapon');
   add(drop||enemy&&has(/\b(die\w*|death|kill\w*|damage|health)\b/),'death');
@@ -112,11 +112,69 @@ const BlueprintMentor=(()=>{
   if(has(/checkpoint/)){
    add(true,'respawn');add(has(/respawn|lives|die/),'lives');add(has(/sav\w*|load|restart/),'save');
   }
-  if(ids.length<2||['key,lock','sight,chase'].includes(ids.join(',')))return [];
-  return ids.map(id=>{
+  if(!includeSimple&&(ids.length<2||['key,lock','sight,chase'].includes(ids.join(','))))return [];
+  return describe(ids);
+ }
+ // Edits affect the current answer only. Rebuild dependencies in the same order as a fresh plan.
+ const edits=[
+  [/\b(sound|hearing|noise|hear\w*)\b/,['hear','investigate']],
+  [/\b(sight|vision|visual|see\w*)\b/,['sight','chase']],
+  [/\b(attack\w*|bite\w*|melee)\b/,['attack','hurt']],
+  [/\b(coins?|loot|gold|money)\b/,['drop','collect']],
+  [/\b(torch|flashlight|retreat|flee\w*)\b/,['light','retreat']],
+  [/\b(score|points)\b/,['score']],
+  [/\b(hud|counter|display)\b/,['hud']],
+  [/\b(health ?bar|hp bar)\b/,['bar']],
+  [/\b(health pickup|medkit)\b/,['pickup']],
+  [/\b(key|lock|keys)\b/,['key','lock']],
+  [/\b(press e|interact\w*)\b/,['interact']],
+  [/\b(smooth|slid\w*|timeline|animat\w*)\b/,['door']],
+  [/\b(save\w*|persist\w*)\b/,['save']],
+  [/\b(respawn\w*|lives)\b/,['lives']]
+ ];
+ function describe(ids){
+  return [...new Set(ids)].map(id=>{
    const [guide,title,how,test]=stages[id];
-   return {guide,title,how,test};
+   if(id==='attack'&&ids.includes('hear')&&!ids.includes('sight'))return {id,guide,title,how:'At the last sound location, check for the player inside AttackRange using an overlap. Validate Other Actor before applying damage. Use a cooldown. A sound location alone is not a damage target.',test};
+   return {id,guide,title,how,test};
   });
+ }
+ function revise(previous,text){
+  const set=new Set(previous.map(s=>s.id)),had=ids=>ids.some(id=>set.has(id));
+  const enemy=had(['sight','chase','hear','attack','death','retreat']);
+  const allowed=new Set(['score','hud','collect','pickup','bar']);
+  if(enemy)for(const id of ['hear','sight','attack','drop','light'])allowed.add(id);
+  if(had(['key','lock','door','interact']))for(const id of ['key','interact','door'])allowed.add(id);
+  if(set.has('respawn'))for(const id of ['save','lives'])allowed.add(id);
+  const clauses=text.toLowerCase().replace(/instead of /g,',remove ').replace(/\b(?:and|but|then)\b/g,',').split(/[,;.]/);
+  let remove=false;
+  for(const part of clauses){
+   const q=norm(part);
+   if(!q)continue;
+   if(/\b(remove|delete|disable|stop|no|without|lose|don t|not|take out|get rid of)\b/.test(q))remove=true;
+   else if(/\b(add|give|include|enable|bring back|use|make|put)\b/.test(q))remove=false;
+   let found=false;
+   for(const [re,ids] of edits){
+    if(!re.test(q))continue;
+    let group=ids;
+    if(ids[0]==='drop'&&!enemy)group=['collect'];
+    if(!allowed.has(group[0]))continue;
+    found=true;
+    if(!remove&&/\b(instead|only|switch|replace|rather)\b/.test(q)){
+     if(group[0]==='hear'){set.delete('sight');set.delete('chase')}
+     if(group[0]==='sight'){set.delete('hear');set.delete('investigate')}
+    }
+    for(const id of group)if(remove)set.delete(id);else set.add(id);
+   }
+   if(!found&&!/^(please|also|instead)$/.test(q))return null;
+  }
+  if(set.has('drop'))set.add('death');
+  if(set.has('hud')&&!had(['collect','score']))set.delete('hud');
+  if(set.has('attack')&&!had(['hear','sight']))return null;
+  if(set.has('bar')&&!had(['hurt','pickup']))set.add('hurt');
+  if(!set.size||set.size===previous.length&&previous.every(s=>set.has(s.id)))return null;
+  const order=['hear','investigate','sight','chase','attack','hurt','light','retreat','ammo','weapon','death','drop','collect','score','hud','pickup','bar','key','interact','lock','door','respawn','lives','save'];
+  return describe(order.filter(id=>set.has(id)));
  }
  function find(question){
   const query=norm(question).replace(/^what s /,'what is ');
@@ -131,5 +189,5 @@ const BlueprintMentor=(()=>{
   return '<section class="bl-board bm-plan"><span class="eyebrow">Suggested build order</span><h2>'+steps.length+' steps to try</h2><p>Build and test one part at a time. These guides need connecting in your project. The links teach individual skills. Changes such as custom rewards or new AI states must be built by hand.</p><ol>'+
    steps.map(s=>'<li><h3>'+esc(s.title)+'</h3><p>'+esc(s.how)+'</p><p><b>Test</b> · '+esc(s.test)+'</p><a href="#/tutorial/'+s.guide+'">Open guide →</a></li>').join('')+'</ol></section>';
  }
- return {library,bind,index,lookup,find,compose,render};
+ return {library,bind,index,lookup,find,compose,revise,render};
 })();
