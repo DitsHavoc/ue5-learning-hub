@@ -397,3 +397,57 @@ body .modal-backdrop{z-index:11000}
   body #app :is(.tutorial-library-tools,.snippet-bank-tools) .tutorial-filter-row button{padding:7px 9px!important;font-size:12px!important}
  }
 }
+
+/* Walkthrough controls carry no assessment state. */
+#app .wt-panel,#app .wt-example{container-type:inline-size;background:#0e1722;border:1px solid #32475b;border-radius:14px;padding:clamp(13px,1.6vw,22px);margin:16px 0;color:#eef5fa;min-width:0}
+#app .wt-example{background:linear-gradient(125deg,#132a30,#101b29 78%);border-color:#365a5c;scroll-margin-top:20px}
+#app :is(.wt-top,.wt-tools,.wt-track,.wt-options,.wt-row){display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#app .wt-top{justify-content:space-between}
+#app .wt-top strong{font-size:16px}
+#app :is(.wt-panel,.wt-row,.wt-example) button,#app .wt-row label{border:1px solid #405163;color:#d4e2f0;background:#192635;min-height:42px;border-radius:9px;cursor:pointer;padding:9px 13px;font:600 14px/1.4 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-align:center}
+#app :is(.wt-panel,.wt-row,.wt-example) button:hover,#app .wt-row label:hover{border-color:#7dded0}
+#app :is(.wt-panel,.wt-row,.wt-example) :is(button,input,select):focus-visible{outline:3px solid #ffcd86;outline-offset:3px}
+#app .wt-track{margin:14px 0;gap:6px}
+#app .wt-track button{flex:1 0 36px;font-variant-numeric:tabular-nums;padding:6px;min-height:36px}
+#app .wt-track button.wt-done,#app .wt-row .wt-next,#app .wt-example button[aria-pressed=true]{background:#60ead0;color:#072d2b;border-color:#60ead0}
+#app .wt-panel .wt-resume{background:#1b403f;color:#8cf5e1;border-color:#347b71}
+#app .wt-panel .wt-open{color:#a7d6ff}
+#app .wt-tools .st-jump{flex:1 1 230px;margin:0;min-width:0;font-size:14px}
+#app .wt-panel small{display:block;margin-top:12px;color:#aec0d2;line-height:1.5;font-size:13px}
+body #app .flow-guide-step.wt-done:not(.lh-highlight){border-color:#377b70!important}
+body #app .wt-done .flow-step-number{background:#214e49!important;color:#86f4d8!important}
+#app .wt-row{border-top:1px solid #324052;margin-top:14px;padding-top:14px}
+#app .wt-row label{display:inline-flex;align-items:center;gap:10px;margin-right:auto;background:transparent;border-color:transparent;padding-left:0}
+#app .wt-row label input{width:20px;height:20px;accent-color:#60ead0;margin:0;cursor:pointer}
+#app .wt-done .wt-row label{color:#7cf1d5}
+#app .wt-example .wt-label{font-size:11px;text-transform:uppercase;color:#74ecd6;letter-spacing:.13em;font-weight:750}
+#app .wt-example h4{font-size:clamp(18px,2vw,23px);letter-spacing:-.025em;line-height:1.25;color:white;margin:7px 0}
+#app .wt-example p{margin:8px 0 15px;font-size:15px;line-height:1.55;color:#cfdfeb}
+#app .wt-example .wt-live p{margin:12px 0 0}
+#app .wt-options button{flex:1 1 auto}
+#app .wt-view{display:block;width:100%;height:clamp(95px,18vw,150px);margin:14px auto;background-color:#09131d;background-image:linear-gradient(#26394860 1px,transparent 1px),linear-gradient(90deg,#26394860 1px,transparent 1px);background-size:20px 20px;border-radius:10px}
+#app .wt-view text{text-anchor:middle;fill:#e9f3ff;font-size:12px;font-weight:600}
+#app .wt-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:15px}
+#app .wt-flow span{position:relative;display:grid;place-items:center;padding:12px 6px;min-height:54px;font-weight:650;font-size:14px;line-height:1.35;overflow-wrap:anywhere;text-align:center;background:#172737;border:1px solid #3e566c;border-radius:9px}
+#app .wt-flow span:last-child{color:#8df5e3;background:#163835;border-color:#337b6e}
+#app .wt-flow span+span:before{content:'→';position:absolute;left:-20px;font-size:17px;color:#85b6ca}
+#app .wt-meter{background:#07121e;border-radius:10px;margin-top:16px;padding:4px}
+#app .wt-meter i{display:block;height:16px;background:#60ead0;border-radius:8px}
+@container(max-width:450px){
+ #app .wt-flow{grid-template-columns:1fr;gap:18px}
+ #app .wt-flow span{min-height:38px;padding:9px}
+ #app .wt-flow span+span:before{content:'↓';left:50%;top:-21px;transform:translateX(-50%)}
+ #app .wt-panel .wt-tools>*{width:100%}
+ #app .wt-track button{flex:1 0 20%}
+}
+@media(max-width:680px){
+ #app .wt-row label{flex-basis:100%}
+ #app .wt-row button{flex:1 1 auto}
+ body #app .flow-guide-step{padding:14px!important;grid-template-columns:minmax(0,1fr)!important}
+ body #app .flow-step-body{min-width:0}
+}
+#app .wt-range{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0;color:#d6e5ee;font-size:14px;font-weight:650}
+#app .wt-range input{flex:1 1 120px;min-width:0;max-width:100%;accent-color:#60ead0;cursor:pointer;min-height:34px}
+#app .wt-range output{min-width:4ch;text-align:right;font-variant-numeric:tabular-nums;color:#82f5dd}
+#app .flow-guide-step .flow-where{padding:10px 13px!important;line-height:1.55;overflow-wrap:anywhere}
+#app .flow-where b{color:#85efd9;margin-right:6px}

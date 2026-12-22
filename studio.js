@@ -153,9 +153,9 @@ const Studio = (() => {
     const id=quick.find(x=>x[0]===hash)?.[1]||names[i];
     el.innerHTML=icon(id);el.setAttribute('aria-hidden','true');el.classList.add('st-symbol');
   });
-  const steps=[...app.querySelectorAll('.flow-guide-step')];
+  const steps=[...app.querySelectorAll('.flow-guide-step')];let jump;
   if(steps.length>1){
-    const jump=document.createElement('select');jump.className='st-jump';jump.setAttribute('aria-label','Jump to a guide step');
+    jump=document.createElement('select');jump.className='st-jump';jump.setAttribute('aria-label','Jump to a guide step');
     jump.add(new Option('Jump to a step ('+steps.length+')',''));
     steps.forEach((el,i)=>jump.add(new Option((i+1)+'. '+el.querySelector('h3').textContent,i)));
     jump.onchange=()=>{
@@ -164,6 +164,7 @@ const Studio = (() => {
     };
     steps[0].parentElement.before(jump);
   }
+  Walkthrough.mount(app,parts,steps,jump);
   track();
  }
  return {icon,quick,refresh,key};

@@ -520,6 +520,7 @@ function lessonRow(l,index){
   </a>`;
 }
 function zoomableImage({src,alt,caption='',sourceUrl='',sourceTitle='',kind='local',eager=false}){
+  src=Walkthrough.localImage(src);
   const linkedSource=sourceUrl?`<a class="image-source-link" href="${esc(sourceUrl)}" target="_blank" rel="noopener">Source: ${esc(sourceTitle||'Epic Games — Unreal Engine Documentation')} ↗</a>`:'';
   const bookSource=!sourceUrl&&kind==='book'&&sourceTitle?`<span class="image-source-note">Source: ${esc(sourceTitle)}</span>`:'';
   const remoteClass=sourceUrl?'remote-reference-image':'';
@@ -741,7 +742,7 @@ function renderSingleClearGuide(values=[],steps=[],supportSteps=[],opts={}){
     const visual=visualSpec?(typeof visualSpec==='string'?modelDiagram(visualSpec,`${title} step ${i+1}`):renderStepVisual(visualSpec,`${title} step ${i+1}`)):'';
     const fix=fixes.length?`<details class="flow-fix"><summary>Something went wrong?</summary><ul>${fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:'';
     const where=String(sup.where||'').trim();
-    const whereHtml=where?`<p class="flow-where"><b>Go to:</b> ${renderRichText(where,false)}</p>`:'';
+    const whereHtml=where?`<p class="flow-where"><b>Go to</b> ${esc(where)}</p>`:'';
     return `<article class="flow-guide-step"><div class="flow-step-number">${String(i+1).padStart(2,'0')}</div><div class="flow-step-body"><span class="flow-step-kicker">STEP ${i+1}</span><h3>${esc(titleText)}</h3>${whereHtml}<p class="flow-instruction">${esc(instruction)}</p><p class="flow-why"><b>Why:</b> ${esc(why)}</p><p class="flow-check"><b>Check:</b> ${esc(check)}</p>${visual}${fix}</div></article>`;
   }).join('');
   return `<section class="straight-through-guide"><div class="flow-guide-steps">${articles}</div></section>`;
@@ -5987,7 +5988,7 @@ document.addEventListener('keydown',e=>{
 });
 $('#resetProgress').addEventListener('click',()=>{
   if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes, saved pages, recent pages and your resume link on this browser? This cannot be undone.'))return;
-  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
+  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,Walkthrough.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
   history.replaceState({},'','#/');
   location.reload();
 });

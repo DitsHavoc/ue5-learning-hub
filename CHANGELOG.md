@@ -1,3 +1,9 @@
+## v4.3.0 · Guided walkthroughs · 22 December 2026
+
+- Added optional practice examples inside the 20 existing core lessons and Hold-to-Sprint. Students can change inputs, inspect the result and then test their own build in Unreal.
+- Guided step lists now include a checklist, previous and next controls and a shortcut to the first unchecked step. Ticks stay in this browser and are separate from course completion.
+- Bundled 69 WebP copies of existing Epic reference images with their source links. The walkthrough browser test covers all 21 examples, image loading, zoom, saved checks and step links at desktop and mobile widths.
+
 ## v4.2.0 · Shared design across the Hub · 21 December 2026
 
 - Carried the Home layout into subject and project cards, lesson headers, tutorials, study and reference pages. Existing specialist project artwork and worked examples stay in place.
