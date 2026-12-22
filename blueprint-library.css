@@ -170,3 +170,19 @@ body #app .st-bp-routes .ba-launch{background:#16514e;border-color:#4ad2bc;color
 #ba-result .ba-wires{padding:12px 16px;margin-bottom:16px;border-radius:12px;background:#0b1b26;border:1px solid #335466}
 #ba-result .ba-wires summary{color:#8bf3d9;cursor:pointer;font-weight:bold}
 #ba-result .ba-wires li{padding:3px 0}
+#bl #bm-dict{margin:16px 0;padding:16px;background:#101f2e}
+#bm-dict summary{cursor:pointer;color:#97efdd;font-weight:700}
+#bm-dict label{display:block;margin:14px 0 6px}
+#bl #bm-search{width:100%;padding:12px;background:#08131f;color:white;font:inherit;border-radius:10px;border:1px solid #467384}
+#bm-count,.bm-entry small{display:block;color:#bdcedc;margin:10px 0}
+#bm-list{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+#bm-list details{padding:12px 4px;border-top:1px solid #304153}
+.bm-entry,.bm-plan{overflow-wrap:anywhere}
+.bm-pins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-bottom:16px}
+.bm-pins div{background:#0a1622;padding:12px;border-radius:10px}
+.bm-pins b,.bm-pins span{display:block;padding:3px;color:#9df0d9}
+.bm-pins span{font:14px/1.5 monospace;color:#d1dfee}
+#ba-result .bm-plan ol{list-style:none;counter-reset:stage;padding:0}
+.bm-plan li{counter-increment:stage;position:relative;padding:12px 0 16px 44px;border-top:1px solid #334859}
+.bm-plan li:before{content:counter(stage);position:absolute;left:0;top:13px;background:#17413f;color:#95ecdd;width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%}
+#ba-result .bm-plan h3{margin:0 0 6px}

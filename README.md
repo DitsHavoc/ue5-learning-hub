@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.4.0
+# UE5 Learning Hub · v5.5.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -21,6 +21,10 @@ For the first UE5.8 check use a disposable single-player project. Paste `#/snipp
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 
 ### Ask Copilot
+
+Use the Node dictionary & Unreal knowledge base in Ask Copilot to look up a concept while building. Try “What does Apply Damage do?” or “Explain NavMesh”. Existing building blocks supply 47 concept guides. Node notes live with them in `data/building-block-data.js`. The node index reads a representative pin layout for each of 100 calls, events and node types from the graph catalogue. Some optional pins are hidden, and the dictionary is limited to the examples.
+
+For a multi-part build, try “A zombie that follows me, attacks me and drops coins when it dies”. The local planner recognises combinations of supported words, puts related Quick Tutorials in order and adds a hand-off and play test for each stage. Copy the plan to keep the guide links. Assemble the parts yourself, testing each in a spare project. Plans are suggestions and can miss requirements. No cloud inference or paid service is needed. The optional browser model also receives the retrieved notes or plan.
 
 Open `#/snippets/ask` from Home or Blueprint Library. Beginners can describe a trigger and the outcome they want before they have any code. **Show me how** ranks existing mechanics, functions and Quick Tutorials by phrases and keywords. Try a gun that needs reloading. Check the Ammo default, inspect the execution and data connections, paste the graph in a test Character and try the seventh shot before reloading. A match is a starting point and may cover only part of a request.
 

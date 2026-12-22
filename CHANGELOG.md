@@ -1,3 +1,9 @@
+## v5.5.0 · Ask Copilot knowledge base and mechanics planner
+
+- Added searchable just-in-time help for 100 library node types and calls alongside 47 existing building blocks, with example pins and links back to source activities.
+- Added local multi-part build plans for supported combinations including enemies, pickups, UI, doors and checkpoints. Students can copy the steps, tests and guide links together.
+- Desktop and mobile tests exercise reference lookup, five plans, existing single requests, clipboard use and simulated model input. No new hosted services. Actual model responses and Unreal gameplay remain unverified.
+
 ## v5.4.0 · Ask Copilot
 
 - Added a build prompt to the Blueprint Library, available from Home, global search and Doctor. Students can start with a goal, compare approaches and inspect a graph before copying it.

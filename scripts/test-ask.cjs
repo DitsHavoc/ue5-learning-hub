@@ -58,6 +58,41 @@ async function test(browser,width){
     }
     if(id==='line-trace-interact')assert.equal(await result.locator('a[href="#/tutorial/timeline-door"]').count(),1);
   }
+  const zombie='How do I make a zombie that follows me, attacks me and drops coins when it dies?';
+  const ask=async text=>{
+    await q.fill(text);await get('#ba-form .bl-primary').click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  await get('#bm-dict summary').first().click();
+  await get('#bm-search').fill('apply damage');
+  await get('#bm-list summary').first().click();
+  await get('#bm-list .bm-pins').first().waitFor();
+  assert.match(await get('#bm-list').innerText(),/DamagedActor/);
+  await get('#bm-dict summary').first().click();
+  const totals=await page.evaluate(()=>{
+    const all=BlueprintMentor.index(),pins=all.filter(x=>x.pins);
+    for(const row of all){
+      if(!row.body||!row.title||!row.url||row.pins&&!row.pins.length)throw Error(row.id);
+      if(!BlueprintMentor.lookup(row.title).some(x=>x.url===row.url))throw Error(row.title);
+    }
+    return [pins.length,all.length-pins.length];
+  });
+  assert.deepEqual(totals,[100,47]);
+  await ask('What does Apply Damage do?');
+  assert.match(await result.innerText(),/BaseDamage/);
+  if(process.env.SNAP)await page.screenshot({path:'../pins'+width+'.jpg'});
+  await ask('Explain NavMesh');
+  assert.equal(await result.locator('a[href="#/block/navmesh"]').count(),1);
+  for(const [prompt,length] of [['A saved checkpoint where I respawn',3],['A sliding door that needs a key',3],['A health bar that changes when I take damage',2],['An enemy hunts by sound and retreats from my torch',4],[zombie,7]]){
+    await ask(prompt);
+    assert.equal(await result.locator('.bm-plan li').count(),length,prompt);
+    assert.ok(await result.locator('.bm-plan a').evaluateAll(links=>links.every(a=>window.UE5_TUTORIAL_DATA.tutorials.some(t=>a.hash==='#/tutorial/'+t.id))));
+  }
+  assert.match(await result.innerText(),/BP_Coin/);
+  await get('#bm-copy').click();
+  assert.match(await page.evaluate(()=>window.copied),/7. Collect the coin once/);
+  assert.match(await page.evaluate(()=>window.copied),/#\/tutorial\/spawn-destroy/);
+  if(process.env.SNAP)await page.screenshot({path:'../plan'+width+'.jpg'});
   await q.fill('Underwater symphony orchestra');
   await get('#ba-form .bl-primary').click();
   assert.match(await result.innerText(),/No close/);
@@ -84,6 +119,10 @@ async function test(browser,width){
   await get('#ba-extra').fill('Make it slower');
   await get('#ba-send').click();
   assert.equal(await page.evaluate(()=>requests[1].followUp),'Make it slower');
+  await q.fill(zombie);await get('#ba-generate').click();
+  assert.equal(await page.evaluate(()=>requests.at(-1).buildOrder.length),7);
+  await q.fill('What does Apply Damage do?');await get('#ba-generate').click();
+  assert.equal(await page.evaluate(()=>requests.at(-1).knowledge.title),'Apply Damage');
   await page.evaluate(()=>window.delay=true);
   await get('#ba-send').click();
   await page.waitForFunction(()=>window.done);
