@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.1.0
+# UE5 Learning Hub · v5.2.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -21,6 +21,12 @@ For the first UE5.8 check use a disposable single-player project. Paste `#/snipp
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 
 ### Blueprint Doctor
+
+Blueprint Copilot appears after a check. Students who can copy a graph can inspect the leading finding, follow an event walkthrough or run a suggested play test. Similarity compares node classes and member names across mechanics and functions. It does not prove two graphs have the same wiring or purpose. Selected nodes link to Epic documentation. Check the documentation version against your project.
+
+On compatible desktops the browser Prompt API can answer follow-ups. The browser may need a large local model download, which requires confirmation. Use college-approved devices. The Hub supplies a bounded graph summary, selected task, question and last exchange to the on-device model. It has no cloud AI endpoint or API key. AI output is plain text and cannot modify findings or the original paste. If unavailable, students still have the local checks and tests.
+
+Run `node scripts/test-copilot.cjs` with Playwright Core and CHROME_PATH. The model interface is simulated. On supported hardware, separately try both gun examples with “Why might this miss?” and check whether the answer cites the actual trace pins, avoids claiming runtime success and asks for missing evidence.
 
 Open `#/snippets/doctor` from Home, Build or Blueprint Library. Try the broken gun and select the trace finding. Compare the repaired wiring and check the teacher summary. For your own work copy the starting event and surrounding nodes from a single graph, paste and choose Check Blueprint. The tool parses clipboard text in memory. It does not upload, save, execute or repair pasted graphs. Navigating away clears the working view. Copy original returns the selection unchanged.
 

@@ -1,3 +1,9 @@
+## v5.2.0 · Blueprint Copilot preview · 22 December 2026
+
+- Added diagnosis, explanation and graph-specific tests to Blueprint Doctor. Students can follow node links, compare similar library examples and check selected Epic references.
+- Optional on-device AI answers questions on supported browsers. Its suggestions stay separate from parser findings. No project access or automatic repair.
+- Desktop and mobile tests cover the graph library, incomplete selections, broken and repaired gun, simulated browser AI, cancellation, model download consent and graph changes. Real model quality and UE5.8 gameplay remain unverified.
+
 ## v5.1.0 · Blueprint Library packs · 22 December 2026
 
 - Added 60 event-driven mechanics to `data/blueprint-mechanics.js` and 26 pure functions to `data/blueprint-functions.js`. Blueprint Library now offers 100 mechanics, 50 functions and 130 separate building blocks.

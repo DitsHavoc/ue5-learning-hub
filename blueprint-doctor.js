@@ -181,11 +181,12 @@ const BlueprintDoctor=(()=>{
  }
  const labels={error:'Structural conflict',check:'Check wiring',tip:'Suggestion',engine:'Check in Unreal'};
  function render(){
-  return '<a class="bl-back" href="#/snippets">← Blueprint Library</a><header class="page-head"><span class="eyebrow">Blueprint Library · Browser tool</span><h1>Blueprint Doctor</h1><p>Follow the wires, inspect a node and find out what to test next.</p></header>'+
+  return '<a class="bl-back" href="#/snippets">← Blueprint Library</a><header class="page-head"><span class="eyebrow">Blueprint Library · Browser tool</span><h1>Blueprint Doctor</h1><p>Check the wiring, then use Blueprint Copilot to explain your graph and plan a test. AI questions work on supported devices.</p></header>'+
   '<section id="doctor"><div class="bl-board"><label for="dr-input">Select nodes in Unreal, press Ctrl + C and paste here</label><textarea spellcheck="false" autocomplete="off" id="dr-input" placeholder="Include the event and surrounding nodes for a more useful check."></textarea>'+
   '<div class="bl-actions"><button class="bl-btn bl-primary" id="dr-run">Check Blueprint</button><button class="bl-btn" id="dr-demo">Try broken gun</button><button class="bl-btn" id="dr-fixed">Try repaired wiring</button><button class="bl-btn" id="dr-clear">Clear</button></div>'+
   '<small>Local to this tab. No uploads or saved copies. Up to 160 nodes and 1 MB. Use a disposable project to test unfamiliar code.</small><div role="alert" id="dr-error"></div></div>'+
   '<section hidden id="dr-results"><div class="bl-bar"><h2 id="dr-count" tabindex="-1"></h2><button class="bl-btn" id="dr-copy">Copy original for Unreal</button></div>'+
+  BlueprintCopilot.panel+
   '<div id="dr-findings"></div><p class="bl-notice">Experimental checks on copied text only. Some nodes may be unsupported. Compile and play in Unreal to verify variables, assets, input mappings, object validity, collision and runtime behaviour.</p>'+
   '<details id="dr-teacher"><summary>Teacher view · execution and dependencies</summary><div></div></details>'+
   '<div class="bl-board"><div class="bl-bar"><label>Inspect node<select id="dr-select"></select></label><div class="bl-actions"><button class="bl-btn" id="dr-minus" aria-label="Zoom out">−</button><button class="bl-btn" id="dr-fit">Fit</button><button class="bl-btn" id="dr-plus" aria-label="Zoom in">+</button></div></div>'+
@@ -197,7 +198,9 @@ const BlueprintDoctor=(()=>{
   let g,boxes,size,zoom=1,source='',drag;
   const name=n=>(n.index+1)+'. '+esc(n.label);
   const pointer=n=>'<button class="dr-pointer" data-node="'+n.index+'">'+name(n)+'</button>';
+  const coach=BlueprintCopilot.bind(root,esc,pointer);
   function clear(){
+   coach.reset();
    results.hidden=true;error.textContent='';source='';g=null;
    for(const id of ['dr-inspect','dr-findings','bl-graph','dr-select','bl-manual'])el(id).replaceChildren();
    el('bl-manual').value='';el('bl-manual').hidden=true;
@@ -253,6 +256,7 @@ const BlueprintDoctor=(()=>{
     const actions=[...seen].slice(1,9).map(n=>esc(describe(n)));
     return '<p><b>'+esc(start.label)+'</b> · '+(actions.length?'Possible actions include '+actions.join(', ')+(seen.size>9?' and more':'')+'.':'No action is connected in this selection.')+'</p>';
    }).join('');
+   coach.show(g,summary);
    root.querySelector('#dr-teacher div').innerHTML=summary+'<h3>Entry points</h3>'+(starts.map(pointer).join(' · ')||'No recognised entry in this selection.')+
     '<h3>Execution links</h3>'+(routes.length?'<ul>'+routes.join('')+'</ul>':'No execution links found. Pure calculations may only use data wires.')+
     '<h3>Variables to check</h3>'+esc(g.variables.join(', ')||'None identified')+'<h3>Project references</h3>'+esc(g.assets.join(', ')||'No /Game/ paths identified')+

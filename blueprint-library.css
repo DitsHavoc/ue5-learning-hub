@@ -133,3 +133,13 @@ body #app .st-bp-routes .dr-launch{background:#25304a;border-color:#596b9c}
 #bl [data-pack]{border:1px solid #38536b;border-radius:20px;background:#132333;padding:8px 13px;color:#cee1ef;font:inherit;font-size:14px;cursor:pointer}
 #bl [data-pack]:hover,#bl [data-pack][aria-pressed=true]{background:#90efdc;color:#062625;border-color:#90efdc}
 @container (max-width:520px){#bl .bl-packs strong{width:100%}#bl [data-pack]{flex:auto;font-size:13px;padding:8px}}
+#bl #bp-coach{border:1px solid #387768;background:linear-gradient(115deg,#102c30,#111f31);margin:12px 0;overflow-wrap:anywhere}
+#bp-coach .bl-bar{margin:0 0 10px}
+#bl #bc-title{color:#9af4dc}
+#bp-coach [aria-pressed=true]{color:#0c222b;background:#9af4dc}
+#bc-guide{margin:14px 0 6px}
+#bc-guide li{margin-bottom:10px}
+#bc-form{margin-top:16px;padding-top:14px;border-top:1px solid #36535b}
+#bc-form[hidden],#bp-coach button[hidden]{display:none}
+#bl #bc-question{width:100%;min-height:75px;margin-top:8px;background:#0a1722;color:#fff;resize:vertical;font:inherit}
+#bc-answer:not(:empty){white-space:pre-wrap;margin-top:12px;padding:14px;border-left:3px solid #efc37c;background:#0a1722}
