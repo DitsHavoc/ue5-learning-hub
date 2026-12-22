@@ -177,6 +177,57 @@ const BlueprintMentor=(()=>{
   return describe(order.filter(id=>set.has(id)));
  }
  // Separate the view, control gesture and requested action before matching examples.
+ // Assign each button to its own action before choosing defaults.
+ function movementRules(text){
+  const q=text.toLowerCase().replace(/[-–]/g,' ').replace(/\s+/g,' ');
+  let move='',cancel='',sprintButton='';
+  const label=s=>/right|rmb/.test(s)?'Right Mouse Button':'Left Mouse Button';
+  const opposite=s=>s==='Right Mouse Button'?'Left Mouse Button':'Right Mouse Button';
+  const stop=/\b(cancel\w*|stop[s]?|abort\w*|interrupt\w*)\b/;
+  for(const clause of q.split(/[,.;]|\b(?:and|but|while|then|where|with)\b/)){
+   const matches=[...clause.matchAll(/\b(?:right|left)(?: mouse)?(?: button| click\w*)?|\b[lr]mb\b/g)];
+   matches.forEach((m,i)=>{
+    const fragment=clause.slice(m.index,matches[i+1]?.index);
+    const action=fragment.match(/\b(cancel\w*|stop[s]?|abort\w*|interrupt\w*|move\w*|walk\w*|sprint\w*)\b/)?.[0];
+    const key=label(m[0]);
+    if(stop.test(action||clause.slice(0,m.index)))cancel=key;
+    else if(/sprint/.test(action)&&/double/.test(clause))sprintButton=key;
+    else move=key;
+   });
+  }
+  const double=/\b(?:double|2x) ?(?:left |right |mouse )?(?:click\w*|tap\w*)|click\w* twice/.test(q);
+  const sprint=/\bsprint\w*|\brun(?:ning)?\b/.test(q)&&!/\b(?:no|without|remove) sprint/.test(q);
+  const stamina=/\b(?:stamina|energy)\b/.test(q)&&!/\b(?:no|without|remove) (?:stamina|energy)/.test(q);
+  if(!move)move=sprintButton||(cancel?opposite(cancel):'Left Mouse Button');
+  if(!cancel&&/\b(?:cancel|abort)\w* (?:the )?(?:move\w*|path)\b/.test(q))cancel=opposite(move);
+  if(/\b(?:remove|no|without) (?:the )?cancel/.test(q))cancel='';
+  const number=(re,base)=>{const v=Number([...q.matchAll(re)].at(-1)?.[1]);return v>0&&Number.isFinite(v)?v:base};
+  const drain=number(/(?:drain\w*|lose\w*|cost\w*|use\w*)\s+(\d+(?:\.\d+)?)(?: stamina| energy)?/g,10);
+  const window=number(/(?:within|window(?: of)?|threshold(?: of)?)\s+(\d+(?:\.\d+)?)\s*(?:s|second)/g,0.3);
+  return {move,cancel,sprint,stamina,double,drain,window,conflict:move===cancel||!!sprintButton&&sprintButton!==move};
+ }
+ function addMovementRules(r,parts,add){
+  const {move,cancel,sprint,stamina,double,drain,window}=r;
+  const useSprint=sprint&&double;
+  if(useSprint){
+   add('Store sprint state in BP_ClickController',
+    'Create LastClickTime (Float = −1), LastGoal (Vector), bSprinting (Boolean = false), WalkSpeed (Float = 450), SprintSpeed (Float = 850) and StillTime (Float = 0). '+(stamina?'Add Stamina (Float = 100) and DrainPerSecond (Float = '+drain+'). ':'')+
+    'In the controller use Get Controlled Pawn → Cast To Character → Get Character Movement as the target of Set Max Walk Speed. Create a custom event EndSprint that clears bSprinting, sets StillTime to 0 and restores WalkSpeed. Skip the speed write if the pawn is invalid.',
+    'Use your own walking speed if it differs. EndSprint must not cancel the path.');
+   add('Decide whether the click starts a sprint',
+    'On Branch True, save Impact Point as Goal (Vector) and Get Game Time in Seconds as Now (Float). Before changing LastClickTime, set bDouble (Boolean) to LastClickTime ≥ 0 AND Now − LastClickTime ≤ '+window+' AND Distance (Vector) between Goal and LastGoal ≤ 80 cm. Set LastGoal to Goal and use Select Float to store −1 for a double or Now for a single in LastClickTime. '+
+    'Set bSprinting to bDouble'+(stamina?' AND Stamina > 0':'')+'. Reset StillTime to 0. Feed bSprinting into Select Float, True = SprintSpeed and False = WalkSpeed, then Set Max Walk Speed.',
+    'A single '+move+' press walks. Double-click the same spot to sprint. Two fast clicks far apart are separate walks.');
+   add('Update the sprint while moving',
+    'Event Tick → Branch on bSprinting. On True get the controlled Character’s Get Velocity → Vector Length XY. Below 5 cm/s add Delta Seconds to StillTime and call EndSprint after 0.2 s at rest. Otherwise set StillTime to 0.'+
+    (stamina?' Only on this moving path set Stamina = Max(0, Stamina − DrainPerSecond × Delta Seconds). When Stamina ≤ 0 call EndSprint. Keep the existing destination.':''),
+    (stamina?'One second of sprinting costs '+drain+' stamina. Walking and standing still cost nothing. At zero, walk the rest of the way. ':'')+'After arrival check that Max Walk Speed returns to WalkSpeed.');
+  }
+  if(cancel)add('Cancel the current move',
+   cancel+' → Pressed → Stop Movement (Target = Self, the PlayerController). '+(useSprint?'Set LastClickTime to −1 and call EndSprint. ':'')+'Keep this event separate from the cursor trace. It needs no floor hit.',
+   'Start a long move, then press '+cancel+' over empty sky. The character should stop'+(useSprint?' and the next single click should walk':'')+'.');
+  return useSprint;
+ }
  function movement(text){
   const q=norm(text);
   const overhead=/\b(top ?down|isometric|overhead|bird s eye|birds eye|from above|diablo|baldur s gate)\b/.test(q);
@@ -199,8 +250,9 @@ const BlueprintMentor=(()=>{
   ]};
   if((!clickMove&&!keys&&!fire)||(keys&&clickMove)||(fire&&clickMove&&!keys))
    return {clarify:'What should the controls do?',options:['Click to move','Move with WASD','Aim and shoot at the cursor']};
-  const button=/\b(right (?:mouse|click)|rmb)\b/.test(q)?'Right Mouse Button':'Left Mouse Button';
+  const rules=movementRules(text);
   const mode=keys?'keys':fire?'aim':'walk';
+  const button=mode==='walk'?rules.move:(/\b(right (?:mouse|click)|rmb)\b/.test(q)?'Right Mouse Button':'Left Mouse Button');
   const title=(overhead?'Top-down · ':'')+({keys:'Keyboard movement',aim:'Aim at the cursor',walk:'Click to move'})[mode];
   const parts=[];
   const add=(name,body,test)=>parts.push({title:name,how:body,test});
@@ -218,14 +270,16 @@ const BlueprintMentor=(()=>{
    add('Check what the cursor hit','Add Get Hit Result Under Cursor by Channel on Self. Set Trace Channel to Visibility. Connect Pressed to the execution input of a Branch. Wire Return Value to Condition and Hit Result to Break Hit Result. Leave False unconnected.','From True print Impact Point. Clicking different floor tiles should give different coordinates. If you hit scenery, check which objects block the trace.');
   }
   if(mode==='walk'){
-   add('Move your possessed Character','Connect Branch True to Simple Move to Location. Wire Self (the PlayerController) to Controller. Connect Impact Point from Break Hit Result to Goal. No destination variable or Event Tick is needed for one click.','Click beyond the obstacle. The character should go around it, stop, then change destination on a second click.');
+   const sprint=addMovementRules(rules,parts,add);
+   add('Move your possessed Character',(sprint?'After Set Max Walk Speed on the valid click path, connect execution to Simple Move to Location. Connect the saved Goal to Goal. ':'Connect Branch True to Simple Move to Location. Connect Impact Point from Break Hit Result to Goal. ')+ 'Wire Self (the PlayerController) to Controller.','Click beyond the obstacle. The character should go around it, stop, then change destination on a second click.');
    add('Face the direction of travel','In the Character turn off Use Controller Rotation Yaw. In Character Movement enable Orient Rotation to Movement and try a Rotation Rate Z of 540.','If the pointer works but the character stands still, check Get Controlled Pawn, the green navigation area and whether another movement command is cancelling the path.');
   }
   if(fire){
    add('Aim from the character','Use a possessed Character and show the cursor in its controller. From the successful hit, take Impact Point and replace Z with the muzzle height for flat aiming. Feed muzzle world location and that point to Find Look at Rotation.','Draw a debug line from the muzzle to the aim point. Check all four directions.');
    add('Fire along the aim direction','On Branch True use Line Trace By Channel from the muzzle to the aim point, ignoring the firing character. Break the weapon hit separately. On a blocking hit connect its Hit Actor to Apply Damage.','Place a wall between the character and the target. The wall should intercept the shot even if the cursor sees the target.');
   }
-  return {title,mode,parts,button,summary:mode==='walk'?'One click sets a destination. The player controller reads the ground position and navigation finds a route.':keys?'Use held inputs to move in screen directions.':'Read the cursor for aim, then trace from the weapon to check what the shot actually hits.'};
+  if(mode==='walk'&&rules.conflict)return {mode,rules,clarify:'These button assignments overlap. Which layout do you want?',options:['Left click to move and right click to cancel','Right click to move and left click to cancel']};
+  return {title,mode,parts,button,rules,summary:mode==='walk'?button+' sets a destination.'+(rules.sprint&&rules.double?' Double-click to sprint'+(rules.stamina?' while stamina lasts':'')+'.':'')+(rules.cancel?' '+rules.cancel+' cancels movement.':''):keys?'Use held inputs to move in screen directions.':'Read the cursor for aim, then trace from the weapon to check what the shot actually hits.'};
  }
  function controls(plan,esc){
   if(plan.clarify)return '<section class="bl-board"><h2>'+esc(plan.clarify)+'</h2><div class="bl-actions">'+plan.options.map(t=>'<button class="bl-btn" data-control="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></section>';

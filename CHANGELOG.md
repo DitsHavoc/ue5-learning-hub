@@ -1,3 +1,9 @@
+## v5.9.2 · Combined click movement
+
+- Assign move and cancel separately. Compose timed double-click sprint, speed reset, stamina use and cancellation when requested. Flag clashing inputs.
+- Offer local movement assembly without a model download and check generated drafts for missing actions. The planner uses editable starting values and supports a limited set of movement rules.
+- Tested the combined request, swapped buttons, conflicts, follow-up timing and stamina edits at phone and desktop widths. No in-engine compilation.
+
 ## v5.9.1 · Cursor movement checks
 
 - Check drafts for the wrong trace owner, null tests on value types, orphaned branches and missing movement connections. These are text checks, not compilation.

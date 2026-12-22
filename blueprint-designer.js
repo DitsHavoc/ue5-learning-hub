@@ -4,7 +4,7 @@ const BlueprintDesigner=(()=>{
  <form id="bd-form" class="bl-board">
  <label for="bd-brief">What do you want to build?</label>
  <textarea id="bd-brief" rows="4" maxlength="1500" required spellcheck="false" autocomplete="off" placeholder="A mirror glows green only while I walk backwards towards it holding the red crystal."></textarea>
- <div class="bl-actions"><button class="bl-btn bl-primary" id="bd-run" disabled>Generate logic</button><button type="button" class="bl-btn" id="bd-clear">Start over</button></div>
+ <div class="bl-actions"><button class="bl-btn bl-primary" id="bd-run" disabled>Generate logic</button><button type="button" class="bl-btn" id="bd-instant" hidden>Build movement steps locally</button><button type="button" class="bl-btn" id="bd-clear">Start over</button></div>
  <small id="bd-mode">Checking local AI support…</small>
  <section id="bd-consent" hidden>
  <b>Download the local AI model?</b>
@@ -14,7 +14,7 @@ const BlueprintDesigner=(()=>{
  </form>
  <div id="bd-progress"><span id="bd-status" role="status"></span><button id="bd-stop" class="bl-btn" hidden>Stop</button></div>
  <article id="bd-card" class="bl-board" hidden>
- <span class="eyebrow">AI draft · Test in Unreal</span>
+ <span id="bd-source" class="eyebrow">AI draft · Test in Unreal</span>
  <h2 id="bd-title"></h2>
  <aside id="bd-warning" hidden><strong>Check this draft before building</strong><p id="bd-missing"></p><button type="button" class="bl-btn" id="bd-repair">Ask for a correction</button></aside>
  <div id="bd-output"></div>
@@ -99,6 +99,16 @@ const BlueprintDesigner=(()=>{
      !flat.includes('navmesh')||!flat.includes('playercontroller')||!flat.includes('showmousecursor'))
     issues.push('The cursor, hit check, navigation or movement wiring is incomplete.');
   }
+  if(plan?.rules){
+   const {move,cancel,double,sprint,stamina}=plan.rules;
+   const named=key=>key.toLowerCase().split(' ')[0];
+   const binds=(key,action)=>text.split('\n').some(line=>line.includes(named(key))&&action.test(line));
+   if(cancel&&(!binds(cancel,/stop movement|cancel|abort/)||!flat.includes('stopmovement')||!binds(move,/press|click|mov/)))issues.push('Separate the move and cancel events. '+plan.summary);
+   if(double&&sprint){
+    if(!flat.includes('double')||!flat.includes('maxwalkspeed')||!flat.includes('sprint')||!/(time|seconds)/.test(flat))issues.push('Detect a timed double-click, set Max Walk Speed and restore walking speed on arrival or cancellation.');
+    if(stamina&&(!flat.includes('stamina')||!/(deltaseconds|deltatime|timer)/.test(flat)||!/(zero|exhaust|deplet|≤0|<=0)/.test(flat)))issues.push('Drain stamina over time while moving at sprint speed and return to walking at zero.');
+   }
+  }
   return issues;
  }
  function walkPlan(brief,change){
@@ -106,15 +116,15 @@ const BlueprintDesigner=(()=>{
   if(/\b(multiplayer|multi-player|replicat\w*|network\w*|touch|mobile)\b/i.test(task))return;
   const plan=BlueprintMentor.movement(task);
   if(plan?.mode!=='walk')return;
-  if(/\b(left|lmb)\b/i.test(change)&&plan.button==='Right Mouse Button')
-   return BlueprintMentor.movement(brief.replace(/right|rmb/gi,'left')+' '+change);
   return plan;
  }
  function review(brief,change,answer){
   const plan=walkPlan(brief,change);
+  if(plan?.clarify)return [plan.clarify,...plan.options].join('\n');
   const issues=inspect(answer,plan);
   if(!issues.length)return answer;
   if(!plan)return '## Check the draft before using it\n'+issues.join('\n')+'\n\n## Unverified model output\n'+answer;
+  if(plan.rules.cancel||plan.rules.double&&plan.rules.sprint)return assemble(plan);
   // Keep rejected instructions out of the clipboard and the next model turn.
   return ['## Corrected single-player movement wiring',
    'The draft failed a wiring check. This covers the click-to-move part only. Check any extra rules separately.',
@@ -122,10 +132,17 @@ const BlueprintDesigner=(()=>{
    ...plan.parts.map((p,i)=>'## '+(i+1)+'. '+p.title+'\n'+p.how+'\nCheck — '+p.test),
    '## Test a miss','Click empty sky. The False pin should issue no new movement command.'].join('\n\n');
  }
+ function assemble(plan){
+  if(plan.clarify)return [plan.clarify,...plan.options].join('\n');
+  return ['## Single-player movement',plan.summary,
+   'Local wiring plan. The speeds and timing are editable starting values. Only the rules listed above are included.',
+   ...plan.parts.map((p,i)=>'## '+(i+1)+'. '+p.title+'\n'+p.how+'\nCheck — '+p.test),
+   '## Test a miss','Click empty sky. Leave Branch False unwired so a miss never sets a new destination.'].join('\n\n');
+ }
  function bind(root,copy){
   const el=id=>root.querySelector('#bd-'+id);
   const input=el('brief'),out=el('output'),card=el('card'),follow=el('follow');
-  let references=[];
+  let references=[],edits=[],instant=false;
   let mode='checking',job=null,previous='',original='',lastQuestion='';
   const available=()=>root.isConnected;
   function ready(){
@@ -144,7 +161,7 @@ const BlueprintDesigner=(()=>{
   }
   detect();
   function busy(value){
-   input.readOnly=value;el('change').readOnly=value;
+   el('instant').disabled=value;input.readOnly=value;el('change').readOnly=value;
    el('stop').hidden=!value;el('copy').hidden=value||!previous;
    follow.hidden=value||!previous;ready();
   }
@@ -155,9 +172,13 @@ const BlueprintDesigner=(()=>{
    busy(false);
   }
   function reset(){
+   edits=[];instant=false;el('change').setCustomValidity('');
+   const candidate=walkPlan(input.value,'');
+   el('instant').hidden=!(candidate?.rules.cancel||candidate?.rules.sprint&&candidate?.rules.double);
    original=previous=lastQuestion='';stop();el('change').value='';el('status').textContent='';el('title').textContent='';
   }
   function render(answer){
+   el('source').textContent=(instant||answer.startsWith('## Single-player movement')||answer.startsWith('## Corrected single-player')?'Local wiring plan':'AI draft')+' · Test in Unreal';
    const missing=answer?gaps(lastQuestion||original,answer):[];
    el('warning').hidden=!missing.length;
    el('missing').textContent='I could not find an explicit check for '+missing.join(', ')+'. The wording may differ.';
@@ -182,13 +203,30 @@ const BlueprintDesigner=(()=>{
     out.append(block);
    }
   }
+  function local(change=''){
+   const brief=input.value.trim();
+   const plan=walkPlan(brief,[...edits,change].join(', '));
+   if(!plan){el('status').textContent='This change needs the AI generator. Include it in the main request.';return}
+   if(change&&assemble(plan)===previous){
+    el('status').textContent='The local planner could not apply this change.';
+    el('change').setCustomValidity('Add this rule to the main prompt and use Generate logic for a custom design.');
+    el('change').reportValidity();return;
+   }
+   if(change)edits.push(change);
+   instant=true;original=brief;previous=assemble(plan);lastQuestion=change;references=[];
+   el('consent').hidden=true;el('status').textContent='';el('title').textContent=change||brief;
+   render(previous);card.hidden=false;el('change').value='';busy(false);card.scrollIntoView({block:'start'});
+  }
+  el('change').oninput=()=>el('change').setCustomValidity('');
+  el('instant').onclick=()=>local();
   async function generate(change=''){
    if(job||!input.value.trim()||mode==='none'||mode==='checking')return;
    const brief=input.value.trim();
    if(mode!=='setup'&&mode!=='available'&&!confirm('The browser may download several GB for local AI. Continue?'))return;
    const run=job=new AbortController(),signal=run.signal,active=()=>job===run&&available();
    const status=s=>{if(active())el('status').textContent=s};
-   const plan=walkPlan(brief,change);
+   const changes=change?[...edits,change].join(', '):'';
+   const plan=walkPlan(brief,changes);
    const show=s=>{if(active()){
     if(plan){status('Checking movement instructions locally… '+s.length+' characters generated');return}
     out.textContent=s;card.hidden=false;
@@ -202,7 +240,7 @@ const BlueprintDesigner=(()=>{
    try{
     let answer;
     if(mode==='setup'){
-     const facts=evidence(brief+' '+change).slice(0,3).join('\n');
+     const facts=[plan?.summary,...evidence(brief+' '+change).slice(0,3)].filter(Boolean).join('\n');
      const messages=[{role:'system',content:'Write concise Unreal Engine 5 Blueprint pseudocode. Use named events, explicit IF conditions joined by AND or OR, THEN actions and ELSE resets. Bind roles to actual objects in the task. Include every rule. No imports or classes.'},
       {role:'user',content:[context&&'Previous solution: '+context.slice(0,1700),facts&&'Node hints: '+facts,'Task: '+brief,change&&'Revision: '+change,'List every condition first. Give the Blueprint name and typed variables, then the event logic in pseudocode using every condition, then one test.'].filter(Boolean).join('\n')}];
      answer=await BlueprintInference.generate(messages,signal,status,show);
@@ -217,7 +255,7 @@ const BlueprintDesigner=(()=>{
     }
     if(!active())return;
     if(!answer?.trim())throw Error('empty');
-    if(session&&plan){
+    if(session&&plan?.parts){
      const problems=inspect(answer,plan);
      if(problems.length){
       status('Revising the draft against the node connections…');
@@ -228,7 +266,8 @@ const BlueprintDesigner=(()=>{
       if(!active())return;
      }
     }
-    answer=review(brief,change,answer);
+    answer=review(brief,changes,answer);
+    instant=false;edits=change?[...edits,change]:[];
     references=evidence([brief,change,answer].join(' ')).slice(0,4);
     previous=answer.trim();original=brief;lastQuestion=change;
     render(previous);el('change').value='';card.hidden=false;
@@ -255,7 +294,7 @@ const BlueprintDesigner=(()=>{
   el('stop').onclick=()=>{stop();el('title').textContent=lastQuestion||original;el('status').textContent='Stopped.'};
   el('clear').onclick=()=>{input.value='';reset();input.focus()};
   input.oninput=reset;
-  follow.onsubmit=e=>{e.preventDefault();const s=el('change').value.trim();if(s)generate(s)};
+  follow.onsubmit=e=>{e.preventDefault();const s=el('change').value.trim();if(s)instant?local(s):generate(s)};
   el('copy').onclick=()=>copy(previous,'Instructions copied.');
   window.addEventListener('hashchange',()=>{stop();BlueprintInference.release()},{once:true});
   return stop;

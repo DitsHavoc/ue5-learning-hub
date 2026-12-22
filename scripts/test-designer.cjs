@@ -78,11 +78,34 @@ async function test(browser,width){
   await get('#bd-change').fill('use right click instead');await get('#bd-follow button').click();
   await get('#bd-copy').click();assert.match(await page.evaluate(()=>window.copied),/Right Mouse Button/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  const combo='Create top-down click-to-move movement where double-clicking makes the character sprint, stamina drains while sprinting, and right-click cancels movement.';
+  await get('#bd-brief').fill(combo);
+  await get('#bd-run').click();await get('#bd-copy').click();
+  const result=await page.evaluate(()=>window.copied);
+  for(const term of ['Left Mouse Button → Pressed','Right Mouse Button → Pressed → Stop Movement','Get Game Time in Seconds','Stamina − DrainPerSecond × Delta Seconds','EndSprint','Simple Move to Location','0.3','False unwired'])assert.ok(result.includes(term),term);
+  assert.doesNotMatch(result,/No custom variables|Right Mouse Button sets a destination/);
+  const reverse=await page.evaluate(()=>BlueprintDesigner.review('Right click to move, double click to sprint with stamina, left click to cancel','','invalid'));
+  assert.match(reverse,/Right Mouse Button sets a destination/);
+  assert.match(reverse,/Left Mouse Button → Pressed → Stop Movement/);
+  const conflict=await page.evaluate(()=>BlueprintDesigner.review('Right click to move and right click to cancel','','invalid'));
+  assert.match(conflict,/overlap/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await get('#ba-search-tab').click();await get('#ba-form').waitFor();
   await page.evaluate(()=>delete window.LanguageModel);
   await get('.bd-tabs a').first().click();
   await get('#bd-brief').fill(brief);await get('#bd-run').click();
   await get('#bd-cancel').click();assert.ok(await get('#bd-consent').isHidden());
+  await get('#bd-brief').fill(combo);
+  await get('#bd-instant').click();
+  assert.ok(await get('#bd-consent').isHidden());
+  for(const text of ['drain 17 stamina per second','double click within 0.45 seconds']){
+   await get('#bd-change').fill(text);await get('#bd-follow button').click();
+  }
+  await get('#bd-copy').click();
+  const local=await page.evaluate(()=>window.copied);
+  assert.match(local,/DrainPerSecond \(Float = 17\)/);
+  assert.match(local,/LastClickTime ≤ 0.45/);
+  assert.match(local,/Right Mouse Button → Pressed → Stop Movement/);
   assert.deepEqual(errors,[]);await page.close();console.log('PASS designer',width);
 }
 (async()=>{
