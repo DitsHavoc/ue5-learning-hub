@@ -176,6 +176,65 @@ const BlueprintMentor=(()=>{
   const order=['hear','investigate','sight','chase','attack','hurt','light','retreat','ammo','weapon','death','drop','collect','score','hud','pickup','bar','key','interact','lock','door','respawn','lives','save'];
   return describe(order.filter(id=>set.has(id)));
  }
+ // Separate the view, control gesture and requested action before matching examples.
+ function movement(text){
+  const q=norm(text);
+  const overhead=/\b(top ?down|isometric|overhead|bird s eye|birds eye|from above|diablo|baldur s gate)\b/.test(q);
+  const walk=/\b(mov(?:e|es|ing|ement)|walk\w*|run\w*|go(?:es)?|travel\w*|pathfind\w*|navigate|destination)\b/.test(q);
+  const mouse=/\b(click\w*|mouse|cursor|lmb|rmb)\b/.test(q);
+  const keys=/\b(wasd|w a s d|keyboard|arrow keys)\b/.test(q);
+  const fire=/\b(shoot\w*|fire|aim\w*|gun|rifle|weapon|bullet\w*)\b/.test(q);
+  const target=/\b(ground|floor|terrain|location|position|destination|where|spot)\b/.test(q);
+  const point=/\bpoint (?:and |n )?click\b/.test(q);
+  const path=/\b(click\w* (?:to |and )?(?:move|walk|run)|point (?:and |n )?click|where(?:ver)? i click)\b/.test(q);
+  const other=/\b(camera pan|pan camera|moving platform|move objects?|interact\w*|open|inventory|drag|zoom|rotate|rotation|spawn|teleport|pickup|menu)\b/.test(q);
+  const clickMove=mouse&&(path||walk&&!fire||target&&!fire&&overhead);
+  const multi=/\b(rts|squad|units|select\w* units?|multiple characters)\b/.test(q);
+  if(!multi&&!overhead&&!clickMove&&!point&&!(mouse&&fire&&/\b(cursor|towards? (?:the )?mouse)\b/.test(q)))return;
+  if(other&&!path)return;
+  if(/\b(enem\w*|zombies?|monsters?)\b/.test(q)&&!path&&!keys&&!fire)return;
+  if(multi&&mouse)return {mode:'units',title:'Click to command selected units',summary:'Use the Top Down Strategy variant for a working multi-unit example. For a custom build, keep selection and movement separate.',parts:[
+   {title:'Select units',how:'In the PlayerController store the selected pawns in an array. On left click, use Get Hit Result Under Cursor by Channel and add the hit friendly unit.',test:'Print the selected array length.'},
+   {title:'Issue a destination',how:'On right click, check the ground hit and pass its Impact Point to the AI controller of each selected pawn. Give each unit a nearby walkable destination so they do not all crowd one point.',test:'Check that only selected units move and that the destinations lie on the NavMesh.'}
+  ]};
+  if((!clickMove&&!keys&&!fire)||(keys&&clickMove)||(fire&&clickMove&&!keys))
+   return {clarify:'What should the controls do?',options:['Click to move','Move with WASD','Aim and shoot at the cursor']};
+  const button=/\b(right (?:mouse|click)|rmb)\b/.test(q)?'Right Mouse Button':'Left Mouse Button';
+  const mode=keys?'keys':fire?'aim':'walk';
+  const title=(overhead?'Top-down · ':'')+({keys:'Keyboard movement',aim:'Aim at the cursor',walk:'Click to move'})[mode];
+  const parts=[];
+  const add=(name,body,test)=>parts.push({title:name,how:body,test});
+  if(overhead)add('Set the camera above the player','In your Character Blueprint attach a Camera to a Spring Arm. Start with a 1,200 cm arm, pitch −60° and yaw 0°. Use absolute rotation on the arm and turn off Use Pawn Control Rotation. For a straight overhead view try −90°.','Turn the character. The camera should follow without turning with it.');
+  if(mode==='walk'){
+   add('Make the ground walkable','Place a Nav Mesh Bounds Volume around the floor and the player start. In the level viewport press P. The green area must connect the start and destination. Set the floor collision to block Visibility.','Place a solid obstacle in the middle. Green space should run around it.');
+   add('Choose the active controller','Create BP_ClickController from PlayerController. In the active GameMode set Player Controller Class to BP_ClickController and Default Pawn Class to your Character. Check World Settings for an override. Use one Player Start.','In the controller Event Graph connect Event BeginPlay to Set Show Mouse Cursor with the box ticked. Play and check the pointer appears.');
+  }
+  if(keys){
+   add('Map four directions','In the player Character, create a digital Input Action for each direction. Map them to W, A, S and D in the active Input Mapping Context. Add that context once to the local player’s Enhanced Input subsystem.','Print a different letter from each Triggered output. Hold W to check it repeats.');
+   add('Drive Character Movement','Connect each Triggered pin to Add Movement Input on Self. With camera yaw 0°, use World Direction (1,0,0) for W and S and (0,1,0) for D and A. Scale Value is 1 for W and D, −1 for S and A.','Hold W then D. The character should move up then right on screen. If you rotate the camera, use its yaw for these directions.');
+  }
+  if(!keys||fire){
+   add('Read the cursor on a press','In the active PlayerController Event Graph use '+button+' → Pressed. For Enhanced Input, use Started on a digital action mapped to that button instead. Show the mouse cursor on BeginPlay.','Print “Pressed” once. If it repeats, check for duplicate input handlers.');
+   add('Check what the cursor hit','Add Get Hit Result Under Cursor by Channel on Self. Set Trace Channel to Visibility. Connect Pressed to the execution input of a Branch. Wire Return Value to Condition and Hit Result to Break Hit Result. Leave False unconnected.','From True print Impact Point. Clicking different floor tiles should give different coordinates. If you hit scenery, check which objects block the trace.');
+  }
+  if(mode==='walk'){
+   add('Move your possessed Character','Connect Branch True to Simple Move to Location. Wire Self (the PlayerController) to Controller. Connect Impact Point from Break Hit Result to Goal. No destination variable or Event Tick is needed for one click.','Click beyond the obstacle. The character should go around it, stop, then change destination on a second click.');
+   add('Face the direction of travel','In the Character turn off Use Controller Rotation Yaw. In Character Movement enable Orient Rotation to Movement and try a Rotation Rate Z of 540.','If the pointer works but the character stands still, check Get Controlled Pawn, the green navigation area and whether another movement command is cancelling the path.');
+  }
+  if(fire){
+   add('Aim from the character','Use a possessed Character and show the cursor in its controller. From the successful hit, take Impact Point and replace Z with the muzzle height for flat aiming. Feed muzzle world location and that point to Find Look at Rotation.','Draw a debug line from the muzzle to the aim point. Check all four directions.');
+   add('Fire along the aim direction','On Branch True use Line Trace By Channel from the muzzle to the aim point, ignoring the firing character. Break the weapon hit separately. On a blocking hit connect its Hit Actor to Apply Damage.','Place a wall between the character and the target. The wall should intercept the shot even if the cursor sees the target.');
+  }
+  return {title,mode,parts,button,summary:mode==='walk'?'One click sets a destination. The player controller reads the ground position and navigation finds a route.':keys?'Use held inputs to move in screen directions.':'Read the cursor for aim, then trace from the weapon to check what the shot actually hits.'};
+ }
+ function controls(plan,esc){
+  if(plan.clarify)return '<section class="bl-board"><h2>'+esc(plan.clarify)+'</h2><div class="bl-actions">'+plan.options.map(t=>'<button class="bl-btn" data-control="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div></section>';
+  return '<section class="bl-board bm-plan"><span class="eyebrow">Blueprint setup · Single player</span><h2>'+esc(plan.title)+'</h2><p>'+esc(plan.summary)+'</p>'+
+   (plan.mode==='walk'?'<p><strong>Starting fresh?</strong> Choose Games → Top Down and use the base template. Press Play and click the floor. It already supports movement. Use the steps below for an existing project, or to rebuild it yourself.</p>':'')+
+   '<button id="bm-copy" class="bl-btn">Copy build plan</button><ol>'+plan.parts.map(s=>'<li><h3>'+esc(s.title)+'</h3><p>'+esc(s.how)+'</p><p><b>Check</b> · '+esc(s.test)+'</p></li>').join('')+'</ol>'+
+   '<small>Manual setup · Verify in your UE project.</small><p><a target="_blank" rel="noopener noreferrer" href="https://dev.epicgames.com/documentation/unreal-engine/top-down-template-in-unreal-engine">Epic · Top Down template ↗</a>'+
+   (plan.mode==='walk'?' · <a href="#/block/navmesh">NavMesh help</a> · <a target="_blank" rel="noopener noreferrer" href="https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/AI/Navigation/SimpleMovetoLocation">Simple Move to Location ↗</a>':'')+'</p></section>';
+ }
  function find(question){
   const query=norm(question).replace(/^what s /,'what is ');
   if(!/^(what (is|are|does)|how (does|do i use)|explain|define|tell me about|show me the)\b/.test(query)&&!query.endsWith(' node')&&query.split(' ').length>4)return;
@@ -189,5 +248,5 @@ const BlueprintMentor=(()=>{
   return '<section class="bl-board bm-plan"><span class="eyebrow">Suggested build order</span><h2>'+steps.length+' steps to try</h2><p>Build and test one part at a time. These guides need connecting in your project. The links teach individual skills. Changes such as custom rewards or new AI states must be built by hand.</p><ol>'+
    steps.map(s=>'<li><h3>'+esc(s.title)+'</h3><p>'+esc(s.how)+'</p><p><b>Test</b> · '+esc(s.test)+'</p><a href="#/tutorial/'+s.guide+'">Open guide →</a></li>').join('')+'</ol></section>';
  }
- return {library,bind,index,lookup,find,compose,revise,render};
+ return {library,bind,index,lookup,find,compose,revise,render,movement,controls};
 })();

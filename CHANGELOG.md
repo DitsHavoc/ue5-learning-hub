@@ -1,3 +1,8 @@
+## v5.7.0 · Ask Copilot movement requests
+
+- Fixed a false match between point-and-click movement and the Precision weak point weapon graph. The planner now separates camera, action and controls, asks for missing controls and supplies manual steps before references.
+- Added desktop and mobile regression prompts covering the original wording, alternative controls, cursor aiming and genuine weak-point searches. The optional model is instructed to discard unrelated examples. Unreal gameplay and real model replies are unverified.
+
 ## v5.6.0 · Refine this build
 
 - Added local follow-up edits and undo to supported Ask Copilot plans. Changing enemy senses updates the attack instructions. Removing coin drops keeps the enemy death logic.

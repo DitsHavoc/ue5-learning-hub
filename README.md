@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.6.0
+# UE5 Learning Hub · v5.7.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -21,6 +21,8 @@ For the first UE5.8 check use a disposable single-player project. Paste `#/snipp
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 
 ### Ask Copilot
+
+Try “Top down character movement point and click”. The local planner separates camera view, controls and movement before looking for a library match. A beginner can try the base Top Down template or connect cursor hit testing and navigation in an existing single-player project. Test by clicking beyond an obstacle. For a less specific request such as “top down movement”, choose the controls first. Run `node scripts/test-movement.cjs` with Playwright Core and CHROME_PATH to verify routing and the copyable plan.
 
 Use **Refine this build** on a supported answer. For example, ask for a zombie that follows, attacks and drops coins. Try “hunt by sound instead”, then “remove coins”. Check the revised stages and use Undo to restore earlier choices. Local editing recognises specific phrases for enemy behaviour, rewards, HUD, doors and checkpoints. Up to ten previous versions stay in this view. Copy the plan before leaving or changing the original question.
 
