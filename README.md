@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v4.7.0
+# UE5 Learning Hub · v4.8.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -14,7 +14,7 @@ Use `#/snippets/share` to package selected Unreal nodes with an alias and setup 
 
 ### Functions Library
 
-Open `#/snippets/functions` from Blueprint Library. Each pure function has typed inputs, a return value, editable examples and a second check. Copy body exports the calculation with named sample literals. Create the function in a Blueprint Function Library and replace the literals with entry pins. Wire the final value to Return. For a first check try Damage after armour with 80 damage, 100 armour and 40 penetration. Expect 50. Use the second case to check that excess penetration does not increase damage.
+Open `#/snippets/functions` from Blueprint Library. Each pure function has typed inputs, a return value, editable examples and a second check. Copy function exports a BPGraph with typed Function Entry and Return nodes, the execution connection and wired calculations. Try Paste Function in the My Blueprint panel of a test Blueprint or Blueprint Function Library. Check the pins and compile before using it in class. For an existing function canvas, expand the fallback under Paste the whole function and choose Copy body. Replace each labelled literal with its matching entry pin and wire the final value to Return. For a first check try Damage after armour with 80 damage, 100 armour and 40 penetration. Expect 50. Use the second case to check that excess penetration does not increase damage.
 
 For C++ projects the optional `HubGameplayFunctions.h` exposes the same 24 calculations to Blueprints. Place it in a project source module and rebuild the Editor target. Regenerate after editing `data/blueprint-functions.js` with `node scripts/build-function-library.cjs`. Engine import, reflection and compilation require UE5.8 verification.
 

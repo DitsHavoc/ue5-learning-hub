@@ -44,7 +44,8 @@ const HubGraphs=(()=>{
  list.unshift(...window.HUB_MECHANICS,...window.HUB_FUNCTIONS);
  const valueString=x=>typeof x==='boolean'?(x?'true':'false'):String(x);
  const fmt=x=>typeof x==='number'?String(+x.toFixed(5)):valueString(x);
- function build(item,values=item.inputs.map(f=>f.value)){
+ function build(item,values=item.inputs.map(f=>f.value),bodyOnly=false){
+  const whole=item.fn&&!bodyOnly;
   if(values.length!==item.inputs.length||item.inputs.some((f,i)=>typeof f.value!==typeof values[i]||
     typeof f.value==='number'&&(!Number.isFinite(values[i])||Math.abs(values[i])>1e9)))throw Error('Enter a valid value in every field (up to one billion).');
   const nodes=[],edges=[];
@@ -436,7 +437,20 @@ const HubGraphs=(()=>{
    }
    result=nodes.map(n=>n.label).join(' → ');
   }else{
-   if(item.fn)for(const arg of args){
+   // Whole-function paste is a BPGraph. The optional canvas fallback uses literal nodes.
+   function boundary(start){
+    const n=node(start?item.name:'Return Node',null,null);
+    n.cls=start?'K2Node_FunctionEntry':'K2Node_FunctionResult';
+    n.id=n.cls+'_0';
+    n.boundary=start?'entry':'return';
+    n.property=(start?'ExtraFlags=469893120\r\n   ':'')+'FunctionReference=(MemberName="'+item.name+'")\r\n   bIsEditable=True';
+    return n;
+   }
+   if(whole){
+    const start=boundary(true);
+    tail=pin(start,'then','exec',true);
+    for(const arg of args)arg.pin=pin(start,arg.label,arg.type,true,arg.value);
+   }else if(item.fn)for(const arg of args){
     const n=node(arg.label,arg.type==='b'?'MakeLiteralBool':'MakeLiteralDouble','KismetSystemLibrary');
     n.comment='Input '+arg.label;
     pin(n,'Value',arg.type,false,arg.value);
@@ -457,8 +471,14 @@ const HubGraphs=(()=>{
    if(stack.length!==1)throw Error(item.title+' invalid expression');
    const x=stack[0];
    if(item.fn){
-    x.pin.node.comment='Return '+item.output;
-    x.pin.label=item.output;
+    if(whole){
+     const end=boundary(false);
+     link(tail,pin(end,'execute','exec'));
+     link(x.pin,pin(end,item.output,x.type));
+    }else{
+     x.pin.node.comment='Return '+item.output;
+     x.pin.label=item.output;
+    }
     entry=item.name;result=fmt(x.value);
    }else if(x.type==='b'){
     const n=impure('Branch',null,null);
@@ -472,10 +492,10 @@ const HubGraphs=(()=>{
   }
   const layers=[];
   for(const n of nodes){
-   const layer=layers[n.depth]??=[];n.x=n.depth*368;n.y=layer.length*352;
+   const layer=layers[n.depth]??=[];n.x=n.depth*368;n.y=(layer.length+(whole&&!n.boundary?1:0))*352;
    layer.push(n);
   }
-  return {nodes,edges,entry,result,returnType:item.fn?nodes.at(-1).pins.at(-1).type:null};
+  return {nodes,edges,entry,result,functionName:whole?item.name:null,returnType:item.fn?nodes.at(-1).pins.at(-1).type:null};
  }
  const guid=()=>crypto.randomUUID().replaceAll('-','').toUpperCase();
  function clipboard(graph){
@@ -505,7 +525,13 @@ const HubGraphs=(()=>{
    if(p.links.length)props.push('LinkedTo=('+p.links.map(q=>q.node.id+' '+ids.get(q)+',').join('')+')');
    return '   CustomProperties Pin ('+props.join(',')+',)';
   }
-  return graph.nodes.map(n=>{
+  function declaration(p){
+   const type=p.type==='b'?'PinCategory="bool"':'PinCategory="real",PinSubCategory="double"';
+   const direction=p.out?'EGPD_Output':'EGPD_Input';
+   const value=p.value??(p.type==='b'?false:0);
+   return '   CustomProperties UserDefinedPin (PinName='+quote(p.name)+',PinType=('+type+'),DesiredPinDirection='+direction+',PinDefaultValue='+quote(valueString(value))+')';
+  }
+  const text=graph.nodes.map(n=>{
    const rows=['Begin Object Class=/Script/BlueprintGraph.'+n.cls+' Name="'+n.id+'"'];
    if(n.comment)rows.push('   NodeComment='+quote(n.comment),'   bCommentBubbleVisible=True');
    if(n.property)rows.push('   '+n.property);
@@ -518,8 +544,11 @@ const HubGraphs=(()=>{
     rows.push('   NodePosX='+n.x,'   NodePosY='+n.y,'   NodeGuid='+guid());
     if(!explicit)rows.push('   CustomProperties Pin (PinId='+guid()+',PinName="self",PinType.PinCategory="object",'+type+',bHidden=True,)');
    }else rows.push('   NodePosX='+n.x,'   NodePosY='+n.y,'   NodeGuid='+guid());
-   return [...rows,...n.pins.map(pinText),'End Object'].join('\r\n');
+   const params=n.boundary?n.pins.filter(p=>p.type!=='exec').map(declaration):[];
+   return [...rows,...n.pins.map(pinText),...params,'End Object'].join('\r\n');
   }).join('\r\n')+'\r\n';
+  if(!graph.functionName)return text;
+  return 'BPGraph(GraphName='+quote(graph.functionName)+',GraphType=GT_Function,OriginalBlueprint=None,NodesString='+JSON.stringify(text)+')';
  }
  return {list,build,clipboard,fmt};
 })();

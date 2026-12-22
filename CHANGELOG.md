@@ -1,3 +1,9 @@
+## v4.8.0 · Whole Blueprint functions · 22 December 2026
+
+- Each of the 24 functions in Blueprint Library now starts with Function Entry and ends at a Return Node. Students can jump to either end, see the entire graph and test the typed inputs.
+- Copy function and Save .txt export the complete BPGraph for My Blueprint. The classroom file exchange accepts these exports. Copy body remains available for students building an existing function by hand.
+- Browser tests on desktop and mobile cover entry and return declarations, pin links, sample outputs, zoom, file exchange and the body fallback. UE5.8 import and compile checks remain pending.
+
 ## v4.7.0 · Blueprint mechanics and functions · 22 December 2026
 
 - Added 16 Event Graph companions to existing Quick Tutorials. The Blueprint Library now has 40 mechanics. Choose Latest additions for the new set. Existing routes and progress keys stay in place.

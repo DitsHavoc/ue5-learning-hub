@@ -19,7 +19,7 @@ const BlueprintLibrary=(()=>{
  function catalogue(functions){
   const tabs='<nav class="bl-tabs" aria-label="Blueprint libraries"><a href="'+base+'" '+(!functions?'aria-current="page"':'')+'>Game mechanics <b>'+window.HUB_MECHANICS.length+'</b></a><a href="'+fnBase+'" '+(functions?'aria-current="page"':'')+'>Functions <b>'+window.HUB_FUNCTIONS.length+'</b></a></nav>';
   const heading=functions?'Functions Library':'Blueprint Library';
-  const intro=functions?'Try the inputs, check the return value and copy the connected function body. Use it in several Blueprints by creating a Blueprint Function Library.':'Pick a mechanic, check the setup and copy its Event Graph. The Functions tab has reusable calculations and checks.';
+  const intro=functions?'Each pure function includes its Entry, calculation and Return Node. Try the inputs, then copy the whole function into My Blueprint.':'Pick a mechanic, check the setup and copy its Event Graph. The Functions tab has reusable calculations and checks.';
   const modes=functions?'<option value="Function">All functions</option><option>Float</option><option>Boolean</option><option>Favourites</option>':'<option value="Mechanic">Game mechanics</option><option value="new">Latest additions</option><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option>';
   return '<header class="page-head"><span class="eyebrow">Build · Reusable graphs</span><h1>'+heading+'</h1><p>'+intro+'</p></header>'+tabs+
    '<div class="bl-tools"><label>Search the library<input type="search" id="snippetSearch" placeholder="'+(functions?'Try armour, reload or XP':'Try gun, reload, health or door')+'"></label>'+
@@ -27,7 +27,7 @@ const BlueprintLibrary=(()=>{
    '<label>Show<select id="bl-type">'+modes+'</select></label>'+
    button('clear','Clear filters')+'</div>'+
    '<div class="bl-bar"><strong id="bl-count" role="status"></strong><a href="#/snippets/share">Share a student graph ↗</a></div>'+
-   (functions?native+'<p class="bl-notice">Blueprint-only project? Copy the body, then connect the named inputs and return pin in Unreal. UE5.8 import is unverified.</p>':
+   (functions?native+'<p class="bl-notice">Use Copy function in the My Blueprint panel. Copy body is available for an existing function graph. UE5.8 import is unverified.</p>':
    '<p class="bl-notice">First time here? Pair the <a href="#/snippets/hub/line-trace-gun">line trace gun</a> with the <a href="#/snippets/hub/damage-target">damage target</a>. Test in a spare project. UE5.8 import and compilation are unverified.</p>')+
    '<div id="bl-results"></div><div class="bl-bar" id="bl-pages"></div>';
  }
@@ -98,21 +98,22 @@ const BlueprintLibrary=(()=>{
  }
  function signature(x){
   const inputs=x.inputs.map(f=>'<span>'+esc(f.label)+' <small>'+(typeof f.value==='boolean'?'Boolean':'Float')+'</small></span>').join('');
-  return '<section class="bl-setup"><h2>Create a pure function called <b id="bl-entry">'+esc(x.name)+'</b></h2><div class="bl-signature">'+inputs+'<span>→ '+esc(x.output)+' <small>'+x.outputType+'</small></span></div><p>Try the sample values below. Copy body includes the calculation and labelled sample nodes. You create the function and its pins in Unreal.</p></section>';
+  return '<section class="bl-setup"><h2>Function Entry · <b id="bl-entry">'+esc(x.name)+'</b></h2><div class="bl-signature">'+inputs+'<span>→ '+esc(x.output)+' <small>'+x.outputType+'</small></span></div><p>Choose <b>Copy function</b>, then open <b>My Blueprint → Functions</b> in Unreal and use <b>Paste Function</b>. The entry, calculation and return are wired together.</p></section>';
  }
  function functionSteps(x){
   const use=x.use?items.find(t=>t.slug===x.use[0]):null;
   const next=use?'<p><a href="'+url(use)+'">Try it in '+esc(use.title)+' →</a></p><p>'+esc(x.use[1])+'</p>':'';
-  return '<div class="bl-help"><section><h2>Make it reusable</h2><ol><li>In the Content Browser choose Add → Blueprints → Blueprint Function Library. Open it, add a function and name it '+esc(x.name)+'.</li><li>Select the entry node. Tick Pure in Details. Add the inputs and output shown above, then compile.</li><li>Paste the body between Entry and Return. Replace each labelled literal with its matching Entry pin. Reconnect every wire from that literal, then delete it.</li><li>Connect the final value marked Return '+esc(x.output)+' to the '+esc(x.output)+' pin on Return. Keep the entry-to-return execution connection. Compile and save.</li></ol></section>'+
-   '<section><h2>Check the result</h2><p>Call '+esc(x.name)+' in a different Blueprint. Try the values above, then this second case.</p><p>'+x.inputs.map((f,i)=>esc(f.label)+' = '+x.test[i]).join(' · ')+'</p><p><strong>Expected '+esc(x.output)+' = '+x.expected+'</strong></p>'+button('case','Load second case')+'<p>If the result never changes, check for a sample literal still connected to a calculation.</p>'+next+'</section></div>'+native;
+  return '<div class="bl-help"><section><h2>Paste the whole function</h2><ol><li>Open a test Blueprint or Blueprint Function Library. Pick a destination without a function named '+esc(x.name)+'.</li><li>Choose Copy function here. In Unreal, right-click in the My Blueprint panel and choose Paste Function.</li><li>Open '+esc(x.name)+'. Check that the Entry connects to Return Node and the final value feeds '+esc(x.output)+'. Compile and save.</li></ol>'+
+   '<details><summary>Already have a function, or paste unavailable?</summary><p>Create a pure function with the inputs and output listed above. Choose Copy body here and paste into the graph canvas. Replace each labelled literal with its matching Entry pin. Connect the final calculation to '+esc(x.output)+' on Return Node. Keep the white wire between Entry and Return.</p>'+button('body','Copy body')+'</details></section>'+
+   '<section><h2>Check the result</h2><p>Call '+esc(x.name)+' in a different Blueprint. Try the values above, then this second case.</p><p>'+x.inputs.map((f,i)=>esc(f.label)+' = '+x.test[i]).join(' · ')+'</p><p><strong>Expected '+esc(x.output)+' = '+x.expected+'</strong></p>'+button('case','Load second case')+'<p>Change an input on the call node to check that the result updates.</p>'+next+'</section></div>'+native;
  }
  function details(x){
   const input=(f,i)=>'<label>'+esc(f.label)+(typeof f.value==='boolean'?'<select data-field="'+i+'"><option>true</option><option>false</option></select>':'<input type="number" step="any" data-field="'+i+'">')+'</label>';
   const controls='<div class="bl-fields">'+x.inputs.map(input).join('')+button('reset','Reset inputs')+'</div>';
   return (x.fn?functionHome:home)+'<header class="page-head"><span class="eyebrow">'+esc(x.group)+' · '+(x.full||x.fn?x.kind:'Building block · '+x.kind)+' · '+x.level+'</span><h1>'+esc(x.title)+'</h1><p>'+esc(x.description)+'</p></header>'+
    (x.fn?signature(x)+controls+'<div class="bl-output" aria-live="polite"></div>':x.full?instructions(x)+controls:'<p class="bl-notice">Building block only. Add an event and connect this fragment to your game logic.</p>')+
-   '<div class="bl-bar"><div class="bl-actions">'+button('copy',x.fn?'Copy body':'Copy for Unreal','bl-primary')+button('link','Copy share link')+button('download','Save .txt')+fav(x)+'</div><small>UE5.8 · Engine test pending</small></div>'+
-   '<section class="bl-board"><div class="bl-bar"><strong>'+x.count+' nodes · '+(x.fn?'Pure function body':x.target+' Event Graph')+'</strong><div class="bl-actions">'+button('minus','− Zoom')+button('fit','Fit')+button('plus','+ Zoom')+'</div></div>'+
+   '<div class="bl-bar"><div class="bl-actions">'+button('copy',x.fn?'Copy function':'Copy for Unreal','bl-primary')+button('link','Copy share link')+button('download','Save .txt')+fav(x)+'</div><small>UE5.8 · Engine test pending</small></div>'+
+   '<section class="bl-board"><div class="bl-bar"><strong>'+x.count+' nodes · '+(x.fn?'Function Entry → Return Node':x.target+' Event Graph')+'</strong><div class="bl-actions">'+button('minus','− Zoom')+button('fit','Fit')+button('plus','+ Zoom')+(x.fn?button('start','Entry')+button('end','Return'):'')+'</div></div>'+
    '<small>Scroll across the graph or choose Fit to see all nodes.</small>'+
    '<div id="bl-scroll" tabindex="0" aria-label="Scrollable Blueprint graph"><div id="bl-space"><div id="bl-graph"></div></div></div>'+
    (x.fn?'':(x.full?'':controls)+'<div class="bl-output" aria-live="polite"></div>')+'</section>'+
@@ -138,7 +139,7 @@ const BlueprintLibrary=(()=>{
     const label=p.type==='exec'?(n.cls!=='K2Node_IfThenElse'?p.out?(p.label||'Then'):'Exec':p.out?p.name==='then'?'True':'False':'Exec'):p.label||p.name;
     rows+='<div class="bl-pin '+(p.out?'out':'')+'" style="--wire:'+(colours[p.type]||'#92b8fb')+'"><span>'+esc(label)+'</span>'+(p.value!==undefined?'<b>'+esc(fmt(p.value))+'</b>':'')+'</div>';
    });
-   html+='<div class="bl-node '+(n.pure?'pure':n.cls==='K2Node_IfThenElse'?'branch':n.cls==='K2Node_Event'||n.cls==='K2Node_InputKey'?'event':'call')+'" style="left:'+x+'px;top:'+y+'px"><strong>'+esc(n.label)+'</strong>'+rows+'</div>';
+   html+='<div class="bl-node '+(n.boundary||(n.pure?'pure':n.cls==='K2Node_IfThenElse'?'branch':n.cls==='K2Node_Event'||n.cls==='K2Node_InputKey'?'event':'call'))+'" style="left:'+x+'px;top:'+y+'px"><strong>'+esc(n.label)+'</strong>'+rows+'</div>';
   }
   for(const [p,q] of g.edges){
    const mid=(p.x+q.x)/2;
@@ -151,19 +152,19 @@ const BlueprintLibrary=(()=>{
  function bindDetails(root,x,raw,copy,notice){
   const fields=[...root.querySelectorAll('[data-field]')],out=root.querySelector('.bl-output');
   const source=root.querySelector('.bl-source textarea'),scroll=root.querySelector('#bl-scroll'),space=root.querySelector('#bl-space');
-  const buttons=[...root.querySelectorAll('[data-bl="copy"],[data-bl="link"],[data-bl="download"]')];
-  let zoom=1,size,share;
+  const buttons=[...root.querySelectorAll('[data-bl="body"],[data-bl="copy"],[data-bl="link"],[data-bl="download"]')];
+  let zoom=1,size,share,values;
   function scale(z){
    zoom=Math.min(1.6,Math.max(0.055,z));root.querySelector('#bl-graph').style.transform='scale('+zoom+')';
    space.style.width=size.w*zoom+'px';space.style.height=size.h*zoom+'px';
   }
   function update(){
    try{
-    const values=fields.map(f=>f.tagName==='SELECT'?f.value==='true':f.valueAsNumber);
+    values=fields.map(f=>f.tagName==='SELECT'?f.value==='true':f.valueAsNumber);
     const graph=build(x,values);source.value=clipboard(graph);
     root.querySelector('#bl-entry').textContent=graph.entry;
     const first=!size;size=diagram(graph,root);
-    scale(first?Math.max(.78,Math.min(1,scroll.clientWidth/size.w)):zoom);
+    scale(first?(x.fn?Math.min(1,scroll.clientWidth/size.w,500/size.h):Math.max(.78,Math.min(1,scroll.clientWidth/size.w))):zoom);
     share=location.href.split('#')[0]+url(x)+'/'+values.join(',');
     out.textContent=(x.fn?x.output+' = ':x.full?'Graph flow · ':x.actor?'Action order · ':'Expected print · ')+graph.result;
     buttons.forEach(b=>b.disabled=false);
@@ -183,12 +184,17 @@ const BlueprintLibrary=(()=>{
   fields.forEach(f=>f.oninput=update);
   root.addEventListener('click',e=>{
    const a=e.target.closest('button')?.dataset.bl;
-   if(a==='copy')copy(source.value,x.fn?'Body copied. Paste inside '+x.name+' and connect its inputs and return.':'Nodes copied. Paste into the '+x.target+' Event Graph.');
+   if(a==='copy')copy(source.value,x.fn?'Function copied. Use Paste Function in My Blueprint.':'Nodes copied. Paste into the '+x.target+' Event Graph.');
+   if(a==='body'&&x.fn)copy(clipboard(build(x,values,true)),'Body copied. Paste on the function canvas and connect the entry and return pins.');
+   if(size&&x.fn&&(a==='start'||a==='end')){
+    scale(Math.min(1,scroll.clientWidth/256));scroll.scrollTop=0;
+    scroll.scrollTo({left:a==='end'?size.w:0,top:0,behavior:'instant'});
+   }
    if(a==='link')copy(share,'Share link copied with these input values.');
    if(a==='download')download(x.slug+'.txt',source.value);
    if(a==='reset')reset();
    if(a==='case'){fields.forEach((f,i)=>f.value=x.test[i]);update();out.scrollIntoView({block:'center'})}
-   if(size&&['fit','minus','plus'].includes(a))scale(a==='fit'?scroll.clientWidth/size.w:zoom*(a==='plus'?1.25:.8));
+   if(size&&['fit','minus','plus'].includes(a))scale(a==='fit'?Math.min(scroll.clientWidth/size.w,500/size.h):zoom*(a==='plus'?1.25:.8));
   });
  }
  function download(name,content){
@@ -197,7 +203,7 @@ const BlueprintLibrary=(()=>{
  }
  function sharePage(){
   return home+'<header class="page-head"><span class="eyebrow">Class exchange</span><h1>Share a student graph</h1><p>Send your own Blueprint through Teams. Nothing you enter here is uploaded or published.</p></header>'+
-   '<section class="bl-board"><h2>Make or open a submission</h2><p>In Unreal, select the nodes and press Ctrl + C. Paste below. To review a file from a classmate, choose a .json submission or .txt node export.</p>'+
+   '<section class="bl-board"><h2>Make or open a submission</h2><p>Copy a whole function or select nodes in Unreal and press Ctrl + C. Paste below. To review a file from a classmate, choose a .json submission or .txt node export.</p>'+
    '<label>Open file<input type="file" accept=".txt,.json" id="bl-file"></label>'+
    '<div class="bl-fields"><label>Graph title<input id="bl-title" maxlength="80"></label><label>Creator alias<input id="bl-author" maxlength="48"></label><label>Engine version<input id="bl-version" maxlength="20" placeholder="e.g. 5.8"></label></div>'+
    '<label>Destination, dependencies and credit<textarea maxlength="1500" id="bl-notes" placeholder="Which Blueprint? What variables, assets or plugins are needed? Credit any work you adapted."></textarea></label>'+
@@ -209,7 +215,19 @@ const BlueprintLibrary=(()=>{
   const names=['title','author','version','notes','text'];
   const el=name=>root.querySelector('#bl-'+name);
   function inspect(){
-   const text=el('text').value.trim(),nodes=[...text.matchAll(/^\s*Begin Object Class=(?:\/Script\/BlueprintGraph\.)?(K2Node_\w+)/gm)];
+   const raw=el('text').value.trim();
+   let text=raw;
+   const whole=raw.startsWith('BPGraph(')&&raw.includes('GraphType=GT_Function');
+   if(whole){
+    try{
+     const i=raw.indexOf('NodesString=');
+     text=i>0&&raw.endsWith(')')?JSON.parse(raw.slice(i+12,-1)):'';
+     if(typeof text!=='string'||!text.includes('K2Node_FunctionEntry')||!text.includes('K2Node_FunctionResult'))text='';
+     text=text.trim();
+    }catch{text=''}
+   }
+   root.querySelector('[data-bl="transfer"]').textContent=whole?'Copy function':'Copy nodes';
+   const nodes=[...text.matchAll(/^\s*Begin Object Class=(?:\/Script\/BlueprintGraph\.)?(K2Node_\w+)/gm)];
    const ok=nodes.length&&/^Begin Object Class=/.test(text)&&/End Object$/.test(text)&&
     (text.match(/^\s*Begin Object\b/gm)||[]).length===(text.match(/^\s*End Object\b/gm)||[]).length;
    el('inspect').textContent=ok?nodes.length+' Blueprint nodes detected · '+[...new Set(nodes.map(n=>n[1].slice(7)))].slice(0,10).join(', ')+' · Contents unverified.':'Paste a complete Unreal Blueprint selection to continue.';

@@ -27,7 +27,8 @@ async function test(browser,width){
     const {list,build,clipboard}=HubGraphs;
     const groups={},slugs=new Set();
     for(const item of list){
-      const g=build(item),text=clipboard(g);
+      const g=build(item),raw=clipboard(g);
+      let text=raw;
       if(!item.full&&!item.fn)groups[item.group]=(groups[item.group]||0)+1;
       slugs.add(item.slug);
       const check=ok=>{if(!ok)throw Error(item.slug)};
@@ -36,9 +37,25 @@ async function test(browser,width){
         check(g.nodes.every(n=>n.pure)&&!text.includes('PrintString'));
         check(g.returnType===(typeof item.expected==='boolean'?'b':'n'));
         check(build(item,item.test).result===String(item.expected));
-        check(item.inputs.every(x=>text.includes('NodeComment="Input '+x.label+'"')));
-        check(text.includes('NodeComment="Return '+item.output+'"'));
-        check(g.nodes.every(n=>n.pins.filter(p=>p.out&&!p.links.length).length===(n===g.nodes.at(-1)?1:0)));
+        const prefix='BPGraph(GraphName="'+item.name+'",GraphType=GT_Function,OriginalBlueprint=None,NodesString=';
+        check(raw.startsWith(prefix)&&raw.endsWith(')'));
+        text=JSON.parse(raw.slice(prefix.length,-1));
+        const first=g.nodes[0],last=g.nodes.at(-1);
+        check(first.cls==='K2Node_FunctionEntry'&&last.cls==='K2Node_FunctionResult');
+        check(text.split('Class=/Script/BlueprintGraph.K2Node_FunctionEntry ').length===2);
+        check(text.split('Class=/Script/BlueprintGraph.K2Node_FunctionResult ').length===2);
+        check(!text.includes('MakeLiteral')&&text.includes('ExtraFlags=469893120'));
+        check(text.split('CustomProperties UserDefinedPin').length===item.inputs.length+2);
+        check(first.pins[0].links[0]===last.pins[0]&&last.pins[0].type==='exec');
+        check(last.pins[1].name===item.output&&last.pins[1].links.length===1);
+        for(const [i,x] of item.inputs.entries()){
+          const pin=first.pins[i+1];
+          check(pin.name===x.label&&pin.value===x.value&&pin.out&&pin.links.length>0);
+          check(text.includes('UserDefinedPin (PinName="'+x.label+'"'));
+        }
+        check(g.nodes.every(n=>n.pins.every(p=>!p.out||p.links.length)));
+        const fallback=clipboard(build(item,undefined,true));
+        check(fallback.includes('MakeLiteral')&&!fallback.includes('BPGraph(')&&fallback.includes('NodeComment="Return '+item.output+'"'));
       }
       if(item.full){
         const roots=g.nodes.filter(n=>['K2Node_InputKey','K2Node_Event'].includes(n.cls));
@@ -138,13 +155,28 @@ async function test(browser,width){
   await action('case').click();
   assert.equal(await get('.bl-output').innerText(),'CanShoot = false');
   await action('copy').click();
+  const complete=await page.evaluate(()=>window.copied);
+  assert.ok(complete.startsWith('BPGraph(GraphName="CanFire"'));
+  assert.match(complete,/K2Node_FunctionResult/);
+  await action('end').click();
+  assert.ok(await get('#bl-scroll').evaluate(e=>e.scrollLeft>0));
+  await action('start').click();
+  assert.equal(await get('#bl-scroll').evaluate(e=>e.scrollLeft),0);
+  await get('.bl-help summary').click();
+  await action('body').click();
   assert.match(await page.evaluate(()=>window.copied),/NodeComment="Return CanShoot"/);
+  const [file]=await Promise.all([page.waitForEvent('download'),action('download').click()]);
+  assert.equal(require('node:fs').readFileSync(await file.path(),'utf8'),complete);
   await action('link').click();
   await page.goto(await page.evaluate(()=>window.copied));
   await page.reload();
   await get('.bl-signature').waitFor();
   assert.equal(await get('.bl-output').innerText(),'CanShoot = false');
-  await get('.bl-back').click();
+  await page.goto(origin+'#/snippets/share');
+  await get('#bl-text').fill(complete);
+  await action('transfer').click();
+  assert.equal(await page.evaluate(()=>window.copied),complete);
+  await page.goto(origin+'#/snippets/functions');
   await get('.bl-tabs a[href="#/snippets"]').click();
   await get('#bl-type option[value="new"]').waitFor({state:'attached'});
   await action('next').click();
@@ -218,6 +250,8 @@ async function test(browser,width){
     await fits();
     assert.ok(await action('copy').isEnabled(),slug);
     assert.equal(await get('.bl-node.event').count(),0);
+    assert.equal(await get('.bl-node.entry').count(),1);
+    assert.equal(await get('.bl-node.return').count(),1);
   }
   for(const slug of await page.evaluate(()=>HUB_MECHANICS.map(x=>x.slug))){
     await page.goto(origin+'#/snippets/hub/'+slug);
