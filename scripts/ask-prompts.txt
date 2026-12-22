@@ -1,0 +1,104 @@
+walk|How do I get my dude to go wherever I right click
+walk|topdown point n click controls
+walk|make my pawn walk to the spot I pick with RMB
+walk|diablo style click to walk
+walk|make my guy go to where my cursor is
+walk|tap the ground to walk there
+keys|overhead view wasd controls
+keys|how can i walk around using wasd
+double-jump|let me jump once more while I'm in the air
+double-jump|double jummp
+sprint|holding shift makes my guy run quicker
+crouch|duck under low ceilings
+air-dash,dash|a short burst of speed forwards
+side-step|dodge left and right
+vault-ray|hop over low walls
+grapple|grapling hock
+charge-jump|hold space for a bigger jump
+jump-pad|something on the floor that launches you upwards
+jetpack|hold a key to fly
+focus-time|slow everything down like the matrix
+line-trace-gun|hitscan weapon
+magazine-rifle|my pistol runs out of bullets and r fills it up
+magazine-rifle|gun that needs realoding
+projectile-gun|shoot a fire ball
+melee,melee-trace|punch bad guys at close range
+marksman|more dmg for head shots
+hit-recoil|push me backwards when i get hit
+range-rifle,fn-range-damage|gun does less damage the further away the target is
+med-pack,health-pickup|a first aid kit that gives me hp
+health-bar|show remaining hp as a bar
+fn-heal-over-time|regain health gradually over time
+fn-landing-damage|calc fall damage
+fn-coyote-jump|allow jumping straight after walking off a ledge
+chaser,ai-chase|bad guy runs after me
+ai-patrol|guards wander between a few spots
+flee|npc runs away from the player
+ai-perception|how can an enemy see me
+plan|monster tracks me by noise and gets scared of my torch
+plan|undead follows me hits me and gives me gold when killed
+auto-turret|stationary tower fires at me automatically
+fear-gaze|enemy only moves when im not looking
+slide-door,timeline-door|a door opens as i get near it
+keyring,locked-door|need to find a key before a gate opens
+weight-plate,pressure-plate|put a box on a switch to open the way
+shoot-door|door opens if i shoot it
+coin-gate,plan|collect five coins to unlock the exit
+flashlight|F switches my torch on and off
+shuttle,moving-platform|a platform goes back and forth
+conveyor|a belt that carries me along
+crumble,drop-away|floor falls away when i stand on it
+damage-zone,spikes|lava hurts when you stand in it
+checkpoint,checkpoint-bank,plan|respawn at the last flag i touched
+save-checkpoint,plan|remember the checkpoint after i quit
+score-lives-hud,plan|display how many points i have on screen
+countdown-timer|a timer counting down to zero
+pause-menu|escape key freezes game and brings up menu
+crosshair|dot in middle of screen for aiming
+interaction-prompt|show press E text when close to an item
+silent-hill-fog|creepy thick mist
+camera-shake|screen shakes when i get hit
+sound-feedback|play a noise when i grab a pickup
+niagara-impact|sparks when a bullet hits something
+fn-critical-hit|work out crit chance
+fn-armour-damage|calculate damage after armor
+fn-shop-total|what does buying 4 things cost
+fn-hold-progress|progress percent while holding a button
+K2Node_IfThenElse|what does branch do
+ApplyDamage|explain apply damge
+navmesh|whats a nav mesh
+?|how do i do stuff
+counter|a fridge explodes after three apples go in it
+?|online trading card game matchmaking
+?|procedural galaxy planets
+?|my underwater symphony orchestra
+walk|Isometric RPG where I click a location and the hero walks over there
+magazine-rifle|six shooter runs out of ammo then I hit R to reload
+line-trace-gun|basic hitscan rifle
+projectile-gun|how do i fire a projectile from a wand
+double-jump|can i give my hero a second jump
+jump-pad|a trampoline to bounce off
+focus-time|enter slow motion when I aim
+navmesh|explain navmesh
+K2Node_IfThenElse|how does a branch work
+med-pack,health-pickup|I want to grab a health potion
+sprint|go faster whilst shift is held
+jetpack|a jet pack to let me fly
+flee|make a monster retreat when it sees me
+auto-turret|a turret that shoots automatically
+camera-shake|an earthquake effect that shakes the camera
+crosshair|make a reticle
+health-bar|a bar showing hit points
+pressure-plate,weight-plate|trigger a switch using the weight of a crate
+grapple|a hook that pulls me to a wall
+magnet|a magnet to collect nearby items
+checkpoint,checkpoint-bank,plan|bring me back at my last checkpoint
+plan|door with a key that slides to the side
+pause-menu|game pauses with a menu on escape
+fn-critical-hit|compute a critical hit roll
+fn-armour-damage|armour damage mitigation formula
+fn-coyote-jump|jump a fraction of a second after leaving a ledge
+fn-heal-over-time|health that slowly regenerates
+fn-landing-damage|lose hp if I fall from high up
+silent-hill-fog|fog like Silent Hill
+damage-zone|an acid pool that damages the player

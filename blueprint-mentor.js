@@ -190,7 +190,7 @@ const BlueprintMentor=(()=>{
   const other=/\b(camera pan|pan camera|moving platform|move objects?|interact\w*|open|inventory|drag|zoom|rotate|rotation|spawn|teleport|pickup|menu)\b/.test(q);
   const clickMove=mouse&&(path||walk&&!fire||target&&!fire&&overhead);
   const multi=/\b(rts|squad|units|select\w* units?|multiple characters)\b/.test(q);
-  if(!multi&&!overhead&&!clickMove&&!point&&!(mouse&&fire&&/\b(cursor|towards? (?:the )?mouse)\b/.test(q)))return;
+  if(!multi&&!overhead&&!keys&&!clickMove&&!point&&!(mouse&&fire&&/\b(cursor|towards? (?:the )?mouse)\b/.test(q)))return;
   if(other&&!path)return;
   if(/\b(enem\w*|zombies?|monsters?)\b/.test(q)&&!path&&!keys&&!fire)return;
   if(multi&&mouse)return {mode:'units',title:'Click to command selected units',summary:'Use the Top Down Strategy variant for a working multi-unit example. For a custom build, keep selection and movement separate.',parts:[

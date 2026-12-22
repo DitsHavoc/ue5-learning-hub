@@ -1,6 +1,6 @@
 // Build plans use local catalogue records. Model text is never used as clipboard code.
 const BlueprintAsk=(()=>{
- const examples=['A gun that needs reloading','A door that needs a key','An enemy that chases me','A health bar','A zombie that follows me, attacks me and drops coins when it dies','What does Apply Damage do?','Top down character movement point and click'];
+ const examples=['A gun that needs reloading','A door that needs a key','An enemy that chases me','A health bar','A zombie that follows me, attacks me and drops coins when it dies','What does Apply Damage do?','Top down character movement point and click','A fridge explodes after I put three apples inside'];
  const aliases={
   'magazine-rifle':'reload reloading magazine ammo bullets weapon gun rifle','line-trace-gun':'gun shoot shooting hitscan raycast weapon line trace rifle',
   'projectile-gun':'bullet projectile fireball rocket launcher','damage-target':'damageable target destructible enemy health kill dummy',
@@ -36,26 +36,33 @@ const BlueprintAsk=(()=>{
  function catalogue(){
   return records??=[
    ...HubGraphs.list.filter(x=>x.full||x.fn).map(x=>({x,id:x.slug,kind:x.fn?'Function':'Mechanic',href:'#/snippets/hub/'+x.slug})),
-   ...window.UE5_TUTORIAL_DATA.tutorials.filter(x=>!x.hidden&&!x.designModule&&x.steps?.length).map(x=>({x,id:x.id,kind:'Tutorial',href:'#/tutorial/'+x.id}))
+   ...window.UE5_TUTORIAL_DATA.tutorials.filter(x=>!x.hidden&&!x.studioProject&&x.steps?.length&&x.steps.every(s=>s.title&&s.do)).map(x=>({x,id:x.id,kind:'Tutorial',href:'#/tutorial/'+x.id}))
   ].map(r=>({...r,title:new Set(words(r.x.title+' '+r.id)),tags:new Set(words(aliases[r.id]||'')),body:new Set(words(r.x.summary||r.x.description))}));
  }
  function search(question){
+  const similarity=BlueprintLanguage.rank(question,catalogue(),words);
   const q=[...new Set(words(question))],phrase=q.join(' ');
   const wantsFn=/\b(function|calculate|formula|calculation)\b/.test(phrase);
   const priority=intents.filter(([re])=>re.test(phrase)).map(([,id])=>id);
-  if(/\b(press e|interact)\b/.test(phrase)&&!/\bkey\b/.test(phrase))priority.unshift('line-trace-interact');
+  if(/\b(press e|interact)\b/.test(phrase)&&!/\bkey\b/.test(phrase))priority.unshift(/\b(text|hint|popup|prompt|display|screen)\b/.test(phrase)?'interaction-prompt':'line-trace-interact');
+  if(/\b(gun|rifle|weapon)\b/.test(phrase)&&!priority.length){
+   if(/\b(round|ammo|magazine|clip)\b/.test(phrase))priority.push('magazine-rifle');
+   else if(q.every(w=>/^(gun|rifle|weapon|damage|range|cm|m|does|deal|deals|\d+)$/.test(w)))priority.push('line-trace-gun');
+  }
   if(/\b(without|infinite|unlimited|no) (reload|ammo)\b/.test(phrase))priority.unshift('line-trace-gun');
   return catalogue().map(r=>{
+   const fit=similarity.get(r);
    const matched=q.filter(w=>r.title.has(w)||r.tags.has(w));
    if(!priority.includes(r.id)){
-    if(!matched.length)return null;
-    if(matched.every(w=>['point','down','top','click','left','right','movement','button','mouse'].includes(w))&&matched.length<q.length)return null;
+    if(!matched.length&&fit<.26)return null;
+    if(q.length>=3&&matched.length===1&&fit<.15&&!q.some(w=>r.body.has(w)&&!matched.includes(w)))return null;
+    if(fit<.26&&matched.every(w=>['point','down','top','click','left','right','movement','button','mouse'].includes(w))&&matched.length<q.length)return null;
     if(r.id==='marksman'&&!/weak point|headshot|marksman|precision|head shot/.test(phrase))return null;
    }
-   const score=q.reduce((n,w)=>n+(r.title.has(w)?6:r.tags.has(w)?4:r.body.has(w)?1:0),0)
-    +(priority.includes(r.id)?50-priority.indexOf(r.id)*19:0)
+   const score=fit*52+q.reduce((n,w)=>n+(r.title.has(w)?6:r.tags.has(w)?4:r.body.has(w)?1:0),0)
+    +(priority.includes(r.id)?55-priority.indexOf(r.id)*23:0)
     +(r.x.fn?(wantsFn?14:-4):r.x.full?2:0);
-   return {...r,score,matched};
+   return {...r,score,matched,fit};
   }).filter(r=>r&&r.score>=4).sort((a,b)=>b.score-a.score);
  }
  const rifle=r=>['line-trace-gun','magazine-rifle'].includes(r?.id)&&r.x.full;
@@ -234,7 +241,17 @@ const BlueprintAsk=(()=>{
   el('form').onsubmit=e=>{
    e.preventDefault();clear();question=q.value.trim();
    if(!question){q.focus();return}
-   movement=BlueprintMentor.movement(question);
+   const parsed=BlueprintLanguage.normalise(question);
+   const counter=BlueprintLanguage.counted(question);
+   if(counter){
+    steps=counter.steps;
+    result.innerHTML='<section class="bl-board bm-plan"><span class="eyebrow">Suggested logic · Manual setup</span><h2>'+esc(counter.title)+'</h2><p>This assumes a single-player game and counts each accepted item once. Test in Unreal.</p><button class="bl-btn" id="bm-copy">Copy plan</button><ol>'+steps.map(s=>'<li><h3>'+esc(s.title)+'</h3><p>'+esc(s.how)+'</p><p><b>Check</b> · '+esc(s.test)+'</p></li>').join('')+'</ol></section>';
+    result.querySelector('#bm-copy').onclick=()=>copy(result.innerText.replace('Copy plan',''),'Plan copied.');
+    ai();result.focus();result.scrollIntoView({block:'start'});
+    if(e.submitter===el('generate')&&!el('ai').hidden){el('follow').requestSubmit();el('ai').scrollIntoView({block:'start'})}
+    return;
+   }
+   movement=BlueprintMentor.movement(parsed);
    if(movement){
     result.innerHTML=BlueprintMentor.controls(movement,esc);
     if(movement.parts){
@@ -245,9 +262,21 @@ const BlueprintAsk=(()=>{
     if(e.submitter===el('generate')&&!el('ai').hidden&&!movement.clarify){el('follow').requestSubmit();el('ai').scrollIntoView({block:'start'})}
     return;
    }
-   reference=BlueprintMentor.find(question);
-   steps=reference?[]:BlueprintMentor.compose(question);
-   choices=reference?[]:search(question).slice(0,4);
+   reference=BlueprintMentor.find(parsed);
+   steps=reference?[]:BlueprintMentor.compose(parsed);
+   choices=reference?[]:search(parsed).slice(0,4);
+   if(!reference&&!steps.length&&e.submitter!==el('generate')){
+    const clarify=BlueprintLanguage.clarify(parsed,choices);
+    if(clarify){
+     result.innerHTML='<section class="bl-board"><h2>'+esc(clarify.title)+'</h2><div id="ba-pick" class="bl-actions"></div><p>Or change the question above. Include what triggers the action and what should happen.</p></section>';
+     for(const option of clarify.options){
+      const button=document.createElement('button');button.className='bl-btn';button.textContent=option.label;
+      button.onclick=()=>{if(option.query){q.value=option.query;el('form').requestSubmit()}else display(choices.indexOf(option.record))};
+      el('pick').append(button);
+     }
+     result.focus();return;
+    }
+   }
    if(steps.length)choices=choices.filter(c=>c.x.full&&['line-trace-gun','magazine-rifle','damage-target','player-vitals'].includes(c.id)&&steps.some(s=>s.guide===c.x.guide));
    if(!steps.length&&rifle(choices[0])){
     const tuned=tune(choices[0],question);

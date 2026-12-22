@@ -1,3 +1,9 @@
+## v5.8.0 · Ask Copilot prompt recognition
+
+- Added local paraphrase ranking, targeted spelling correction and clarification choices. Build outcomes, input phrases and named concepts can lead to existing mechanics, functions, Quick Tutorials or manual plans.
+- Added plans for counting items before opening a door, triggering an explosion or finishing a level. Items are tracked individually. Check the item count before testing the final outcome.
+- Desktop and mobile tests include 104 tuned prompt fixtures and checks for clarification buttons and custom plan copying. The optional model is unchanged. No real model or Unreal execution was tested.
+
 ## v5.7.0 · Ask Copilot movement requests
 
 - Fixed a false match between point-and-click movement and the Precision weak point weapon graph. The planner now separates camera, action and controls, asks for missing controls and supplies manual steps before references.
