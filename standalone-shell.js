@@ -19,7 +19,7 @@
     ]],
     ['More &amp; reference', [
       ['news','News &amp; Industry','index.html#/news'],['resources','Resource Library','index.html#/resources'],
-      ['snippets','Epic Paste Assists','index.html#/snippets'],['glossary','Glossary','index.html#/glossary'],
+      ['snippets','Blueprint Library','index.html#/snippets'],['glossary','Glossary','index.html#/glossary'],
       ['keyboard','UE5 Cheat Sheet','cheatsheet.html'],['checks','Blueprint Checks','blueprint-checks.html']
     ]],
     ['Study tools', [['learn','Building Blocks','index.html#/blocks'],['projects','Challenge Board','index.html#/challenges']]]

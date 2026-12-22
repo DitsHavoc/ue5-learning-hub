@@ -1,8 +1,14 @@
-# UE5 Learning Hub · v4.4.0
+# UE5 Learning Hub · v4.5.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
 The site is static. Serve this folder as the web root. The release keeps the existing lesson and completion keys. The shared interface loads `studio.css` after `learner.css`. Saved pages and the seven most recent links are local to this browser. Resetting local progress also clears those links. See [sample image credits](assets/samples/README.md).
+
+### Blueprint Library
+
+Open `#/snippets` to search 130 original examples and 39 Epic references. Edit inputs in the browser and use Copy for Unreal. For a first UE5.8 smoke test, open `#/snippets/hub/death-check`, paste into a test Actor Event Graph, connect BeginPlay to Branch, compile, place the actor and play. Expect Dead at 0 and Still alive with a positive value. Repeat with a numeric calculation, a Character launch and an Actor delay before using in class. Browser checks cannot verify Unreal import or compilation.
+
+Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
 
 ### Checks before release
 
@@ -14,6 +20,7 @@ node scripts/test-content-placement.cjs
 node scripts/test-studio.cjs
 node scripts/test-walkthrough.cjs
 node scripts/test-practice.cjs
+node scripts/test-blueprint-library.cjs
 node scripts/test-learner-flow.cjs
 node scripts/test-path-navigation.cjs
 node scripts/test-mini-projects.cjs

@@ -1,3 +1,10 @@
+## v4.5.0 · Blueprint Library · 22 December 2026
+
+- Expanded the existing Paste Assists route into a searchable library with 130 original examples in eight categories. All 39 Epic references retain their individual routes and links to the original snippets.
+- Added node previews, editable inputs, expected results, setup notes, local favourites, share links and Unreal clipboard or text export. Calculations and branches print sample results. Action graphs use the specified Actor or Character.
+- Added offline JSON exchange for teacher review through Teams. No automatic publishing or third-party graph imports into the catalogue.
+- The catalogue lives in `data/blueprint-library.js`. The preview and serialiser share the graph built by `blueprint-graphs.js`. Desktop and mobile tests cover graph structure, links, search, edits, clipboard and file exchange. UE5.8 import, compile and play checks remain pending.
+
 ## v4.4.0 · Predict, repair and apply · 22 December 2026
 
 - Added optional challenges inside the 20 core Unreal lessons and Hold-to-Sprint. Use Try a challenge from a lesson or open a link such as `#/lesson/branches/practice`. The existing lesson or tutorial owns the activity and its prerequisites. No course completion or guided checklist credit is awarded for browser practice.

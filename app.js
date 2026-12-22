@@ -1012,14 +1012,6 @@ function lessonApplications(l){
   return `<section class="content-card lesson-applications" id="lesson-applications"><span class="eyebrow">PRACTICAL APPLICATION${xs.length===1?'':'S'}</span><h2>Use the idea in a real mechanic</h2><p class="muted">These builds apply the lesson in a practical outcome. Use the explanation above when you get stuck, then focus on making, testing and improving the result.</p><div class="lesson-application-grid">${xs.map(t=>`<a href="#/tutorial/${t.id}"><span>${t.icon||'🛠'}</span><div><strong>${esc(t.title)}</strong><small>${esc(t.duration)} • ${esc(t.summary)}</small></div><b>Build it →</b></a>`).join('')}</div></section>`;
 }
 
-function snippetBankPage(){
-  const sourcePages=new Set(SNIPPETS.snippets.map(x=>x.sourceUrl)).size;
-  return `<div class="page-head snippet-bank-head"><div class="breadcrumb"><a href="#/">Home</a> / <a href="#/programming">Unreal Learning</a> / Epic Paste Assists</div><span class="eyebrow">${SNIPPETS.snippets.length} PASTE ASSISTS • ${sourcePages} OFFICIAL EPIC PAGES</span><h1>⚡ Epic Paste Assists</h1><p class="muted">Search for a Blueprint example or open one from a lesson. Copy the nodes from the linked Epic page, paste them into your graph and reconnect the pins listed in the guide. Follow the white wires to see what runs first.</p></div>
-  <section class="snippet-policy"><div><span class="deep-label">COPY FROM EPIC • LEARN IN THE HUB</span><h2>${esc(SNIPPETS.policy.title)}</h2><p>${esc(SNIPPETS.policy.body)}</p><small>${esc(SNIPPETS.policy.versions)}</small></div><div class="snippet-policy-steps"><span><b>1</b> Open Epic</span><span><b>2</b> Copy Full Snippet</span><span><b>3</b> Paste in the named graph</span><span><b>4</b> Reconnect + test</span></div></section>
-  <section class="snippet-bank-tools"><div class="tutorial-search-box"><span>⌕</span><input id="snippetSearch" type="search" enterkeyhint="search" placeholder="Try: door, enemy, HUD, spawn, animation, stamina…"></div><div class="tutorial-filter-row"><button class="tutorial-filter active" data-snippet-filter="all">All</button>${SNIPPETS.categories.map(c=>`<button class="tutorial-filter" data-snippet-filter="${esc(c.id)}">${c.icon} ${esc(c.title)}</button>`).join('')}</div><div class="tutorial-library-count"><strong id="snippetResultCount">${SNIPPETS.snippets.length}</strong><span>paste assists</span></div></section>
-  <section class="section"><div class="section-head"><div><h2>Pasteable systems worth stealing time from</h2><p>These cards describe what Epic provides, where it belongs and what still needs reconnecting. The raw snippet stays on Epic.</p></div></div><div class="snippet-bank-grid" id="snippetGrid">${SNIPPETS.snippets.map(x=>snippetCard(x)).join('')}</div><div class="empty" id="snippetSearchEmpty" hidden><h2>No paste assists match that search.</h2><p>Try a broader mechanic, node, system or category.</p></div></section>
-  <section class="content-card snippet-learning-rule"><span class="eyebrow">IMPORTANT</span><h2>Paste it, then prove you understand it.</h2><p>A pasted graph is a starting point, not evidence of learning. Run it, identify the event/data flow, change at least one value or behaviour, and be able to explain why the mechanic still works.</p></section>`;
-}
 function chapterBuild(pathId){return TOOLS.chapterBuilds.find(x=>x.path===pathId)}
 function tutorialDone(id){return state.tutorialCompleted.includes(id)}
 function chapterBuildDone(pathId){return state.chapterBuildCompleted.includes(pathId)}
@@ -2078,7 +2070,7 @@ function buildHubPage(){
     <div class="ux-route-grid ux-build-grid lh-pair">
       ${uxRouteCard({href:'#/tutorials',icon:'🛠',kicker:'FASTEST ROUTE',title:'Quick Tutorials',text:'Find a guide for the feature you need, from doors and checkpoints to fog and lighting.',meta:[`${(TOOLS.families||[]).length} recipe families`,`${TOOLS.tutorials.filter(t=>!t.libraryHidden).length} builds`],cta:'Find a tutorial →',tone:'build'})}
       ${uxRouteCard({href:'#/mini-projects',icon:'◉',kicker:'PROJECT-LED PRACTICE',title:'Mini-Projects',text:'Follow four full builds — Balloon Popper, Loops & Spawning, Bowling and Clicker — with staged walkthroughs and local progress.',meta:['4 projects','16 guided stages'],cta:'Choose a mini-project →',tone:'build'})}
-    </div><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
+    </div><section class="ux-hub-secondary"><div><span class="eyebrow">COPY AND TEST</span><h2>Blueprint Library</h2><p>Preview a graph, change its inputs or share a class submission.</p></div><a class="button primary" href="#/snippets">Browse Blueprints →</a></section><h2>Apply what you know</h2><div class="ux-route-grid lh-pair">
       ${uxRouteCard({href:'#/unreal-designer',icon:'⚙',kicker:'THEORY → ENGINE',title:'Unreal Designer',text:'Turn design ideas into playable Unreal work with focused engine tasks, testing and evidence.',meta:[`${UNREAL_DESIGNER.tracks.length} live tracks`,'Build → test → prove'],cta:'Apply design in Unreal →',tone:'design'})}
       ${uxRouteCard({href:'#/challenges',icon:'🔥',kicker:'INDEPENDENT PRACTICE',title:'Challenge Board',text:'Combine familiar tools to solve a new problem on your own.',meta:['Unreal • design • 3D','Practice, not first explanation'],cta:'Take a challenge →',tone:'challenge'})}
       ${uxRouteCard({href:'#/level4',icon:'◆',kicker:'BIGGER OUTCOME',title:'Level 4 Specialist Projects',text:'Choose one substantial specialist task and work through a staged production route toward portfolio evidence.',meta:['Art • audio • cinematic • code','Choose one'],cta:'Choose specialist project →',tone:'level4'})}
@@ -2413,7 +2405,7 @@ function studyHubPage(){
       ${uxRouteCard({href:'cheatsheet.html',icon:'⚡',kicker:'QUICK REFERENCE',title:'UE5 Cheat Sheet',text:'Shortcuts, Blueprint reminders, debugging and common Unreal reference without opening a full lesson.',meta:['Reference only','Fast lookup'],cta:'Open Cheat Sheet →',tone:'reference'})}
       ${uxRouteCard({href:'#/glossary',icon:'?',kicker:'WORDS + DEFINITIONS',title:'Glossary',text:'Look up Unreal, game design and 3D terminology when a word is blocking the rest of the task.',meta:['Unreal • design • 3D','Searchable'],cta:'Open Glossary →',tone:'reference'})}
     </div>
-    <section class="ux-hub-secondary subtle"><div><span class="eyebrow">NEED AN OFFICIAL EPIC GRAPH ASSIST?</span><h2>Epic Paste Assists</h2><p>Use these as a reference after you understand the system, not as a substitute for learning it.</p></div><a class="button ghost" href="#/snippets">Search Paste Assists →</a></section>
+    <section class="ux-hub-secondary subtle"><div><span class="eyebrow">COPY AND TEST</span><h2>Blueprint Library</h2><p>Explore editable Blueprint examples or find the original Epic clipboard snippets.</p></div><a class="button ghost" href="#/snippets">Search the library →</a></section>
   </div>`;
 }
 const PLACE_KEY='ue5hub:v345:personal-work';
@@ -2890,7 +2882,7 @@ function programmingPage(){
     <a href="#/blocks"><strong>🧱 Building Blocks</strong><span>${coreDone}/${coreBlocks.length} core learned • explain one Unreal term</span></a>
     <a href="#/tutorials"><strong>🛠 Quick Tutorials</strong><span>Find a concrete mechanic or result</span></a>
     <a href="#/challenges"><strong>🔥 Challenges</strong><span>Practise without every step handed to you</span></a>
-    <a href="#/snippets"><strong>⚡ Epic Paste Assists</strong><span>Reference after you understand the system</span></a>
+    <a href="#/snippets"><strong>⚡ Blueprint Library</strong><span>Reference after you understand the system</span></a>
 
   </div></details>
 
@@ -4512,7 +4504,7 @@ function route(options={}){
   else if(parts[0]==='design'){app.innerHTML=designPage();activate('design')}
   else if(parts[0]==='resources'){app.innerHTML=resourceLibraryPage();activate('resources')}
   else if(parts[0]==='tutorials'){app.innerHTML=tutorialLibrary();activate('tutorials')}
-  else if(parts[0]==='snippets'){app.innerHTML=snippetBankPage();activate('snippets')}
+  else if(parts[0]==='snippets'){app.innerHTML=BlueprintLibrary.render(parts,SNIPPETS,snippetCard);activate('snippets')}
   else if(parts[0]==='tutorial-family'&&parts[1]){
     const family=tutorialFamily(parts[1]);
     if(family&&familyTutorials(family).length===1){
@@ -4540,6 +4532,7 @@ function route(options={}){
   updateMenu(false);
   prepareLearnerView(app,parts,currentHash);
   Studio.refresh(app,parts,currentHash);
+  if(parts[0]==='snippets')BlueprintLibrary.bind(parts,SNIPPETS,snippetSearchText);
   Practice.mount(app,parts);
 
   
@@ -4626,19 +4619,6 @@ function bindTutorialLibrary(){
   $$('[data-tutorial-filter]').forEach(btn=>btn.addEventListener('click',()=>{$$('[data-tutorial-filter]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');category=btn.dataset.tutorialFilter||'all';apply();}));
   if(stored){$$('[data-tutorial-filter]').forEach(x=>x.classList.toggle('active',x.dataset.tutorialFilter===category));apply()}
 }
-function bindSnippetBank(){
-  const search=$('#snippetSearch');if(!search)return;
-  let category='all';
-  const grid=$('#snippetGrid'),cards=()=>grid?$$('[data-snippet-card]',grid):[];
-  const apply=()=>{
-    const q=search.value.toLowerCase().trim(),tokens=q.split(/\s+/).filter(Boolean);let visible=0;
-    cards().forEach(card=>{const hay=card.dataset.search||'',okText=!tokens.length||tokens.every(t=>hay.includes(t)),okCat=category==='all'||card.dataset.category===category;card.style.display=okText&&okCat?'':'none';if(okText&&okCat)visible++;});
-    const out=$('#snippetResultCount');if(out)out.textContent=visible;
-    const empty=$('#snippetSearchEmpty');if(empty)empty.hidden=visible!==0;
-  };
-  bindEmbeddedSearchInput(search,apply,()=>firstVisible('[data-snippet-card]',grid)?.scrollIntoView({block:'center',behavior:'smooth'}));
-  $$('[data-snippet-filter]').forEach(btn=>btn.addEventListener('click',()=>{$$('[data-snippet-filter]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');category=btn.dataset.snippetFilter||'all';apply();}));
-}
 function bindNewsPage(){
   const search=$('#newsSearch');if(!search)return;
   newsCategory='all';newsSearch='';
@@ -4680,7 +4660,7 @@ function bindPageInputs(){
   bindStudyBoard('homeworkSearch','data-homework-filter','homeworkSearchEmpty');
   bindRevisionBuilder();
   bindTutorialLibrary();
-  bindSnippetBank();
+
   bindNewsPage();
 }
 async function copyHomework(id){
@@ -5888,6 +5868,8 @@ function buildGlobalSearchIndex(){
   (BLOCKS.blocks||[]).forEach(b=>add({
     title:b.title,meta:`${BLOCKS.tiers?.[b.tier]?.title||'UE5'} Building Block • ${b.minutes||''} min`,href:`#/block/${b.id}`,icon:'🧱',kind:'block',data:deepSearchText(b)
   }));
+  BlueprintLibrary.items.forEach(x=>add({title:x.title,meta:'Blueprint Library · '+x.kind,href:BlueprintLibrary.url(x),icon:'⌘',kind:'snippet',data:x.search+' Blueprint Library'}));
+  add({title:'Share a student graph',meta:'Blueprint Library',href:'#/snippets/share',icon:'⌘',kind:'snippet',data:'Unreal copy paste Teams submission'});
   (SNIPPETS.snippets||[]).forEach(x=>{const l=lesson((x.relatedLessons||[])[0]);add({
     title:x.title,meta:`Official Epic paste assist • ${l?`inside ${l.title}`:`UE ${x.sourceVersion||'5'}`}`,href:'#/snippets/'+encodeURIComponent(x.title),icon:'⚡',kind:'snippet',data:deepSearchText(x)
   })});
@@ -5899,7 +5881,7 @@ function buildGlobalSearchIndex(){
     ['Guided Paths','Optional outcome-based routes through Theory, Unreal, Designer Studio and 3D without locking the rest of the Hub','#/pathways','↠'],
     ['Unreal Learning','Core lessons, learning paths and practical Unreal Engine progression','#/programming','◇'],
     ['Unreal C++ Programmer Path','Standalone Level 4 C++ route: fresh L4CppTraining project, Visual Studio setup, native gameplay classes, functions, inventory and components','#/cpp-path','C++'],
-    ['Epic Paste Assists','Official Epic paste assists and reusable Blueprint graph helpers','#/snippets','⚡'],
+    ['Blueprint Library','Official Epic paste assists and reusable Blueprint graph helpers','#/snippets','⚡'],
     ['Quick Tutorials','Recipe families and practical UE5 build outcomes','#/tutorials','🛠'],
     ['Game Design Theory','Core loops, MDA, agency, choices, balance, pacing, accessibility, prototyping, playtesting and adaptation','#/theory','◈'],
     ['Industry & Careers','Level 4 games industry roles, hard and soft skills, career evidence, vacancies and portfolio planning','#/industry-careers','◎'],
@@ -5942,7 +5924,7 @@ function setupSearch(){
     door:['#/tutorial-family/keys-locked-doors','#/tutorial/timeline-door','#/tutorial/locked-door'],
     sprint:['#/tutorial/sprint'],github:['#/tutorial/github-unreal-team-workflow'],
     'level 4':['#/level4'],'escape room':[escape],arrays:[escape,'#/tutorial/bp-lab-array-foreach'],
-    'blueprint checks':['blueprint-checks.html'],'mini projects':['#/mini-projects'],
+    'blueprint library':['#/snippets'],'epic paste assists':['#/snippets'],'blueprint checks':['blueprint-checks.html'],'mini projects':['#/mini-projects'],
     'balloon popper':['#/mini-projects/balloon-popper'],'cheat sheet':['cheatsheet.html'],homework:['#/homework'],
     fog:['#/tutorial/silent-hill-fog'],'trigger box':['#/lesson/collision'],'save game':['#/lesson/savegame'],
     lighting:['#/unreal-designer/lighting','#/design/lighting'],'c++':['#/cpp-path'],collision:['#/lesson/collision'],
@@ -6002,7 +5984,7 @@ document.addEventListener('keydown',e=>{
 });
 $('#resetProgress').addEventListener('click',()=>{
   if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes, saved pages, recent pages and your resume link on this browser? This cannot be undone.'))return;
-  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,Walkthrough.key,Practice.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
+  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,Walkthrough.key,Practice.key,BlueprintLibrary.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
   history.replaceState({},'','#/');
   location.reload();
 });

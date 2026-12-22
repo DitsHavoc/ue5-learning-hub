@@ -1,0 +1,226 @@
+// The library lives at the established snippets route. No uploads or third-party embeds.
+const BlueprintLibrary=(()=>{
+ const {build,clipboard,list,fmt}=HubGraphs;
+ const key='ue5hub:blueprint-shelf:v1',base='#/snippets',url=x=>base+'/hub/'+x.slug;
+ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const button=(action,text,extra='')=>'<button type="button" class="bl-btn '+extra+'" data-bl="'+action+'">'+text+'</button>';
+ const home='<a class="bl-back" href="#/snippets">← Blueprint Library</a>';
+ const groups=[...new Set(list.map(x=>x.group))];
+ const items=list.map(x=>{
+  const g=build(x);
+  return {...x,count:g.nodes.length,level:g.nodes.length>5?'Intermediate':'Beginner',search:[x.group,x.title,x.description,x.kind,x.target,x.yes,x.no,...x.inputs.map(f=>f.label),...g.nodes.map(n=>n.label)].join(' ')};
+ });
+ function saved(){try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a:[]}catch{return []}}
+ const filter={q:'',type:'',group:'',source:'',page:0};
+ const opts=xs=>xs.map(x=>'<option>'+esc(x)+'</option>').join('');
+ function catalogue(count){
+  return '<header class="page-head"><span class="eyebrow">Build · Reusable graphs</span><h1>Blueprint Library</h1><p>'+list.length+' editable Hub examples and '+count+' official Epic references. Open a graph, change the inputs and copy it into Unreal.</p></header>'+
+   '<div class="bl-tools"><label>Search the library<input type="search" id="snippetSearch" placeholder="Try door, sprint, health or delay"></label>'+
+   '<label>Category<select id="bl-group"><option value="">All categories</option>'+opts(groups)+'</select></label>'+
+   '<label>Show<select id="bl-type"><option value="">All examples</option>'+opts(['Action','Calculation','Branch','Epic reference','Favourites'])+'</select></label>'+
+   button('clear','Clear filters')+'</div>'+
+   '<div class="bl-bar"><strong id="bl-count" role="status"></strong><a href="#/snippets/share">Share a student graph ↗</a></div>'+
+   '<p class="bl-notice">Hub exports target UE5.8 and still need an in-engine check. Epic references link to the original clipboard text.</p>'+
+   '<div id="bl-results"></div><div class="bl-bar" id="bl-pages"></div>';
+ }
+ const graphLink=x=>x.slug?url(x):base+'/'+encodeURIComponent(x.title);
+ const fav=x=>'<button type="button" class="bl-star" data-save="'+esc(graphLink(x))+'" aria-label="Favourite '+esc(x.title)+'" aria-pressed="'+saved().includes(graphLink(x))+'">'+(saved().includes(graphLink(x))?'★':'☆')+'</button>';
+ function card(x){
+  return '<article class="bl-item">'+fav(x)+'<a href="'+esc(graphLink(x))+'"><span class="bl-badge bl-'+(x.slug?x.kind:'epic')+'">'+esc(x.kind)+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(x.description)+'</p><small>'+esc(x.slug?x.count+' nodes · '+x.target+' · '+x.level:'Epic Games · UE '+x.sourceVersion)+'</small><strong>'+esc(x.group)+' →</strong></a></article>';
+ }
+ function render(parts,epic,epicCard){
+  const [_,section,id]=parts;
+  let html;
+  if(!section)html=catalogue(epic.snippets.length);
+  else if(section==='share')html=sharePage();
+  else if(section==='hub'){
+   const x=items.find(t=>t.slug===id);
+   if(x)html=details(x);
+  }else{
+   let title;try{title=decodeURIComponent(section)}catch{}
+   const x=epic.snippets.find(t=>t.title===title);
+   if(x)html=home+'<header class="page-head"><span class="eyebrow">Official Epic reference</span><h1>'+esc(x.title)+'</h1><p>Open the original page and choose Copy Full Snippet. Check the destination graph and reconnect any project references.</p></header>'+epicCard(x)+'<p class="bl-notice">'+esc(epic.policy.versions)+'</p>';
+  }
+  return '<div id="bl">'+(html||home+'<h1>Graph unavailable</h1><p>Check the shared link or search the library.</p>')+'<p id="bl-msg" role="status"></p><textarea id="bl-manual" hidden readonly aria-label="Select and copy manually"></textarea></div>';
+ }
+ function bindCatalogue(root,epic,searchText){
+  const q=root.querySelector('#snippetSearch'),group=root.querySelector('#bl-group'),type=root.querySelector('#bl-type');
+  const cats={interaction:2,ui:4,world:5,combat:1,ai:3,flow:6,animation:0};
+  const refs=epic.snippets.map(x=>({...x,kind:'Epic reference',description:x.what,group:groups[cats[x.category]??7],search:searchText(x)+' Epic Games'}));
+  // Show a sample of every category before the rest of the catalogue.
+  const featured=['directional-dash','death-check','swing-door-and-return','patrol-arrival','health-bar-fraction','collect-and-respawn'];
+  for(const group of groups)if(!items.some(x=>x.group===group&&featured.includes(x.slug)))featured.push(items.find(x=>x.group===group).slug);
+  const all=[...featured.map(id=>items.find(x=>x.slug===id)),...refs.slice(0,2),...items.filter(x=>!featured.includes(x.slug)),...refs.slice(2)];
+  function apply(scroll=false){
+   const tokens=filter.q.trim().toLowerCase().split(/\s+/),stars=saved();
+   const results=all.filter(x=>(!filter.type||(filter.type==='Favourites'?stars.includes(graphLink(x)):filter.type===x.kind))&&(!filter.group||filter.group===x.group)&&tokens.every(t=>(x.search+' '+x.group).toLowerCase().includes(t)));
+   const pages=Math.ceil(results.length/12);
+   filter.page=Math.max(0,Math.min(filter.page,pages-1));
+   const start=filter.page*12;
+   root.querySelector('#bl-results').innerHTML=results.length?results.slice(start,start+12).map(card).join(''):'<p>No matching examples. Try clearing the filters.</p>';
+   root.querySelector('#bl-count').textContent=results.length?'Showing '+(start+1)+'–'+Math.min(start+12,results.length)+' of '+results.length:'0 examples';
+   root.querySelector('#bl-pages').innerHTML=pages>1?(filter.page?button('prev','← Previous'):'<span></span>')+'<span>Page '+(filter.page+1)+' of '+pages+'</span>'+(filter.page+1<pages?button('next','Next →'):'<span></span>'):'';
+   if(scroll){q.focus({preventScroll:true});q.scrollIntoView({behavior:'instant',block:'center'})}
+  }
+  const sync=()=>{q.value=filter.q;group.value=filter.group;type.value=filter.type;apply()};
+  q.oninput=group.onchange=type.onchange=()=>{Object.assign(filter,{q:q.value,group:group.value,type:type.value,page:0});apply()};
+  root.addEventListener('click',e=>{
+   const a=e.target.closest('button')?.dataset.bl;
+   if(a==='prev'||a==='next'){filter.page+=a==='prev'?-1:1;apply(true)}
+   if(a==='clear'){Object.assign(filter,{q:'',group:'',type:'',page:0});sync();q.focus()}
+   if(e.target.closest('[data-save]')&&type.value==='Favourites')apply();
+  });
+  sync();
+ }
+ function details(x){
+  const input=(f,i)=>'<label>'+esc(f.label)+(typeof f.value==='boolean'?'<select data-field="'+i+'"><option>true</option><option>false</option></select>':'<input type="number" step="any" data-field="'+i+'">')+'</label>';
+  return home+'<header class="page-head"><span class="eyebrow">'+esc(x.group)+' · '+x.kind+' · '+x.level+'</span><h1>'+esc(x.title)+'</h1><p>'+esc(x.description)+'</p></header>'+
+   '<div class="bl-bar"><div class="bl-actions">'+button('copy','Copy for Unreal','bl-primary')+button('link','Copy share link')+button('download','Save .txt')+fav(x)+'</div><small>UE5.8 · Engine test pending</small></div>'+
+   '<section class="bl-board"><div class="bl-bar"><strong>'+x.count+' nodes · '+x.target+' Event Graph</strong><div class="bl-actions">'+button('minus','− Zoom')+button('fit','Fit')+button('plus','+ Zoom')+'</div></div>'+
+   '<small>Scroll across the graph or choose Fit to see all nodes.</small>'+
+   '<div id="bl-scroll" tabindex="0" aria-label="Scrollable Blueprint graph"><div id="bl-space"><div id="bl-graph"></div></div></div>'+
+   '<div class="bl-fields">'+x.inputs.map(input).join('')+button('reset','Reset inputs')+'</div><div class="bl-output" aria-live="polite"></div></section>'+
+   '<div class="bl-help"><section><h2>Set up in Unreal</h2><ol><li>Open a test '+x.target+' Blueprint and switch to its Event Graph. Use a copy of your project.</li>'+
+   '<li>Choose Copy for Unreal, click empty graph space and press Ctrl + V. Connect your event’s white execution wire to <b id="bl-entry"></b>.</li>'+
+   '<li>Compile, then Play. '+(x.actor?'Trigger it once and check the action sequence.':'Check the printed result against the preview.')+'</li></ol></section>'+
+   '<section><h2>What you need</h2><p>'+esc(x.target)+' Blueprint · Built-in nodes · No project assets or variables required.</p><p>'+
+   (x.actor?'The target is Self. Use a movable root for transforms. Timed actions use Delay and should finish before you trigger them again.':'The inputs are sample constants. Replace each matching value pin with your own variable. '+(x.yes?'Replace the two Print String nodes with actions for True and False.':'Reuse the final number before To String. Connect it to the property you want to change.'))+
+   '</p><p>If a node fails, check the graph type and function names before reconnecting it. These exports have not been compiled in UE5.8.</p></section></div>'+
+   '<details class="bl-source"><summary>View clipboard text</summary><textarea readonly aria-label="Unreal clipboard text"></textarea></details>';
+ }
+ const colours={exec:'#f2f6fd',b:'#ff737d',string:'#ea91fc',n:'#79edb9',float:'#79edb9',Vector:'#ffd578',Rotator:'#a6bdfb'};
+ function diagram(g,root){
+  let html='',paths='',w=0,h=0;
+  for(const n of g.nodes){
+   const x=n.depth*284+18,y=n.y/352*260+18;
+   w=Math.max(w,x+250);
+   let rows='';
+   n.pins.filter(p=>!p.hidden).forEach((p,i)=>{
+    p.x=p.out?x+230:x;p.y=y+52+i*26;h=Math.max(h,p.y+40);
+    const label=p.type==='exec'?(n.name?p.out?(p.label||'Then'):'Exec':p.out?p.name==='then'?'True':'False':'Exec'):p.label||p.name;
+    rows+='<div class="bl-pin '+(p.out?'out':'')+'" style="--wire:'+(colours[p.type]||'#92b8fb')+'"><span>'+esc(label)+'</span>'+(p.value!==undefined?'<b>'+esc(fmt(p.value))+'</b>':'')+'</div>';
+   });
+   html+='<div class="bl-node '+(n.pure?'pure':n.name?'call':'branch')+'" style="left:'+x+'px;top:'+y+'px"><strong>'+esc(n.label)+'</strong>'+rows+'</div>';
+  }
+  for(const [p,q] of g.edges){
+   const mid=(p.x+q.x)/2;
+   paths+='<path stroke="'+colours[p.type]+'" d="M'+p.x+' '+p.y+' C'+mid+' '+p.y+' '+mid+' '+q.y+' '+q.x+' '+q.y+'"/>';
+  }
+  const el=root.querySelector('#bl-graph');
+  el.innerHTML='<svg width="'+w+'" height="'+h+'" fill="none" stroke-width="3" aria-hidden="true">'+paths+'</svg>'+html;
+  return {w,h};
+ }
+ function bindDetails(root,x,raw,copy,notice){
+  const fields=[...root.querySelectorAll('[data-field]')],out=root.querySelector('.bl-output');
+  const source=root.querySelector('.bl-source textarea'),scroll=root.querySelector('#bl-scroll'),space=root.querySelector('#bl-space');
+  const buttons=[...root.querySelectorAll('[data-bl="copy"],[data-bl="link"],[data-bl="download"]')];
+  let zoom=1,size,share;
+  function scale(z){
+   zoom=Math.min(1.6,Math.max(0.2,z));root.querySelector('#bl-graph').style.transform='scale('+zoom+')';
+   space.style.width=size.w*zoom+'px';space.style.height=size.h*zoom+'px';
+  }
+  function update(){
+   try{
+    const values=fields.map(f=>f.tagName==='SELECT'?f.value==='true':f.valueAsNumber);
+    const graph=build(x,values);source.value=clipboard(graph);
+    root.querySelector('#bl-entry').textContent=graph.entry;
+    const first=!size;size=diagram(graph,root);
+    scale(first?Math.max(.78,Math.min(1,scroll.clientWidth/size.w)):zoom);
+    share=location.href.split('#')[0]+url(x)+'/'+values.join(',');
+    out.textContent=(x.actor?'Action order · ':'Expected print · ')+graph.result;
+    buttons.forEach(b=>b.disabled=false);
+   }catch(err){
+    out.textContent=err.message;source.value='';root.querySelector('#bl-graph').replaceChildren();
+    buttons.forEach(b=>b.disabled=true);
+   }
+  }
+  function reset(){fields.forEach((f,i)=>f.value=x.inputs[i].value);update()}
+  reset();
+  if(raw){
+   const values=raw.split(',');
+   if(values.length===fields.length&&values.every((v,i)=>fields[i].tagName==='SELECT'?['true','false'].includes(v):/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(v)&&Math.abs(+v)<=1e9)){
+    fields.forEach((f,i)=>f.value=values[i]);update();
+   }else notice('Invalid shared inputs. Showing the original values.');
+  }
+  fields.forEach(f=>f.oninput=update);
+  root.addEventListener('click',e=>{
+   const a=e.target.closest('button')?.dataset.bl;
+   if(a==='copy')copy(source.value,'Nodes copied. Paste into the '+x.target+' Event Graph.');
+   if(a==='link')copy(share,'Share link copied with these input values.');
+   if(a==='download')download(x.slug+'.txt',source.value);
+   if(a==='reset')reset();
+   if(size&&['fit','minus','plus'].includes(a))scale(a==='fit'?scroll.clientWidth/size.w:zoom*(a==='plus'?1.25:.8));
+  });
+ }
+ function download(name,content){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ }
+ function sharePage(){
+  return home+'<header class="page-head"><span class="eyebrow">Class exchange</span><h1>Share a student graph</h1><p>Send your own Blueprint through Teams. Nothing you enter here is uploaded or published.</p></header>'+
+   '<section class="bl-board"><h2>Make or open a submission</h2><p>In Unreal, select the nodes and press Ctrl + C. Paste below. To review a file from a classmate, choose a .json submission or .txt node export.</p>'+
+   '<label>Open file<input type="file" accept=".txt,.json" id="bl-file"></label>'+
+   '<div class="bl-fields"><label>Graph title<input id="bl-title" maxlength="80"></label><label>Creator alias<input id="bl-author" maxlength="48"></label><label>Engine version<input id="bl-version" maxlength="20" placeholder="e.g. 5.8"></label></div>'+
+   '<label>Destination, dependencies and credit<textarea maxlength="1500" id="bl-notes" placeholder="Which Blueprint? What variables, assets or plugins are needed? Credit any work you adapted."></textarea></label>'+
+   '<label>Unreal clipboard text<textarea spellcheck="false" id="bl-text" maxlength="1000000"></textarea></label>'+
+   '<p id="bl-inspect" role="status"></p><div class="bl-actions">'+button('pack','Save submission','bl-primary')+button('transfer','Copy nodes')+'</div></section>'+
+   '<p class="bl-notice">Share only work you have permission to distribute. Remove personal details and private project paths. Send the file to your teacher for review before class sharing. Check unfamiliar graphs in a spare project before running them.</p>';
+ }
+ function bindShare(root,copy,notice){
+  const names=['title','author','version','notes','text'];
+  const el=name=>root.querySelector('#bl-'+name);
+  function inspect(){
+   const text=el('text').value.trim(),nodes=[...text.matchAll(/^\s*Begin Object Class=(?:\/Script\/BlueprintGraph\.)?(K2Node_\w+)/gm)];
+   const ok=nodes.length&&/^Begin Object Class=/.test(text)&&/End Object$/.test(text)&&
+    (text.match(/^\s*Begin Object\b/gm)||[]).length===(text.match(/^\s*End Object\b/gm)||[]).length;
+   el('inspect').textContent=ok?nodes.length+' Blueprint nodes detected · '+[...new Set(nodes.map(n=>n[1].slice(7)))].slice(0,10).join(', ')+' · Contents unverified.':'Paste a complete Unreal Blueprint selection to continue.';
+   root.querySelectorAll('[data-bl]').forEach(b=>b.disabled=!ok);
+   return ok;
+  }
+  el('text').oninput=inspect;inspect();
+  el('file').onchange=async()=>{
+   const file=el('file').files[0];if(!file)return;
+   names.forEach(n=>el(n).value='');inspect();
+   try{
+    if(file.size>1000000)throw Error();
+    const content=await file.text();
+    const pack=file.name.toLowerCase().endsWith('.txt')?{text:content}:JSON.parse(content);
+    if(typeof pack.text!=='string'||names.some(n=>pack[n]!=null&&(typeof pack[n]!=='string'||pack[n].length>el(n).maxLength)))throw Error();
+    names.forEach(n=>el(n).value=pack[n]||'');inspect();
+   }catch{notice('Use a valid Hub submission or Unreal .txt file up to 1 MB.')}
+  };
+  root.querySelector('[data-bl="pack"]').onclick=()=>{
+   if(!inspect())return;
+   const pack=Object.fromEntries(names.map(n=>[n,el(n).value.trim()]));
+   if(names.some(n=>!pack[n]))return notice('Complete the title, alias, engine version, setup notes and graph first.');
+   const json=JSON.stringify(pack,null,2);
+   if(new Blob([json]).size>1000000)return notice('Choose fewer nodes to keep the file below 1 MB.');
+   download('Blueprint-'+pack.title.replace(/[^a-z0-9-]/gi,'-')+'.json',json);
+   notice('Submission prepared. Share the downloaded file through Teams.');
+  };
+  root.querySelector('[data-bl="transfer"]').onclick=()=>{if(inspect())copy(el('text').value,'Graph copied. Review it in a test project before running.')};
+ }
+ function bind(parts,epic,searchText){
+  const root=document.querySelector('#bl');if(!root)return;
+  const msg=root.querySelector('#bl-msg'),manual=root.querySelector('#bl-manual');
+  let timer;
+  function notice(text){clearTimeout(timer);msg.textContent=text;timer=setTimeout(()=>msg.textContent='',5200)}
+  async function copy(text,success){
+   manual.hidden=true;if(!text)return;
+   try{await navigator.clipboard.writeText(text);notice(success)}
+   catch{manual.hidden=false;manual.value=text;manual.focus();manual.select();notice('Clipboard unavailable. Copy the selected text manually.')}
+  }
+  root.addEventListener('click',e=>{
+   const star=e.target.closest('[data-save]');if(!star)return;
+   const current=new Set(saved()),id=star.dataset.save;
+   if(current.has(id))current.delete(id);else current.add(id);
+   try{localStorage.setItem(key,JSON.stringify([...current]))}catch{return notice('This browser could not save favourites.')}
+   star.textContent=current.has(id)?'★':'☆';star.setAttribute('aria-pressed',String(current.has(id)));
+   notice(current.has(id)?'Added to library favourites on this browser.':'Removed from favourites.');
+  });
+  if(root.querySelector('#snippetSearch'))bindCatalogue(root,epic,searchText);
+  if(root.querySelector('#bl-graph'))bindDetails(root,items.find(x=>x.slug===parts[2]),parts[3],copy,notice);
+  if(root.querySelector('#bl-text'))bindShare(root,copy,notice);
+ }
+ return {key,render,bind,items,url};
+})();
