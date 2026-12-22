@@ -128,3 +128,8 @@ body #app .st-bp-routes .dr-launch{background:#25304a;border-color:#596b9c}
  #doctor .bl-actions .bl-btn{flex:1 1 40%;font-size:13px;padding:7px}
  #doctor .bl-bar .bl-actions .bl-btn{flex:auto;min-width:44px}
 }
+#bl .bl-packs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0}
+#bl .bl-packs strong{margin-right:4px}
+#bl [data-pack]{border:1px solid #38536b;border-radius:20px;background:#132333;padding:8px 13px;color:#cee1ef;font:inherit;font-size:14px;cursor:pointer}
+#bl [data-pack]:hover,#bl [data-pack][aria-pressed=true]{background:#90efdc;color:#062625;border-color:#90efdc}
+@container (max-width:520px){#bl .bl-packs strong{width:100%}#bl [data-pack]{flex:auto;font-size:13px;padding:8px}}

@@ -1,3 +1,9 @@
+## v5.1.0 · Blueprint Library packs · 22 December 2026
+
+- Added 60 event-driven mechanics to `data/blueprint-mechanics.js` and 26 pure functions to `data/blueprint-functions.js`. Blueprint Library now offers 100 mechanics, 50 functions and 130 separate building blocks.
+- Learners familiar with Actor or Character Event Graphs can choose a pack, follow its setup and variable instructions, test one graph and use its related Quick Tutorial to adapt it. Six browser-generated ZIPs include ten graphs each and a setup sheet.
+- Added Latest additions to Functions, refreshed the optional C++ header and extended mobile and desktop coverage for catalogue counts, graph exports, search and pack downloads. Browser checks and formula tests do not verify UE5.8 import, compilation or gameplay.
+
 ## v5.0.0 · Blueprint Doctor preview · 22 December 2026
 
 - Added a local graph inspector to Blueprint Library. Learners who can select and copy nodes can compare a broken gun with its repaired wiring, jump to a flagged node, inspect pins and follow related lessons.

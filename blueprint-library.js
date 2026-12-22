@@ -8,20 +8,22 @@ const BlueprintLibrary=(()=>{
  const groups=[...new Set(list.filter(x=>!x.full&&!x.fn).map(x=>x.group))];
  const items=list.map(x=>{
   const g=build(x);
-  return {...x,outputType:g.returnType==='b'?'Boolean':'Float',count:g.nodes.length,level:g.nodes.length>5?'Intermediate':'Beginner',search:[x.group,x.title,x.description,x.kind,x.name,x.output,x.variable?.[0],x.target,x.yes,x.no,...x.inputs.map(f=>f.label),...g.nodes.map(n=>n.label)].join(' ')};
+  return {...x,outputType:g.returnType==='b'?'Boolean':'Float',count:g.nodes.length,level:g.nodes.length>5?'Intermediate':'Beginner',search:[x.pack,x.group,x.title,x.description,x.kind,x.name,x.output,x.variable?.[0],x.target,x.yes,x.no,...x.inputs.map(f=>f.label),...g.nodes.map(n=>n.label)].join(' ')};
  });
  function saved(){try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a:[]}catch{return []}}
  const filter={q:'',type:'Mechanic',group:'',source:'',page:0};
  const opts=xs=>xs.map(x=>'<option>'+esc(x)+'</option>').join('');
  const fnBase=base+'/functions';
  const functionHome='<a class="bl-back" href="'+fnBase+'">← Functions Library</a>';
- const native='<details class="bl-native"><summary>C++ project? Get all '+window.HUB_FUNCTIONS.length+' functions</summary><p>Save the header in Source/YourModule beside your project’s C++ classes. Keep the filename. Close the editor, rebuild your Development Editor target and reopen the project. Search Blueprint actions for UE5 Hub. This requires a C++ toolchain and has not been built in UE5.8.</p><a class="bl-btn" href="HubGameplayFunctions.h?v=4.7.0" download="HubGameplayFunctions.h">Download HubGameplayFunctions.h</a></details>';
+ const native='<details class="bl-native"><summary>C++ project? Get all '+window.HUB_FUNCTIONS.length+' functions</summary><p>Save the header in Source/YourModule beside your project’s C++ classes. Keep the filename. Close the editor, rebuild your Development Editor target and reopen the project. Search Blueprint actions for UE5 Hub. This requires a C++ toolchain and has not been built in UE5.8.</p><a class="bl-btn" href="HubGameplayFunctions.h?v=5.1.0" download="HubGameplayFunctions.h">Download HubGameplayFunctions.h</a></details>';
+ const packs=[...new Set(items.map(x=>x.pack).filter(Boolean))];
  function catalogue(functions){
   const tabs='<nav class="bl-tabs" aria-label="Blueprint libraries"><a href="'+base+'" '+(!functions?'aria-current="page"':'')+'>Game mechanics <b>'+window.HUB_MECHANICS.length+'</b></a><a href="'+fnBase+'" '+(functions?'aria-current="page"':'')+'>Functions <b>'+window.HUB_FUNCTIONS.length+'</b></a><a href="#/snippets/doctor">Blueprint Doctor ↗</a></nav>';
   const heading=functions?'Functions Library':'Blueprint Library';
   const intro=functions?'Each pure function includes its Entry, calculation and Return Node. Try the inputs, then copy the whole function into My Blueprint.':'Pick a mechanic, check the setup and copy its Event Graph. The Functions tab has reusable calculations and checks.';
-  const modes=functions?'<option value="Function">All functions</option><option>Float</option><option>Boolean</option><option>Favourites</option>':'<option value="Mechanic">Game mechanics</option><option value="new">Latest additions</option><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option>';
+  const modes=functions?'<option value="Function">All functions</option><option value="new">Latest additions</option><option>Float</option><option>Boolean</option><option>Favourites</option>':'<option value="Mechanic">Game mechanics</option><option value="new">Latest additions</option><optgroup label="Packs">'+opts(packs)+'</optgroup><option value="parts">Building blocks (130)</option><option>Epic reference</option><option>Favourites</option><option value="">Everything</option>';
   return '<header class="page-head"><span class="eyebrow">Build · Reusable graphs</span><h1>'+heading+'</h1><p>'+intro+'</p></header>'+tabs+
+   (functions?'':'<div class="bl-packs" role="group" aria-label="Mechanic packs"><strong>Try a pack</strong>'+packs.map(p=>'<button type="button" data-pack="'+esc(p)+'">'+esc(p)+'</button>').join('')+'<span hidden>'+button('zip','Download all 10 (.zip)')+'</span></div>')+
    '<div class="bl-tools"><label>Search the library<input type="search" id="snippetSearch" placeholder="'+(functions?'Try armour, reload or XP':'Try gun, reload, health or door')+'"></label>'+
    '<label>Category<select id="bl-group"><option value="">All categories</option>'+opts(groups)+'</select></label>'+
    '<label>Show<select id="bl-type">'+modes+'</select></label>'+
@@ -58,11 +60,13 @@ const BlueprintLibrary=(()=>{
   const q=root.querySelector('#snippetSearch'),group=root.querySelector('#bl-group'),type=root.querySelector('#bl-type');
   const cats={interaction:2,ui:4,world:5,combat:1,ai:3,flow:6,animation:0};
   const refs=epic.snippets.map(x=>({...x,kind:'Epic reference',description:x.what,group:groups[cats[x.category]??7],search:searchText(x)+' Epic Games'}));
-  const recent=items.filter(x=>x.full).slice(24);
-  const featured=[...items.slice(0,2),...recent.slice(0,6)];
+  const recent=functions?items.filter(x=>x.fn).slice(24):items.filter(x=>x.pack);
+  const featured=[...items.slice(0,2),...packs.map(p=>items.find(x=>x.pack===p))];
   const all=functions?items.filter(x=>x.fn):[...featured,...items.filter(x=>!featured.includes(x)),...refs];
-  const visible=x=>!filter.type||(filter.type==='new'?recent.includes(x):filter.type==='parts'?x.slug&&!x.full&&!x.fn:filter.type===x.kind||(functions&&x.outputType===filter.type));
+  const visible=x=>!filter.type||(filter.type==='new'?recent.includes(x):filter.type==='parts'?x.slug&&!x.full&&!x.fn:filter.type===x.pack||filter.type===x.kind||(functions&&x.outputType===filter.type));
   function apply(scroll=false){
+   for(const b of root.querySelectorAll('[data-pack]'))b.setAttribute('aria-pressed',String(filter.type===b.dataset.pack));
+   if(!functions)root.querySelector('.bl-packs span').hidden=!packs.includes(filter.type);
    const tokens=filter.q.trim().toLowerCase().split(/\s+/),stars=saved();
    const available=groups.filter(g=>all.some(x=>x.group===g&&(filter.type==='Favourites'||visible(x))));
    if(!available.includes(filter.group))filter.group='';
@@ -80,6 +84,9 @@ const BlueprintLibrary=(()=>{
   q.oninput=group.onchange=type.onchange=()=>{Object.assign(filter,{q:q.value,group:group.value,type:type.value,page:0});apply()};
   root.addEventListener('click',e=>{
    const a=e.target.closest('button')?.dataset.bl;
+   const pack=e.target.closest('[data-pack]')?.dataset.pack;
+   if(pack){Object.assign(filter,{type:filter.type===pack?defaultType:pack,q:'',group:'',page:0});sync()}
+   if(a==='zip'&&packs.includes(filter.type))downloadPack(filter.type);
    if(a==='prev'||a==='next'){filter.page+=a==='prev'?-1:1;apply(true)}
    if(a==='clear'){Object.assign(filter,{q:'',group:'',type:defaultType,page:0});sync();q.focus()}
    if(e.target.closest('[data-save]')&&type.value==='Favourites')apply();
@@ -198,8 +205,59 @@ const BlueprintLibrary=(()=>{
    if(size&&['fit','minus','plus'].includes(a))scale(a==='fit'?Math.min(scroll.clientWidth/size.w,500/size.h):zoom*(a==='plus'?1.25:.8));
   });
  }
+ // Small, stored ZIP archives. All paths come from catalogue slugs.
+ function archive(files){
+  const encoder=new TextEncoder(),body=[],directory=[];
+  let offset=0;
+  for(const [name,text] of files){
+   const path=encoder.encode(name),data=encoder.encode(text);
+   let crc=-1;
+   for(const byte of data){
+    crc^=byte;
+    for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+   }
+   const header=new Uint8Array(30),h=new DataView(header.buffer);
+   h.setUint32(0,0x04034b50,true);
+   h.setUint16(4,20,true);
+   h.setUint16(6,0x800,true);
+   h.setUint16(12,(2026-1980)*512+12*32+22,true);
+   h.setUint32(14,~crc,true);
+   h.setUint32(18,data.length,true);
+   h.setUint32(22,data.length,true);
+   h.setUint16(26,path.length,true);
+   const record=new Uint8Array(46),r=new DataView(record.buffer);
+   r.setUint32(0,0x02014b50,true);
+   r.setUint16(4,20,true);
+   record.set(header.subarray(4),6);
+   r.setUint32(42,offset,true);
+   directory.push(record,path);
+   body.push(header,path,data);
+   offset+=header.length+path.length+data.length;
+  }
+  const footer=new DataView(new ArrayBuffer(22));
+  footer.setUint32(0,0x06054b50,true);
+  footer.setUint16(8,files.length,true);
+  footer.setUint16(10,files.length,true);
+  footer.setUint32(12,directory.reduce((n,b)=>n+b.length,0),true);
+  footer.setUint32(16,offset,true);
+  return new Blob([...body,...directory,footer],{type:'application/zip'});
+ }
+ function downloadPack(pack){
+  const files=[],notes=['UE5 Learning Hub | '+pack,'Try each example separately in a test project. UE5.8 import and gameplay are unverified.',
+   'Follow the setup. Create any variable in My Blueprint, compile, set its default and compile again.',
+   'Open the matching text file, select all and copy. Paste into the Event Graph. Resolve duplicate events or input bindings, compile and play.'];
+  for(const x of items.filter(x=>x.pack===pack)){
+   const file=x.slug+'.txt';
+   files.push([file,clipboard(build(x))]);
+   notes.push('',x.title+' | '+file+' | '+x.target+' Event Graph',x.description,x.setup,
+    x.variable?'Variable, type and default — '+x.variable.join(' · '):'No custom variables.',
+    x.inputs.map(f=>f.label+' = '+f.value).join(' · '),'Test — '+x.test,'https://ue5-learning-hub.onrender.com/'+url(x));
+  }
+  files.unshift(['README.txt',notes.join('\r\n')]);
+  download('UE5-'+pack.replaceAll(' ','-')+'.zip',archive(files));
+ }
  function download(name,content){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:'text/plain'}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  }
  function sharePage(){

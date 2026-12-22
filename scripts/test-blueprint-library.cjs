@@ -22,7 +22,7 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/snippets');
   await get('#snippetSearch').waitFor();
-  assert.match(await get('#bl-count').innerText(),/of 40$/);
+  assert.match(await get('#bl-count').innerText(),/of 100$/);
   const counts=await page.evaluate(()=>{
     const {list,build,clipboard}=HubGraphs;
     const groups={},slugs=new Set();
@@ -92,7 +92,7 @@ async function test(browser,width){
     }
     return [slugs.size,Object.values(groups),UE5_SNIPPET_DATA.snippets.length];
   });
-  assert.deepEqual(counts,[194,[15,20,20,15,15,15,15,15],39]);
+  assert.deepEqual(counts,[280,[15,20,20,15,15,15,15,15],39]);
   // Follow generated execution and value links with a stubbed line trace. This does not run Unreal.
   const shots=await page.evaluate(()=>{
     const graph=slug=>HubGraphs.build(HubGraphs.list.find(t=>t.slug===slug));
@@ -143,10 +143,10 @@ async function test(browser,width){
   const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await fits();
   await get('#bl-type').selectOption('new');
-  assert.match(await get('#bl-count').innerText(),/of 16$/);
+  assert.match(await get('#bl-count').innerText(),/of 60$/);
   await get('.bl-tabs a[href="#/snippets/functions"]').click();
   await get('.bl-native').waitFor({state:'attached'});
-  assert.match(await get('#bl-count').innerText(),/of 24$/);
+  assert.match(await get('#bl-count').innerText(),/of 50$/);
   await get('#bl-type').selectOption('Boolean');
   await get('#snippetSearch').fill('can fire');
   await get('#bl-results a[href="#/snippets/hub/fn-can-fire"]').click();
@@ -263,7 +263,7 @@ async function test(browser,width){
   }
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS',width,'40 mechanics, 24 pure functions and 130 block exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
+  console.log('PASS',width,'100 mechanics, 50 pure functions and 130 block exports, reciprocal links, filters, favourites, clipboard, URL, file transfer, Epic and global search');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});

@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.0.0
+# UE5 Learning Hub · v5.1.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -10,7 +10,11 @@ Home offers Android and iPhone web app installation under Blueprint Library. And
 
 ### Blueprint Library
 
-Choose Blueprint Library under Home, use Library in the mobile dock or go directly to Game mechanics or Functions from Home or Build. Open `#/snippets` for 40 game mechanics. Show also offers 130 building blocks, 39 Epic references and favourites. Students who can open a Character or Actor Event Graph can use each companion alongside its existing Quick Tutorial. Select the mechanic, check its destination and variables, adjust values and choose Copy for Unreal. The export contains the event and nodes. Components, project settings and variable declarations stay in the editor.
+Choose Blueprint Library under Home, use Library in the mobile dock or go directly to Game mechanics or Functions from Home or Build. Open `#/snippets` for 100 game mechanics. Show also offers 130 building blocks, 39 Epic references and favourites. Students who can open a Character or Actor Event Graph can use each companion alongside its existing Quick Tutorial. Select the mechanic, check its destination and variables, adjust values and choose Copy for Unreal. The export contains the event and nodes. Components, project settings and variable declarations stay in the editor.
+
+Under **Try a pack**, choose a theme to see ten mechanics. Download all ten as a ZIP with a README and one clipboard text file per mechanic using default values. Test each in isolation to avoid conflicting events. For a classroom exercise, try Key and consumable lock with two gates and one key. Check that the second gate stays locked, then change the capacity and test with two keys.
+
+Both libraries offer **Show → Latest additions**. This release adds 60 mechanics and 26 functions. To test the pack downloads, run `node scripts/test-packs.cjs` with Playwright Core, Chrome and Python 3 available.
 
 For the first UE5.8 check use a disposable single-player project. Paste `#/snippets/hub/line-trace-gun` into the possessed Character. Create a separate Actor with a BlockAll Cube and a Float named Health. Compile, set Health to 100 and paste `#/snippets/hub/damage-target`. Compile both and place the target. Click away from the cube, then hit it four times. Confirm that misses have no effect and the fourth 25-damage hit removes it. Repeat with the magazine rifle in place of the gun and test R after six shots. Record the editor version and any paste or compiler errors. Browser tests simulate the decision paths and cannot verify UE import or compilation.
 
@@ -26,7 +30,7 @@ The parser handles modern K2 node selections and Hub function wrappers up to 1 M
 
 Open `#/snippets/functions` from Blueprint Library. Each pure function has typed inputs, a return value, editable examples and a second check. Copy function exports a BPGraph with typed Function Entry and Return nodes, the execution connection and wired calculations. Try Paste Function in the My Blueprint panel of a test Blueprint or Blueprint Function Library. Check the pins and compile before using it in class. For an existing function canvas, expand the fallback under Paste the whole function and choose Copy body. Replace each labelled literal with its matching entry pin and wire the final value to Return. For a first check try Damage after armour with 80 damage, 100 armour and 40 penetration. Expect 50. Use the second case to check that excess penetration does not increase damage.
 
-For C++ projects the optional `HubGameplayFunctions.h` exposes the same 24 calculations to Blueprints. Place it in a project source module and rebuild the Editor target. Regenerate after editing `data/blueprint-functions.js` with `node scripts/build-function-library.cjs`. Engine import, reflection and compilation require UE5.8 verification.
+For C++ projects the optional `HubGameplayFunctions.h` exposes the same 50 calculations to Blueprints. Place it in a project source module and rebuild the Editor target. Regenerate after editing `data/blueprint-functions.js` with `node scripts/build-function-library.cjs`. Engine import, reflection and compilation require UE5.8 verification.
 
 ### Checks before release
 

@@ -154,8 +154,9 @@ const HubGraphs=(()=>{
    function collision(v){input(impure('Set collision','SetActorEnableCollision',actor),'bNewActorEnableCollision','b',v)}
    function hide(v){input(impure('Set hidden','SetActorHiddenInGame',actor),'bNewHidden','b',v)}
    function destroy(){impure('Destroy actor','K2_DestroyActor',actor)}
-   function move(delta,sweep=false){
+   function move(delta,sweep=false,target){
     const n=impure('World offset','K2_AddActorWorldOffset',actor);
+    if(target)input(n,'self','@Actor',target);
     input(n,'DeltaLocation','Vector',delta);input(n,'bSweep','b',sweep);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false,true);
    }
    function launch(v,target,xy=true){
@@ -200,15 +201,17 @@ const HubGraphs=(()=>{
     const n=impure('Set scale','SetActorScale3D',actor);
     if(p)input(n,'self','@Actor',p);input(n,'NewScale3D','Vector',v);
    }
-   function rotate(yaw){
+   function rotate(yaw,target){
     const rot=fn('MakeRotator',math,'Rotator',[['Roll','float',0],['Pitch','float',0],['Yaw','float',yaw]],'Yaw rotation');
     const n=impure('Rotate locally','K2_AddActorLocalRotation',actor);
+    if(target)input(n,'self','@Actor',target);
     input(n,'DeltaRotation','Rotator',rot);input(n,'bSweep','b',false);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false,true);
    }
-   function trace(amount,victim){
+   function trace(amount,victim,custom){
     const melee=id==='melee';
     let start,dir;
     if(victim)start=loc();
+    else if(id==='vault-ray'){start=loc();dir=forward()}
     else if(melee){start=loc();dir=forward()}
     else{
      const camera=player('CameraManager');
@@ -217,7 +220,7 @@ const HubGraphs=(()=>{
      const rot=fn('GetCameraRotation','PlayerCameraManager','Rotator',atCamera,'Camera rotation');
      dir=fn('GetForwardVector',math,'Vector',[['InRot','Rotator',rot]],'Aim direction');
     }
-    const end=victim?loc(victim):plus(start,times(dir,a));
+    const end=victim?(id==='sniper-nest'?variable():loc(victim)):plus(start,times(dir,a));
     const n=impure(melee?'Sphere trace':'Line trace',melee?'SphereTraceSingle':'LineTraceSingle',sys);
     world(n);input(n,'Start','Vector',start);input(n,'End','Vector',end);
     if(melee)input(n,'Radius','float',b);
@@ -226,7 +229,9 @@ const HubGraphs=(()=>{
     const hit=out(n,'HitResult','OutHit');input(n,'bIgnoreSelf','b',true);
     input(n,'TraceColor','LinearColor','(R=1,G=0,B=0,A=1)',true);
     input(n,'TraceHitColor','LinearColor','(R=0,G=1,B=0,A=1)',true);input(n,'DrawTime','float',0.4,true);
+    if(id==='sniper-nest')variable(loc(victim));
     branch(out(n,'b'));
+    if(id==='vault-ray')return custom();
     const br=node('Break hit result','BreakHitResult',game);
     input(br,'Hit','HitResult',hit).ref=true;
     const fields={};
@@ -234,6 +239,7 @@ const HubGraphs=(()=>{
      fields[name]=out(br,t,name,true);
     }
     const use=name=>{fields[name].hidden=false;return fields[name]};
+    if(custom)return custom(use,dir);
     if(id==='physics-gun'){
      const impulse=times(dir,b),push=impure('Apply impulse','AddImpulseAtLocation','PrimitiveComponent');
      input(push,'self','@PrimitiveComponent',use('HitComponent'));input(push,'Impulse','Vector',impulse);
@@ -259,7 +265,237 @@ const HubGraphs=(()=>{
    if(id==='magazine-rifle'&&(!Number.isInteger(c)||c<1))throw Error('Use a positive whole magazine size.');
    if(id==='shuttle'&&b<=0)throw Error('Period must be positive.');
    if(id==='player-vitals'&&a<=0)throw Error('Reset health must be positive.');
+   // Shared typed operations for the six collections. Each creates ordinary K2 nodes.
+   const begin=()=>event('ReceiveBeginPlay','BeginPlay');
+   const now=()=>fn('GetTimeSeconds',game,'n',[['WorldContextObject','@Object',undefined,true]],'Game time');
+   const num=(op,x,y)=>calc(op+'_DoubleDouble',x,y,'n','n',op);
+   const add=(x,y)=>num('Add',x,y),sub=(x,y)=>num('Subtract',x,y),mul=(x,y)=>num('Multiply',x,y);
+   const min=(x,y)=>calc('FMin',x,y,'n','n','Min'),max=(x,y)=>calc('FMax',x,y,'n','n','Max');
+   const cmp=(op,x,y)=>calc(op+'_DoubleDouble',x,y,'b','n',op);
+   const ge=(x,y)=>cmp('GreaterEqual',x,y),le=(x,y)=>cmp('LessEqual',x,y);
+   const negate=v=>fn('Not_PreBool',math,'b',[['A','b',v]],'Not');
+   const and=(x,y)=>calc('BooleanAND',x,y,'b','b','AND');
+   const dot=(x,y)=>calc('Dot_VectorVector',x,y,'n','Vector','Dot product');
+   const magnitude=x=>fn('VSize',math,'n',[['A','Vector',x]],'Length');
+   const velocity=p=>fn('GetVelocity',actor,'Vector',p?[['self','@Actor',p]]:[],'Velocity');
+   const right=()=>fn('GetActorRightVector',actor,'Vector',[],'Right vector');
+   const zOf=v=>dot(v,vec(0,0,1));
+   const pick=(test,x,y)=>fn('SelectFloat',math,'n',[['A','n',x],['B','n',y],['bPickA','b',test]],'Select');
+   const rem=(x,y)=>calc('Percent_FloatFloat',x,y,'n','n','Remainder');
+   const sine=x=>fn('DegSin',math,'n',[['A','n',x]],'Sin degrees');
+   function either(test,yes,no){
+    const n=impure('Branch',null,null);input(n,'Condition','b',test);
+    const otherwise=out(n,'exec','else');yes();tail=otherwise;no();
+   }
+   function other(end=false){
+    return out(event(end?'ReceiveActorEndOverlap':'ReceiveActorBeginOverlap',end?'End overlap':'Begin overlap'),'@Actor','OtherActor');
+   }
+   const tagged=(p,tag)=>fn('ActorHasTag',actor,'b',[['self','@Actor',p],['Tag','name',tag]],'Has '+tag+' tag');
+   const remove=p=>input(impure('Destroy actor','K2_DestroyActor',actor),'self','@Actor',p);
+   const land=()=>{out(event('OnLanded','Landed','Character'),'HitResult','Hit',true).ref=true};
+   const toPlayer=p=>direction(loc(),loc(p));
+   function face(p){
+    const rot=fn('FindLookAtRotation',math,'Rotator',[['Start','Vector',loc()],['Target','Vector',loc(p)]],'Look at player');
+    const n=impure('Face player','K2_SetActorRotation',actor);input(n,'NewRotation','Rotator',rot);input(n,'bTeleportPhysics','b',false);out(n,'b');
+   }
+   const above=v=>times(vec(0,0,1),v);
+   const inRange=(p,r)=>le(distance(p),r);
+   const oncePer=seconds=>{tick();wait(seconds);const p=player();valid(p);return p};
+   const collect=tag=>{const p=other();branch(tagged(p,tag));remove(p)};
+   const changeVisible=v=>{hide(v);collision(negate(v))};
+   const absolute=v=>{const n=impure('Set location','K2_SetActorLocation',actor);input(n,'NewLocation','Vector',v);input(n,'bSweep','b',false);out(n,'HitResult','SweepHitResult',true);input(n,'bTeleport','b',false);out(n,'b')};
+   const mapValue=(x,lo,hi,u,v)=>fn('MapRangeClamped',math,'n',[['Value','n',x],['InRangeA','n',lo],['InRangeB','n',hi],['OutRangeA','n',u],['OutRangeB','n',v]],'Map range');
+   if(item.pack)item.inputs.forEach((field,i)=>{
+    const v=values[i];
+    if(/\(s\)|^Range$|^Period|^Reach$|^Radius$|^Hits required|^Cost$|^Goal$|^Capacity$|^Interval/.test(field.label)&&v<=0)throw Error(field.label+' must be positive.');
+    if(/fraction/i.test(field.label)&&(v<0||v>1))throw Error('Use a fraction from 0 to 1.');
+    if(/Hits required|^Goal$|^Cost$/.test(field.label)&&!Number.isInteger(v))throw Error('Use a whole number.');
+   });
+   function taggedPair(first,second,yes,no){
+    const p=other();either(tagged(p,first),()=>yes(p),()=>{branch(tagged(p,second));no(p)});
+   }
+   const wave=period=>sine(mul(now(),360/period));
+   const cycle=period=>mul(sub(1,sine(add(mul(now(),360/period),90))),0.5);
+   const storeOrigin=()=>{begin();variable(loc());tick()};
+   const drone=()=>{const dt=dbl(tick()),p=player();valid(p);return [dt,p]};
+   const stepTowards=(dt,speed,goal)=>move(times(direction(loc(),goal),min(magnitude(calc('Subtract_VectorVector',goal,loc(),'Vector','Vector','Offset')),mul(dt,speed))),true);
+   function limitTest(test,msg){if(!test)throw Error(msg)}
    switch(id){
+    case 'range-rifle':key('LeftMouseButton');trace(undefined,null,use=>damage(use('HitActor'),asFloat(mapValue(dbl(use('Distance')),0,a,b,c))));break;
+    case 'marksman':key('LeftMouseButton');trace(undefined,null,use=>{
+     const head=calc('EqualEqual_NameName',use('HitBoneName'),'head','b','name','Head hit?');
+     damage(use('HitActor'),asFloat(pick(head,c,b)));
+    });break;
+    case 'kick-rifle':key('LeftMouseButton');launch(plus(times(forward(),-c),vec(0,0,d)));trace();break;
+    case 'gravity-pull':key('RightMouseButton');trace(undefined,null,(use,dir)=>{
+     const impulse=times(dir,-b),push=impure('Pull component','AddImpulseAtLocation','PrimitiveComponent');
+     input(push,'self','@PrimitiveComponent',use('HitComponent'));input(push,'Impulse','Vector',impulse);
+     input(push,'Location','Vector',use('ImpactPoint'));input(push,'BoneName','name',use('HitBoneName'));
+    });break;
+    case 'tag-blaster':key('LeftMouseButton');trace(undefined,null,use=>{
+     const target=use('HitActor');branch(tagged(target,'Hostile'));damage(target,b);
+    });break;
+    case 'ricochet-target':{
+     const [hit,source]=damaged();valid(source);branch(calc('EqualEqual_ObjectObject',source,player(),'b','@Object','Player shot?'));
+     damage(source,asFloat(min(b,mul(max(0,dbl(hit)),a))));break;
+    }
+    case 'armour-plate':{
+     const [hit]=damaged();const left=variable(sub(variable(),max(0,sub(dbl(hit),a))));branch(le(left,0));destroy();break;
+    }
+    case 'counter-blast':{
+     const [hit]=damaged();branch(cmp('Greater',variable(),0));branch(le(variable(sub(variable(),dbl(hit))),0));collision(false);blast(loc(),a,b);destroy();break;
+    }
+    case 'parry-window':{
+     key('V');variable(true);wait(a);variable(false);const [,source]=damaged();branch(variable());valid(source);variable(false);damage(source,b);break;
+    }
+    case 'pulse-shield':key('Q');guard();blast(loc(),a,b);wait(c);variable(false);break;
+    case 'charge-jump':{
+     const release=key('K');variable(now());tail=release;launch(above(mapValue(sub(now(),variable()),0,c,a,b)),null,false);break;
+    }
+    case 'side-step':key('Z');launch(plus(times(right(),-a),vec(0,0,b)));key('X');launch(plus(times(right(),a),vec(0,0,b)));break;
+    case 'air-brake':key('B');branch(ge(magnitude(velocity()),a));launch(vec(0,0,b));break;
+    case 'double-tap':key('G');either(le(sub(now(),variable()),a),()=>{variable(-100);launch(times(forward(),b))},()=>variable(now()));break;
+    case 'jump-refund':key('E');guard();launch(plus(times(forward(),a),vec(0,0,b)));land();variable(false);break;
+    case 'bounce-landing':key('J');variable(true);land();branch(variable());variable(false);launch(vec(0,0,a),null,false);break;
+    case 'wind-tunnel':overlap();variable(true);overlap(true);variable(false);tick();branch(variable());launch(plus(times(forward(),a),vec(0,0,b)),player());break;
+    case 'waypoint-sling':{
+     const p=overlap(),offset=calc('Subtract_VectorVector',vec(a,b,c),loc(p),'Vector','Vector','Displacement');
+     launch(plus(times(offset,1/d),vec(0,0,490*d)),p);break;
+    }
+    case 'rescue-net':begin();variable(loc());tick();branch(ge(sub(zOf(variable()),zOf(loc())),a));teleport(plus(variable(),vec(0,0,b)));break;
+    case 'vault-ray':key('F');trace(undefined,null,()=>launch(plus(times(forward(),b),vec(0,0,c))));break;
+    case 'keyring':
+     limitTest(a>=1&&Number.isInteger(a),'Use a positive whole key capacity.');
+     taggedPair('Key','LockedGate',p=>{branch(cmp('Less',variable(),a));variable(add(variable(),1));remove(p)},p=>{branch(ge(variable(),1));variable(sub(variable(),1));remove(p)});break;
+    case 'weight-plate':branch(tagged(other(),'Weight'));move(vec(0,0,-a));branch(tagged(other(true),'Weight'));move(vec(0,0,a));break;
+    case 'knock-code':damaged();branch(cmp('EqualEqual',variable(add(variable(),1)),a));move(vec(0,0,b));break;
+    case 'timed-pair':damaged();either(le(sub(now(),variable()),a),()=>{variable(-100);rotate(b)},()=>variable(now()));break;
+    case 'one-way-gate':{
+     const p=overlap();branch(ge(dot(toPlayer(p),forward()),0));collision(false);hide(true);wait(a);hide(false);collision(true);break;
+    }
+    case 'speed-lock':{const p=overlap();branch(ge(magnitude(velocity(p)),a));destroy();break}
+    case 'colour-sequence':{
+     const p=other();either(tagged(p,'RuneA'),()=>variable(true),()=>either(tagged(p,'Reset'),()=>variable(false),()=>{
+      branch(and(tagged(p,'RuneB'),variable()));variable(false);launch(vec(0,0,a));
+     }));break;
+    }
+    case 'remote-control':key('E');trace(undefined,null,use=>{
+     const target=use('HitActor');branch(tagged(target,'Turnable'));rotate(b,target);
+    });break;
+    case 'escape-hatch':{
+     overlap();branch(ge(variable(),-1));variable(0);
+     overlap(true);branch(ge(variable(),0));variable(-1);
+     const dt=dbl(tick());branch(ge(variable(),0));branch(ge(variable(add(variable(),dt)),a));
+     variable(-2);move(vec(0,0,-b));break;
+    }
+    case 'distance-lock':{
+     tick();const p=player();valid(p);
+     changeVisible(le(magnitude(calc('Subtract_VectorVector',loc(p),vec(a,b,c),'Vector','Vector','Offset')),d));break;
+    }
+    case 'flee':{
+     const [dt,p]=drone();branch(inRange(p,a));move(times(direction(loc(p),loc()),mul(dt,b)),true);break;
+    }
+    case 'orbit-guard':{
+     tick();const p=player();valid(p);const phase=mul(now(),b);
+     absolute(plus(loc(p),fn('MakeVector',math,'Vector',[['X','n',mul(a,sine(phase))],['Y','n',mul(a,sine(add(phase,90)))],['Z','n',c]],'Orbit offset')));
+     face(p);break;
+    }
+    case 'cone-turret':{
+     const p=oncePer(c);branch(and(inRange(p,a),ge(dot(forward(),toPlayer(p)),d)));trace(b,p);break;
+    }
+    case 'ambush':{
+     tick();const p=player();valid(p);branch(inRange(p,a));guard();move(plus(times(toPlayer(p),b),vec(0,0,c)),true);face(p);break;
+    }
+    case 'boomerang':{
+     begin();variable(loc());const [dt,p]=drone();
+     either(inRange(p,a),()=>{branch(ge(distance(p),c));stepTowards(dt,b,loc(p))},()=>stepTowards(dt,b,variable()));break;
+    }
+    case 'fear-gaze':{
+     const [dt,p]=drone(),cam=player('CameraManager'),target=[['self','@PlayerCameraManager',cam]];
+     const look=fn('GetForwardVector',math,'Vector',[['InRot','Rotator',fn('GetCameraRotation','PlayerCameraManager','Rotator',target)]]);
+     branch(and(cmp('Less',dot(look,direction(fn('GetCameraLocation','PlayerCameraManager','Vector',target),loc())),b),ge(distance(p),c)));
+     stepTowards(dt,a,loc(p));break;
+    }
+    case 'patrol-scan':case 'pendulum':{
+     const dt=dbl(tick()),phase=mul(now(),360/b);
+     rotate(asFloat(mul(a,sub(sine(phase),sine(sub(phase,mul(dt,360/b)))))));
+     if(id==='pendulum')damage(overlap(),c);
+     else{wait(1);const p=player();valid(p);branch(and(inRange(p,c),ge(dot(forward(),toPlayer(p)),0.95)));damage(p,10)}
+     break;
+    }
+    case 'contact-drone':{
+     begin();input(impure('Set lifespan','SetLifeSpan',actor),'InLifespan','float',c);
+     const [dt,p]=drone();stepTowards(dt,a,loc(p));damage(overlap(),b);destroy();break;
+    }
+    case 'sniper-nest':{
+     begin();const first=player();valid(first);variable(loc(first));
+     const p=oncePer(c);branch(inRange(p,a));trace(b,p);break;
+    }
+    case 'guard-zone':{
+     const p=oncePer(1);branch(inRange(p,a));face(p);launch(plus(times(toPlayer(p),b),vec(0,0,c)),p);break;
+    }
+    case 'ferris':{
+     storeOrigin();absolute(plus(variable(),plus(times(vec(a,0,0),wave(b)),above(mul(cycle(b),2*a)))));break;
+    }
+    case 'elevator':storeOrigin();absolute(plus(variable(),above(mul(cycle(b),a))));break;
+    case 'conveyor':{
+     overlap();variable(true);overlap(true);variable(false);const dt=dbl(tick());branch(variable());
+     const offset=times(forward(),mul(a,dt)),p=player();valid(p);move(offset,true,p);break;
+    }
+    case 'crusher':storeOrigin();absolute(plus(variable(),above(mul(cycle(b),-a))));damage(overlap(),c);break;
+    case 'launch-rail':{
+     storeOrigin();const phase=rem(mul(now(),2/d),2);
+     absolute(plus(variable(),times(vec(a,b,c),min(phase,sub(2,phase)))));break;
+    }
+    case 'pulsing-cover':
+     limitTest(a>0&&b>=a,'Use positive scales with maximum at least minimum.');
+     begin();variable(size());tick();scale(times(variable(),add(a,mul(b-a,cycle(c)))));break;
+    case 'drop-away':{
+     overlap();branch(cmp('Less',variable(),0));variable(0);
+     const dt=dbl(tick());branch(ge(variable(),0));const step=mul(a,dt);
+     move(above(mul(step,-1)));branch(ge(variable(add(variable(),step)),b));destroy();break;
+    }
+    case 'trap-cycle':{
+     limitTest(b<a,'Active time must be shorter than the period.');
+     tick();const off=ge(rem(now(),a),b);branch(calc('NotEqual_BoolBool',off,variable(),'b','b','State changed?'));
+     variable(off);changeVisible(variable());damage(overlap(),c);break;
+    }
+    case 'reset-prop':{
+     storeOrigin();wait(b);
+     branch(ge(magnitude(calc('Subtract_VectorVector',loc(),variable(),'Vector','Vector','Displacement')),a));teleport(variable());break;
+    }
+    case 'coin-gate':
+     taggedPair('Coin','Exit',p=>{variable(add(variable(),1));remove(p)},p=>{branch(ge(variable(),a));remove(p)});break;
+    case 'med-pack':{
+     const p=other();branch(and(tagged(p,'MedPack'),cmp('Less',variable(),b)));variable(min(b,add(variable(),a)));remove(p);break;
+    }
+    case 'ammo-cache':{
+     limitTest(a>0&&Number.isInteger(a)&&Number.isInteger(b)&&a+b<2147483647,'Use positive whole rounds and capacity.');
+     const p=other();branch(and(tagged(p,'AmmoBox'),calc('Less_IntInt',variable(),b,'b','int','Has space?')));
+     const total=calc('Add_IntInt',variable(),a,'int','int','Add rounds');
+     variable(fn('SelectInt',math,'int',[['A','int',total],['B','int',b],['bPickA','b',calc('Less_IntInt',total,b,'b','int','Fits?')]],'Clamp magazine'));
+     remove(p);break;
+    }
+    case 'craft-bridge':
+     taggedPair('Wood','BridgeSwitch',p=>{variable(add(variable(),1));remove(p)},()=>{branch(ge(variable(),a));variable(sub(variable(),a));launch(vec(0,0,1100))});break;
+    case 'hazard-tickets':{
+     branch(tagged(other(),'Pit'));const left=variable(sub(variable(),1));either(ge(left,1),()=>teleport(vec(a,b,c)),destroy);break;
+    }
+    case 'countdown-race':
+     begin();variable(add(now(),a));taggedPair('TimeBonus','Finish',p=>{variable(add(variable(),b));remove(p)},p=>{branch(le(now(),variable()));remove(p)});break;
+    case 'combo-token':
+     collect('Spark');either(le(sub(now(),variable()),a),()=>{variable(-100);launch(vec(0,0,b))},()=>variable(now()));break;
+    case 'recharge':{
+     const dt=dbl(tick());variable(min(a,add(variable(),mul(dt,b))));
+     key('R');branch(ge(variable(),c));variable(sub(variable(),c));launch(times(forward(),d));break;
+    }
+    case 'heart-decay':{
+     tick();wait(1);branch(le(variable(max(0,sub(variable(),a))),0));damage(self(),d);
+     collect('Food');variable(min(c,add(variable(),b)));break;
+    }
+    case 'checkpoint-bank':
+     begin();variable(loc());taggedPair('Checkpoint','FallZone',p=>variable(plus(loc(p),vec(0,0,a))),()=>teleport(variable()));break;
+
     case 'charge-rifle':{
      if(d<=0)throw Error('Use a positive charge time.');
      const release=key('LeftMouseButton'),clock=()=>fn('GetTimeSeconds',game,'n',[['WorldContextObject','@Object',undefined,true]]);
