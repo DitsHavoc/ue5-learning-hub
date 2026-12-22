@@ -42,7 +42,7 @@ const BlueprintLibrary=(()=>{
   const [_,section,id]=parts;
   let html;
   if(!section||section==='functions')html=catalogue(section==='functions');
-  else if(section==='ask')html=BlueprintAsk.html;
+  else if(section==='ask')html=BlueprintAsk.page(id==='library');
   else if(section==='doctor')html=BlueprintDoctor.render();
   else if(section==='share')html=sharePage();
   else if(section==='hub'){
@@ -339,7 +339,7 @@ const BlueprintLibrary=(()=>{
    star.textContent=current.has(id)?'★':'☆';star.setAttribute('aria-pressed',String(current.has(id)));
    notice(current.has(id)?'Added to library favourites on this browser.':'Removed from favourites.');
   });
-  if(parts[1]==='ask')return BlueprintAsk.bind(root,esc,copy);
+  if(parts[1]==='ask')return parts[2]==='library'?BlueprintAsk.bind(root,esc,copy):BlueprintDesigner.bind(root,copy);
   if(parts[1]==='doctor')return BlueprintDoctor.bind(root,diagram,copy,esc);
   if(root.querySelector('#snippetSearch'))bindCatalogue(root,epic,searchText,parts[1]==='functions');
   if(root.querySelector('#bl-graph'))bindDetails(root,items.find(x=>x.slug===parts[2]),parts[3],copy,notice);

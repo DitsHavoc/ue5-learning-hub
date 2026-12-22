@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v5.8.0
+# UE5 Learning Hub · v5.9.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -22,7 +22,9 @@ Use `#/snippets/share` to package selected Unreal nodes with an alias and setup 
 
 ### Ask Copilot
 
-Ask Copilot uses local phrase matching, spelling corrections and word weighting alongside the existing planners. Topic IDs in `blueprint-language.js` refer to existing catalogue records. Ambiguous goals can show a choice before opening an example. Try “make an enemy”, then choose a behaviour. Try “put four crystals into the altar to open a gate” to see the counter pattern. This manual plan assumes moving items already works. Test just below and at the required count before connecting the final action.
+Open `#/snippets/ask` from Home or Blueprint Library. **Generate logic** uses a local language model to propose a new design. Native browser AI analyses the request first, then receives relevant node details. Other supported devices can opt in to Qwen2.5 Coder 1.5B Instruct Q4_K_M (about 1.1 GB from Hugging Face via wllama 4.1.0 from jsDelivr). This smaller model produces experimental pseudocode in one pass. It may take several minutes, need several GB of memory, or download again if storage is limited. It can miss conditions or invent nodes. Check both outcomes in Unreal. This is not an engine export. The generator uses local node notes and pin names without searching the web or sending prompts to a server.
+
+**Search the library** at `#/snippets/ask/library` uses local phrase matching, spelling corrections and word weighting alongside the existing planners. Topic IDs in `blueprint-language.js` refer to existing catalogue records. Ambiguous goals can show a choice before opening an example. Try “make an enemy”, then choose a behaviour. Try “put four crystals into the altar to open a gate” to see the counter pattern. This manual plan assumes moving items already works. Test just below and at the required count before connecting the final action.
 
 Use `node scripts/test-language.cjs` with Playwright Core and CHROME_PATH. The 104 saved prompts in `scripts/ask-prompts.txt` cover preferred topics, clarifications, count plans and unmatched prompts. They were used for tuning and regression testing. They do not measure accuracy on unseen requests. No extra service, model download or API key is needed for local matching.
 
@@ -36,9 +38,9 @@ Use the Node dictionary & Unreal knowledge base in Ask Copilot to look up a conc
 
 For a multi-part build, try “A zombie that follows me, attacks me and drops coins when it dies”. The local planner recognises combinations of supported words, puts related Quick Tutorials in order and adds a hand-off and play test for each stage. Copy the plan to keep the guide links. Assemble the parts yourself, testing each in a spare project. Plans are suggestions and can miss requirements. No cloud inference or paid service is needed. The optional browser model also receives the retrieved notes or plan.
 
-Open `#/snippets/ask` from Home or Blueprint Library. Beginners can describe a trigger and the outcome they want before they have any code. **Show me how** ranks existing mechanics, functions and Quick Tutorials by phrases and keywords. Try a gun that needs reloading. Check the Ammo default, inspect the execution and data connections, paste the graph in a test Character and try the seventh shot before reloading. A match is a starting point and may cover only part of a request.
+**Search library** ranks existing mechanics, functions and Quick Tutorials by phrases and keywords. Try a gun that needs reloading. Check the Ammo default, inspect the execution and data connections, paste the graph in a test Character and try the seventh shot before reloading. A match is a starting point and may cover only part of a request.
 
-On supported devices **Build with AI** adds an optional local explanation and follow-ups. Browser setup may require a large download. Only existing catalogue graphs can be copied as Unreal code. Open Doctor to diagnose a graph. Run `node scripts/test-ask.cjs` with Playwright Core and CHROME_PATH to check prompt matching, navigation, clipboard and simulated AI interactions.
+Only existing catalogue graphs can be copied as Unreal code. Open Doctor to diagnose a graph. Run `node scripts/test-ask.cjs` and `node scripts/test-designer.cjs` with Playwright Core and CHROME_PATH to check matching, separate generation, navigation, clipboard, simulated native AI interactions and local download consent. These automated tests do not measure model accuracy.
 
 ### Blueprint Doctor
 

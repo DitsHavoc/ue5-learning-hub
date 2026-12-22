@@ -1,3 +1,9 @@
+## v5.9.0 · Generate logic in Ask Copilot
+
+- Separated new designs and follow-up questions from the existing library search and planners.
+- Added node reference retrieval, an optional on-device Qwen runtime, explicit download controls and plain-text draft copying. No API key or server inference.
+- Added phone and desktop tests for generated drafts, revisions, cancellation, failure, escaping and consent.
+
 ## v5.8.0 · Ask Copilot prompt recognition
 
 - Added local paraphrase ranking, targeted spelling correction and clarification choices. Build outcomes, input phrases and named concepts can lead to existing mechanics, functions, Quick Tutorials or manual plans.

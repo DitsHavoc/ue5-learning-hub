@@ -22,7 +22,7 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/');
   await page.evaluate(()=>Object.defineProperty(window,'LanguageModel',{configurable:true,value:undefined}));
-  await get('.ba-launch').click();
+  await get('.ba-launch').click();await get('#ba-search-tab').click();
   const q=get('#ba-q'),result=get('#ba-result');
   await q.waitFor();
   const ask=async question=>{

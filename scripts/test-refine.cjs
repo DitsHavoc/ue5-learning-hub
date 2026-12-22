@@ -22,7 +22,7 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/');
   await page.evaluate(()=>Object.defineProperty(window,'LanguageModel',{configurable:true,value:undefined}));
-  await get('.ba-launch').click();
+  await get('.ba-launch').click();await get('#ba-search-tab').click();
   const q=get('#ba-q'),result=get('#ba-result');
   await q.waitFor();
   const submit=async text=>{await q.fill(text);await get('#ba-form .bl-primary').click()};
@@ -84,7 +84,7 @@ async function test(browser,width){
   await get('.bl-setup').waitFor();
   assert.match(await get('.bl-setup').innerText(),/default 12/);
   assert.match(await get('.bl-help').innerText(),/Fire 12 shots/);
-  await page.goto(origin+'#/snippets/ask');
+  await page.goto(origin+'#/snippets/ask/library');
   assert.equal(await q.inputValue(),'');
   assert.deepEqual(errors,[]);
   await page.close();

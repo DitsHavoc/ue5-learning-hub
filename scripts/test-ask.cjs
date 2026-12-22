@@ -22,7 +22,7 @@ async function test(browser,width){
   const get=s=>page.locator(s), action=id=>get('[data-bl="'+id+'"]');
   await page.goto(origin+'#/');
   await page.evaluate(()=>Object.defineProperty(window,'LanguageModel',{configurable:true,value:undefined}));
-  await get('.ba-launch').click();
+  await get('.ba-launch').click();await get('#ba-search-tab').click();
   const q=get('#ba-q'),result=get('#ba-result');
   await q.waitFor();
   const cases={
@@ -96,39 +96,7 @@ async function test(browser,width){
   await q.fill('Underwater symphony orchestra');
   await get('#ba-form .bl-primary').click();
   assert.match(await result.innerText(),/No close/);
-  assert.ok(await get('#ba-ai').isHidden());
-  await page.evaluate(()=>{
-    window.requests=[];
-    Object.defineProperty(window,'LanguageModel',{configurable:true,value:{
-      availability:async()=>'available',
-      create:async()=>({destroy(){},prompt:async text=>{
-        requests.push(JSON.parse(text));
-        if(window.delay)return new Promise(resolve=>window.done=resolve);
-        return '<img src=x> test';
-      }})
-    }});
-  });
-  await get('a[href="#/snippets/doctor"]').first().click();
-  await get('#dr-input').waitFor();
-  await get('#bl a[href="#/snippets/ask"]').first().click();
-  await q.fill('A rifle that reloads');
-  await get('#ba-generate').click();
-  await get('#ba-answer').getByText(/test/).waitFor();
-  assert.equal(await get('#ba-answer img').count(),0);
-  assert.ok(await page.evaluate(()=>requests[0].example.connections.length>0));
-  await get('#ba-extra').fill('Make it slower');
-  await get('#ba-send').click();
-  assert.equal(await page.evaluate(()=>requests[1].followUp),'Make it slower');
-  await q.fill(zombie);await get('#ba-generate').click();
-  assert.equal(await page.evaluate(()=>requests.at(-1).buildOrder.length),7);
-  await q.fill('What does Apply Damage do?');await get('#ba-generate').click();
-  assert.equal(await page.evaluate(()=>requests.at(-1).knowledge.title),'Apply Damage');
-  await page.evaluate(()=>window.delay=true);
-  await get('#ba-send').click();
-  await page.waitForFunction(()=>window.done);
-  await q.fill('A new idea');
-  await page.evaluate(()=>window.done('stale reply'));
-  assert.equal(await get('#ba-answer').innerText(),'');
+  assert.equal(await get('#bd-form').count(),0);
   await get('#ba-samples button').first().click();
   await get('#ba-more button').first().click();
   await get('#ba-form button[type=reset]').click();
@@ -137,7 +105,7 @@ async function test(browser,width){
   await get('#searchPanel a[href="#/snippets/ask"]').first().waitFor();
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('PASS Ask',width,'12 prompts, graph and function copy, alternatives, search, AI protocol, stale answer protection');
+  console.log('PASS Ask',width,'12 prompts, graph and function copy, alternatives, search');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
