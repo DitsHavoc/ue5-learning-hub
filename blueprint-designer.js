@@ -34,7 +34,7 @@ const BlueprintDesigner=(()=>{
   const facts=[];
   if(/backward|backs? towards|approach|facing|behind/i.test(text))facts.push('Use the moving character’s Get Velocity and Get Actor Forward Vector. Dot Product < 0 means moving backwards. Velocity dot (destination position minus character position) > 0 means approaching the destination.');
   if(/holding|carrying|equipped/i.test(text))facts.push('Read the held item from the player inventory or a Boolean set on pickup and cleared on drop.');
-  if(/click|cursor/i.test(text))facts.push('Player Controller: Get Hit Result Under Cursor by Channel returns a hit flag and Hit Result. Break Hit Result gives Impact Point. Simple Move to Location takes Controller and Goal on a NavMesh.');
+  if(/click|cursor/i.test(text))facts.push('PlayerController Self owns Get Hit Result Under Cursor by Channel (Visibility). Branch on Boolean Return Value. Hit Result is a struct. Break Hit Result gives an Impact Point vector. Neither can be null. For player movement use Show Mouse Cursor on BeginPlay, a mouse Pressed event, Branch True to Simple Move to Location (Controller = Self, Goal = Impact Point), and a NavMesh. No camera manager.');
   if(/second|timer|cooldown/i.test(text))facts.push('Set Timer by Event takes Time and Looping. Save the handle to Clear and Invalidate Timer by Handle.');
   return facts.concat(rows.map(r=>{
    const title=words(r.title),desc=words(r.body);
@@ -65,6 +65,62 @@ const BlueprintDesigner=(()=>{
   if(/\bbackwards?\b/i.test(brief)&&!/backward|dot product|\.dot/.test(logic))missing.push('backwards movement');
   if(/\bonly (?:if|while|when)\b/i.test(brief)&&!/else|false|reset|otherwise|revert|disable/.test(logic))missing.push('what happens when the condition stops being true');
   return missing.slice(0,5);
+ }
+ // Check data types and event wiring independently of the model's prose.
+ function inspect(answer,plan){
+  const issues=[];
+  const text=answer.replace(/[*_`]/g,'').toLowerCase();
+  const flat=text.replace(/\s/g,'');
+  const trace=flat.includes('gethitresultundercursor');
+  if(trace&&/cameramanager.{0,15}gethitresultundercursor/.test(flat))
+   issues.push('The cursor trace belongs to the Player Controller.');
+  if(/playercontroller\(actor\)|playercontroller:actor\b/.test(flat))
+   issues.push('Use a Player Controller reference for controller functions.');
+  if(/(?:hitresult|impactpoint|goallocation)(?:is(?:not)?|[!=]=)null/.test(flat))
+   issues.push('A Hit Result is a struct and Impact Point is a vector. Branch on the Boolean Return Value instead.');
+  if(/getplayercameramanager\(playercontroller\)/.test(flat))
+   issues.push('Get Player Camera Manager expects a player index.');
+  let depth=0;
+  for(const line of text.split('\n')){
+   const statement=line.replace(/^\s*(?:[-•]|\d+[.)])?\s*/,'');
+   if(/^if\b.*\bthen\s*$/.test(statement))depth++;
+   if(/^(else|end ?if)\s*$/.test(statement)){
+    if(!depth){issues.push('An ELSE or END IF has no matching IF.');break}
+    if(statement.startsWith('end'))depth--;
+   }
+  }
+  if(plan){
+   if(!/pressed|started|on(?:left|right|mouse)?click|click(?:event|input)/.test(flat))
+    issues.push('Start the movement from a click event.');
+   if(!flat.includes('goal')||!flat.includes('self')||!flat.includes('visibility')||!flat.includes('false'))
+    issues.push('Wire Self to Controller and Impact Point to Goal. Trace Visibility and leave False disconnected.');
+   if(!trace||!flat.includes('bychannel')||!flat.includes('breakhitresult')||!flat.includes('impactpoint')||
+     !flat.includes('simplemovetolocation')||!flat.includes('returnvalue')||!flat.includes('branch')||
+     !flat.includes('navmesh')||!flat.includes('playercontroller')||!flat.includes('showmousecursor'))
+    issues.push('The cursor, hit check, navigation or movement wiring is incomplete.');
+  }
+  return issues;
+ }
+ function walkPlan(brief,change){
+  const task=brief+' '+change;
+  if(/\b(multiplayer|multi-player|replicat\w*|network\w*|touch|mobile)\b/i.test(task))return;
+  const plan=BlueprintMentor.movement(task);
+  if(plan?.mode!=='walk')return;
+  if(/\b(left|lmb)\b/i.test(change)&&plan.button==='Right Mouse Button')
+   return BlueprintMentor.movement(brief.replace(/right|rmb/gi,'left')+' '+change);
+  return plan;
+ }
+ function review(brief,change,answer){
+  const plan=walkPlan(brief,change);
+  const issues=inspect(answer,plan);
+  if(!issues.length)return answer;
+  if(!plan)return '## Check the draft before using it\n'+issues.join('\n')+'\n\n## Unverified model output\n'+answer;
+  // Keep rejected instructions out of the clipboard and the next model turn.
+  return ['## Corrected single-player movement wiring',
+   'The draft failed a wiring check. This covers the click-to-move part only. Check any extra rules separately.',
+   'Use the Player Controller Event Graph. No custom variables are needed for a single click.',
+   ...plan.parts.map((p,i)=>'## '+(i+1)+'. '+p.title+'\n'+p.how+'\nCheck — '+p.test),
+   '## Test a miss','Click empty sky. The False pin should issue no new movement command.'].join('\n\n');
  }
  function bind(root,copy){
   const el=id=>root.querySelector('#bd-'+id);
@@ -132,7 +188,11 @@ const BlueprintDesigner=(()=>{
    if(mode!=='setup'&&mode!=='available'&&!confirm('The browser may download several GB for local AI. Continue?'))return;
    const run=job=new AbortController(),signal=run.signal,active=()=>job===run&&available();
    const status=s=>{if(active())el('status').textContent=s};
-   const show=s=>{if(active()){out.textContent=s;card.hidden=false}};
+   const plan=walkPlan(brief,change);
+   const show=s=>{if(active()){
+    if(plan){status('Checking movement instructions locally… '+s.length+' characters generated');return}
+    out.textContent=s;card.hidden=false;
+   }};
    let session;
    el('consent').hidden=true;
    el('warning').hidden=el('notes').hidden=true;el('title').textContent=change||brief;out.textContent='';card.hidden=true;busy(true);
@@ -157,6 +217,18 @@ const BlueprintDesigner=(()=>{
     }
     if(!active())return;
     if(!answer?.trim())throw Error('empty');
+    if(session&&plan){
+     const problems=inspect(answer,plan);
+     if(problems.length){
+      status('Revising the draft against the node connections…');
+      try{
+       const revised=await session.prompt(['Rewrite the whole answer. Keep every custom requirement and the latest input choice.',brief,change,...problems,...plan.parts.map(p=>p.how)].join('\n'),{signal});
+       if(revised?.trim())answer=revised;
+      }catch{ /* The local wiring check still runs if the revision fails. */ }
+      if(!active())return;
+     }
+    }
+    answer=review(brief,change,answer);
     references=evidence([brief,change,answer].join(' ')).slice(0,4);
     previous=answer.trim();original=brief;lastQuestion=change;
     render(previous);el('change').value='';card.hidden=false;
@@ -188,5 +260,5 @@ const BlueprintDesigner=(()=>{
   window.addEventListener('hashchange',()=>{stop();BlueprintInference.release()},{once:true});
   return stop;
  }
- return {html,bind,gaps};
+ return {html,bind,gaps,inspect,review};
 })();

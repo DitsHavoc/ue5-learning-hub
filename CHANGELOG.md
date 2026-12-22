@@ -1,3 +1,9 @@
+## v5.9.1 · Cursor movement checks
+
+- Check drafts for the wrong trace owner, null tests on value types, orphaned branches and missing movement connections. These are text checks, not compilation.
+- For single-player click movement, native AI gets a revision attempt. If wiring still fails, show the movement planner’s core steps with a scope warning. The smaller model goes directly to this repair on failure.
+- Added phone and desktop regression tests for incorrect and custom answers and input changes.
+
 ## v5.9.0 · Generate logic in Ask Copilot
 
 - Separated new designs and follow-up questions from the existing library search and planners.
