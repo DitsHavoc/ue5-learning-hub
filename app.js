@@ -2073,6 +2073,7 @@ function blueprintLaunch(){
     <div class="st-bp-routes">
       <a href="#/snippets"><span>Game mechanics</span><b>${window.HUB_MECHANICS.length}</b>${icon('arrow')}</a>
       <a href="#/snippets/functions"><span>Functions</span><b>${window.HUB_FUNCTIONS.length}</b>${icon('arrow')}</a>
+      <a class="dr-launch" href="#/snippets/doctor"><span>Blueprint Doctor</span>${icon('arrow')}</a>
     </div>
   </section>`;
 }
@@ -5896,6 +5897,7 @@ function buildGlobalSearchIndex(){
     ['Guided Paths','Optional outcome-based routes through Theory, Unreal, Designer Studio and 3D without locking the rest of the Hub','#/pathways','↠'],
     ['Unreal Learning','Core lessons, learning paths and practical Unreal Engine progression','#/programming','◇'],
     ['Unreal C++ Programmer Path','Standalone Level 4 C++ route: fresh L4CppTraining project, Visual Studio setup, native gameplay classes, functions, inventory and components','#/cpp-path','C++'],
+    ['Blueprint Doctor','Paste and diagnose a graph, inspect wires and check dependencies','#/snippets/doctor','⌘'],
     ['Functions Library','Reusable Blueprint pure functions with inputs and return values','#/snippets/functions','⌘'],
     ['Blueprint Library','Game mechanics, building blocks and official Epic references','#/snippets','⚡'],
     ['Quick Tutorials','Recipe families and practical UE5 build outcomes','#/tutorials','🛠'],
@@ -5940,7 +5942,7 @@ function setupSearch(){
     door:['#/tutorial-family/keys-locked-doors','#/tutorial/timeline-door','#/tutorial/locked-door'],
     sprint:['#/tutorial/sprint'],github:['#/tutorial/github-unreal-team-workflow'],
     'level 4':['#/level4'],'escape room':[escape],arrays:[escape,'#/tutorial/bp-lab-array-foreach'],
-    'functions library':['#/snippets/functions'],'blueprint library':['#/snippets'],'epic paste assists':['#/snippets'],'blueprint checks':['blueprint-checks.html'],'mini projects':['#/mini-projects'],
+    'blueprint doctor':['#/snippets/doctor'],'functions library':['#/snippets/functions'],'blueprint library':['#/snippets'],'epic paste assists':['#/snippets'],'blueprint checks':['blueprint-checks.html'],'mini projects':['#/mini-projects'],
     'balloon popper':['#/mini-projects/balloon-popper'],'cheat sheet':['cheatsheet.html'],homework:['#/homework'],
     fog:['#/tutorial/silent-hill-fog'],'trigger box':['#/lesson/collision'],'save game':['#/lesson/savegame'],
     lighting:['#/unreal-designer/lighting','#/design/lighting'],'c++':['#/cpp-path'],collision:['#/lesson/collision'],

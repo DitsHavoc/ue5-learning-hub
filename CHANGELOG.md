@@ -1,3 +1,9 @@
+## v5.0.0 · Blueprint Doctor preview · 22 December 2026
+
+- Added a local graph inspector to Blueprint Library. Learners who can select and copy nodes can compare a broken gun with its repaired wiring, jump to a flagged node, inspect pins and follow related lessons.
+- Teacher view lists possible actions, execution links, variable names and project paths. Checks distinguish structural inconsistencies, potential wiring issues, optimisation suggestions and editor-only checks. No project access or automatic fixes.
+- Desktop and mobile tests exercise 194 Hub exports, deliberately broken graphs, partial selections, alternative wiring, clipboard handling, display escaping and navigation. These fixtures do not verify compatibility with every Unreal export or diagnose runtime behaviour.
+
 ## v4.10.0 · Install on phones · 22 December 2026
 
 - Added Home buttons for Android and iPhone. Android can use the browser install prompt when available. The manual steps include Chrome and Safari. Desktop instructions include a QR code.

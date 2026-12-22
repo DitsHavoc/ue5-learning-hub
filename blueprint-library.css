@@ -94,3 +94,37 @@
 #bl .bl-help summary{cursor:pointer;color:#97eadd}
 #bl-scroll,#bl-space,#bl-graph{transition:none!important;scroll-behavior:auto;overflow-anchor:none}
 #bl .bl-tabs b{flex:none;white-space:nowrap}
+body #app .st-bp-routes .dr-launch{background:#25304a;border-color:#596b9c}
+@container(max-width:740px){#app .st-bp-routes .dr-launch{grid-column:1/-1}}
+@container(max-width:450px){#bl .bl-tabs a:last-child{flex-basis:100%}}
+#bl #doctor :is(h2,h3){margin:4px 0;line-height:1.35}
+#bl #dr-input{min-height:130px;max-height:240px;resize:vertical;background:#0c1520}
+#doctor small{display:block;color:#b0c5d9;margin:8px 0}
+#dr-error{color:#ffbcaa;font-weight:600}
+#dr-findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:10px;max-height:370px;overflow:auto}
+#dr-findings article{background:#162330;border-radius:10px;border-left:4px solid var(--flag);padding:14px 17px}
+#dr-findings article b{color:var(--flag);font-size:13px}
+.dr-error{--flag:#ff9185}.dr-check{--flag:#ffcb80}.dr-tip{--flag:#84c9ff}.dr-engine{--flag:#cab2ff}
+#dr-findings p,#dr-inspect p{margin:6px 0 10px;color:#d3ddea}
+#dr-teacher{margin:14px 0;background:#132333;padding:16px;border-radius:12px}
+#dr-teacher summary{cursor:pointer;color:#a1e4f3;font-weight:650}
+#dr-teacher ul,#dr-inspect ul{padding:0;list-style:none}
+#dr-teacher li,#dr-inspect li{border-top:1px solid #324253;padding:7px 0}
+#dr-inspect li{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}
+#dr-inspect small{margin:0}
+#dr-inspect,#dr-findings,#dr-teacher{overflow-wrap:anywhere}
+#bl .dr-pointer{font:inherit;font-weight:650;color:#74e9d5;padding:4px 0;border:0;background:none;cursor:pointer;text-align:left;overflow-wrap:anywhere;max-width:100%}
+#bl .dr-pointer:hover{text-decoration:underline}
+#doctor #bl-scroll{cursor:grab;min-height:180px;max-height:440px;margin:10px 0 16px}
+#doctor #bl-scroll:active{cursor:grabbing}
+#doctor .bl-node{cursor:pointer}
+#doctor .bl-node strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#doctor .dr-flag{box-shadow:0 0 0 3px #ffc46e}
+#doctor .bl-node:is(:focus-visible,[aria-pressed=true]){outline:3px solid #5cebd8;outline-offset:5px}
+#doctor .bl-bar label{max-width:100%;width:min(100%,360px)}
+#doctor .bl-btn{min-height:43px}
+#dr-count{font-size:20px}
+@container(max-width:470px){
+ #doctor .bl-actions .bl-btn{flex:1 1 40%;font-size:13px;padding:7px}
+ #doctor .bl-bar .bl-actions .bl-btn{flex:auto;min-width:44px}
+}

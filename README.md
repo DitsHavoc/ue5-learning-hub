@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v4.10.0
+# UE5 Learning Hub · v5.0.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -15,6 +15,12 @@ Choose Blueprint Library under Home, use Library in the mobile dock or go direct
 For the first UE5.8 check use a disposable single-player project. Paste `#/snippets/hub/line-trace-gun` into the possessed Character. Create a separate Actor with a BlockAll Cube and a Float named Health. Compile, set Health to 100 and paste `#/snippets/hub/damage-target`. Compile both and place the target. Click away from the cube, then hit it four times. Confirm that misses have no effect and the fourth 25-damage hit removes it. Repeat with the magazine rifle in place of the gun and test R after six shots. Record the editor version and any paste or compiler errors. Browser tests simulate the decision paths and cannot verify UE import or compilation.
 
 Use `#/snippets/share` to package selected Unreal nodes with an alias and setup notes. Send the JSON file through Teams. Review submissions in a disposable project. The static site does not publish submissions or store them on a server. Shared example links carry the chosen values. Favourites stay in this browser.
+
+### Blueprint Doctor
+
+Open `#/snippets/doctor` from Home, Build or Blueprint Library. Try the broken gun and select the trace finding. Compare the repaired wiring and check the teacher summary. For your own work copy the starting event and surrounding nodes from a single graph, paste and choose Check Blueprint. The tool parses clipboard text in memory. It does not upload, save, execute or repair pasted graphs. Navigating away clears the working view. Copy original returns the selection unchanged.
+
+The parser handles modern K2 node selections and Hub function wrappers up to 1 MB, 160 nodes, 3,000 pins and 4,000 wires. Preview positions are condensed. Some objects and custom nodes are unsupported. Partial selections can create warnings. Teacher view follows possible execution wires, not runtime state. Always check compiler messages and test behaviour in a spare Unreal project.
 
 ### Functions Library
 
@@ -35,6 +41,7 @@ node scripts/test-walkthrough.cjs
 node scripts/test-practice.cjs
 node scripts/build-function-library.cjs --check
 node scripts/test-blueprint-library.cjs
+node scripts/test-doctor.cjs
 node scripts/test-learner-flow.cjs
 node scripts/test-path-navigation.cjs
 node scripts/test-mini-projects.cjs
