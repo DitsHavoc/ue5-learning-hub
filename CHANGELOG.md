@@ -1,3 +1,11 @@
+## v4.4.0 · Predict, repair and apply · 22 December 2026
+
+- Added optional challenges inside the 20 core Unreal lessons and Hold-to-Sprint. Use Try a challenge from a lesson or open a link such as `#/lesson/branches/practice`. The existing lesson or tutorial owns the activity and its prerequisites. No course completion or guided checklist credit is awarded for browser practice.
+- Students predict a faulty rule’s output, test a repair against three cases, then answer a question in a different context. Each challenge ends with a practical Unreal test. The examples simulate specific cases and do not inspect project files.
+- Guidance reduces after three completed challenges without outstanding mistakes, on repeat attempts and in independent mode. Students can restore guidance or ask for two hints and a worked answer.
+- Revision now tracks missed core lesson and revision questions by key on this browser. Wrong attempts and worked answers also flag challenges for another go. Older overall scores are preserved. Reset local progress clears these records.
+- Browser checks cover all 21 challenges, failed and successful repairs, output pin changes, saved stages, help and retry at 1366 and 320 pixels.
+
 ## v4.3.0 · Guided walkthroughs · 22 December 2026
 
 - Added optional practice examples inside the 20 existing core lessons and Hold-to-Sprint. Students can change inputs, inspect the result and then test their own build in Unreal.

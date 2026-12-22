@@ -3978,7 +3978,7 @@ function revisionAreaPicker(areaId,icon,title,subtitle){
 function revision(){
   if(revisionSession?.finished){
     const score=revisionScore(revisionSession);
-    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Revision</div><span class="eyebrow">Quiz complete • ${esc(revisionSession.topicLabel)}</span><h1>↻ ${score.pct}%</h1><p class="muted">${score.correct} correct out of ${score.total}. Use the misses to choose what to revisit.</p></div><div class="revision-result-hero"><div class="revision-score-ring"><strong>${score.pct}%</strong><span>${score.correct}/${score.total}</span></div><div><h2>${score.pct>=80?'Strong work.':score.pct>=60?'Getting there.':'Use the review below to target the gaps.'}</h2><div class="button-row"><button class="button primary" data-action="revision-restart">Choose another quiz</button><button class="button ghost" data-action="revision-repeat">Repeat same topics</button></div></div></div><section class="section"><div class="section-head"><div><h2>Answer review</h2><p>Your answer, the correct answer and the reason.</p></div></div><div class="revision-review-list">${revisionSession.questions.map((q,i)=>{const selected=revisionSession.answers[i]||[],ok=q.correct.slice().sort().join(',')===[...selected].sort().join(',');return `<article class="revision-review ${ok?'correct':'wrong'}"><span>${ok?'✓ Correct':'× Review'} • ${esc(q.areaTitle)}</span><h3>${esc(q.question)}</h3><p><b>Your answer:</b> ${esc(selected.map(x=>q.options[x]).join(', ')||'No answer')}</p><p><b>Correct answer:</b> ${esc(q.correct.map(x=>q.options[x]).join(', '))}</p><div class="callout ${ok?'good':''}">${esc(q.feedback)}</div><a class="link-button" href="${q.sourceHref}">${esc(q.sourceLabel)} →</a></article>`}).join('')}</div></section>`;
+    return `<div class="page-head"><div class="breadcrumb"><a href="#/">Home</a> / Revision</div><span class="eyebrow">Quiz complete • ${esc(revisionSession.topicLabel)}</span><h1>↻ ${score.pct}%</h1><p class="muted">${score.correct} correct out of ${score.total}. Use the misses to choose what to revisit.</p></div><div class="revision-result-hero"><div class="revision-score-ring"><strong>${score.pct}%</strong><span>${score.correct}/${score.total}</span></div><div><h2>${score.pct>=80?'Strong work.':score.pct>=60?'Getting there.':'Use the review below to target the gaps.'}</h2><div class="button-row"><button class="button primary" data-action="revision-restart">Choose another quiz</button><button class="button ghost" data-action="revision-repeat">Repeat same topics</button></div></div></div>${Practice.recommendations(revisionQuestionBank())}<section class="section"><div class="section-head"><div><h2>Answer review</h2><p>Your answer, the correct answer and the reason.</p></div></div><div class="revision-review-list">${revisionSession.questions.map((q,i)=>{const selected=revisionSession.answers[i]||[],ok=q.correct.slice().sort().join(',')===[...selected].sort().join(',');return `<article class="revision-review ${ok?'correct':'wrong'}"><span>${ok?'✓ Correct':'× Review'} • ${esc(q.areaTitle)}</span><h3>${esc(q.question)}</h3><p><b>Your answer:</b> ${esc(selected.map(x=>q.options[x]).join(', ')||'No answer')}</p><p><b>Correct answer:</b> ${esc(q.correct.map(x=>q.options[x]).join(', '))}</p><div class="callout ${ok?'good':''}">${esc(q.feedback)}</div><a class="link-button" href="${q.sourceHref}">${esc(q.sourceLabel)} →</a></article>`}).join('')}</div></section>`;
   }
   if(revisionSession){
     const q=revisionSession.questions[revisionSession.index],n=revisionSession.index+1,multiple=q.correct.length>1;
@@ -3988,6 +3988,7 @@ function revision(){
   const last=lastWork(),topic=last&&revisionTopics().find(t=>t.href===last.href.split('/step/')[0]);
   return `<header class="lh-head"><span class="eyebrow">Study</span><h1>Revision quizzes</h1><p>Review your answers to go back to any topic you missed.</p></header>
   ${topic?`<section class="lh-card"><small>Last studied</small><h2>${esc(topic.title)}</h2><button class="button primary" data-action="revision-topic-start" data-revision-topic-id="${esc(topic.id)}">Start a short quiz →</button></section>`:''}
+  ${Practice.recommendations(revisionQuestionBank())}
   <div class="revision-start-grid"><section class="project-panel revision-random"><span class="eyebrow">Random quiz</span><h2>Mix the whole Hub</h2><p><b>${total}</b> questions across <b>${topicTotal}</b> topics are shuffled each time.</p><form data-action-form="revision-random-start"><label>Number of questions<select name="count"><option value="10" selected>10 — quick revision</option><option value="20">20 — solid session</option><option value="30">30 — full workout</option></select></label><button class="button primary" type="submit">Start mixed quiz →</button></form></section><section class="project-panel revision-focus-intro"><span class="eyebrow">Focused quiz</span><h2>Revise the thing you just studied</h2><p>Choose topics from one or more subjects.</p><button class="button" data-action="scroll" data-target="revisionFocusedForm">Choose topics →</button></section></div>
   <details class="lh-fold"><summary>Choose individual revision topics</summary>  <section class="section revision-builder"><div class="section-head"><div><h2>Build a focused quiz</h2><p id="revisionSelectionSummary">Choose at least one topic.</p></div></div><form data-action-form="revision-focused-start" id="revisionFocusedForm"><div class="revision-path-picker-grid revision-area-picker-grid">${revisionAreaPicker('unreal','⌘','Unreal Systems','Core Blueprint/system knowledge from the course lessons.')}${revisionAreaPicker('guides','🧭','Unreal Master Guides','End-to-end workflow knowledge including Landscape, Sequencer and GitHub team collaboration.')}${revisionAreaPicker('theory','◈','Game Design Theory','Systems, choices, balance, experience, space and design-process scenarios.')}${revisionAreaPicker('industry','◎','Industry & Careers','Roles, studios, careers, evidence and industry judgement.')}${revisionAreaPicker('design','✦','Designer Studio','Scenario questions: choose the design decision that best solves the problem.')}${revisionAreaPicker('modeling','⬡','3D Foundations','Mesh, views, geometry, pivots, UVs, PBR and game-ready decisions.')}</div><div class="revision-builder-footer"><label>Number of questions<select name="count"><option value="5">5 — quick check</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option></select></label><button class="button primary" type="submit">Start focused quiz →</button></div></form></section></details>
   ${results.length?`<section class="section"><div class="section-head"><div><h2>Recent scores</h2><p>Stored on this browser for quick progress checks.</p></div></div><div class="recent-quiz-results">${results.slice(0,6).map(r=>`<div><strong>${r.pct}%</strong><span>${esc(r.topicLabel)} • ${r.correct}/${r.total}</span><small>${new Date(r.at).toLocaleString()}</small></div>`).join('')}</div></section>`:''}`;
@@ -4539,6 +4540,7 @@ function route(options={}){
   updateMenu(false);
   prepareLearnerView(app,parts,currentHash);
   Studio.refresh(app,parts,currentHash);
+  Practice.mount(app,parts);
 
   
   if(parts[0]==='lesson'&&BACKEND.user)loadComments(parts[1]);
@@ -5201,6 +5203,7 @@ document.addEventListener('click',async e=>{
   else if(a==='complete-pathway-checkpoint') await setPathwayCheckpointComplete(b.dataset.checkpoint);
   else if(a==='quiz'){
     const l=lesson(b.dataset.lesson),qi=+b.dataset.q,oi=+b.dataset.o,q=l.quiz[qi],wrap=b.closest('.quiz');
+    Practice.record('ue:'+l.id+':'+qi,oi===q[2]);
     $$('.quiz-option',wrap).forEach(x=>x.disabled=true);
     $$('.quiz-option',wrap).forEach((x,i)=>{if(i===q[2])x.classList.add('correct');else if(i===oi)x.classList.add('wrong')});
     $('.quiz-feedback',wrap).classList.add('show');
@@ -5319,6 +5322,15 @@ document.addEventListener('click',async e=>{
     if(confirm('Delete this comment?')){
       try{await BACKEND.deleteNewsComment(b.dataset.comment);newsSocial.comments[b.dataset.story]=Math.max(0,(newsSocial.comments[b.dataset.story]||1)-1);renderNewsFeed();await toggleNewsComments(b.dataset.story);toast('Comment deleted.')}catch(err){toast(err.message)}
     }
+  }
+  else if(a==='practice-retry'){
+    const questions=shuffled(Practice.pending(revisionQuestionBank()));
+    revisionSession=questions.length?{questions,topicIds:null,topicLabel:'Missed questions',retry:true,index:0,answers:[],finished:false}:null;
+    route();
+  }
+  else if(a==='revision-repeat'&&revisionSession?.retry){
+    revisionSession={...revisionSession,questions:shuffled(revisionSession.questions),index:0,answers:[],finished:false};
+    route();
   }
   else if(a==='revision-restart'){revisionSession=null;route()}
   else if(a==='revision-repeat'){const ids=revisionSession?.topicIds?[...revisionSession.topicIds]:null,label=revisionSession?.topicLabel||'Random mixed',count=revisionSession?.requestedCount||10;revisionSession=null;startRevisionQuiz(ids,count,label)}
@@ -5473,6 +5485,8 @@ document.addEventListener('submit',async e=>{
     e.preventDefault();if(!revisionSession)return;
     const selected=Array.from(new FormData(e.target).getAll('answer')).map(Number);
     if(!selected.length){toast('Choose an answer first.');return}
+    const question=revisionSession.questions[revisionSession.index];
+    Practice.record(question.key,selected.length===question.correct.length&&selected.every(n=>question.correct.includes(n)));
     revisionSession.answers.push(selected);revisionSession.index++;
     if(revisionSession.index>=revisionSession.questions.length){revisionSession.finished=true;const score=revisionScore(revisionSession);saveRevisionResult({at:new Date().toISOString(),topicLabel:revisionSession.topicLabel,...score});}
     route();return;
@@ -5988,7 +6002,7 @@ document.addEventListener('keydown',e=>{
 });
 $('#resetProgress').addEventListener('click',()=>{
   if(!confirm('Clear all Hub progress, quiz scores, saved tasks, project notes, saved pages, recent pages and your resume link on this browser? This cannot be undone.'))return;
-  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,Walkthrough.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
+  [STORE,LEGACY,PROJECT_STORE,REVISION_STORE,SKILL_MISSION_STORE,CPP_MISSION_STORE,MINI_STORE,MINI_UPGRADE_STORE,MINESWEEPER_STORE,MINESWEEPER_TASK_STORE,MINI_UPGRADE_TASK_STORE,PLACE_KEY,Studio.key,Walkthrough.key,Practice.key,'ue5hub:blueprint-checks:v1'].forEach(key=>localStorage.removeItem(key));
   history.replaceState({},'','#/');
   location.reload();
 });

@@ -1,4 +1,4 @@
-# UE5 Learning Hub · v4.3.0
+# UE5 Learning Hub · v4.4.0
 
 Start on Home, or choose Paths, Learn, Build, Study or Level 4. Home offers a first lesson or a route back to the last activity. Copy a guide step or homework link to continue on another computer. The link identifies the activity. Progress, scores and prerequisites stay in the current browser. Keep project files separately and use Teams for assessed evidence.
 
@@ -13,6 +13,7 @@ node scripts/validate-content-placement.cjs
 node scripts/test-content-placement.cjs
 node scripts/test-studio.cjs
 node scripts/test-walkthrough.cjs
+node scripts/test-practice.cjs
 node scripts/test-learner-flow.cjs
 node scripts/test-path-navigation.cjs
 node scripts/test-mini-projects.cjs
